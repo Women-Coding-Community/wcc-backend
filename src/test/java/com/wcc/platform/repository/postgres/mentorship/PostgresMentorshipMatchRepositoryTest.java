@@ -70,18 +70,18 @@ class PostgresMentorshipMatchRepositoryTest {
         Long matchId = 100L;
         String notes = "All planned sessions completed";
 
-        ResultSet rs = mock(ResultSet.class);
+        ResultSet resultSet = mock(ResultSet.class);
 
-        when(rs.next()).thenReturn(true);
-        when(rs.getLong("match_id")).thenReturn(matchId);
-        when(rs.getLong("mentor_id")).thenReturn(20L);
-        when(rs.getLong("mentee_id")).thenReturn(10L);
-        when(rs.getLong("cycle_id")).thenReturn(5L);
-        when(rs.getString("match_status")).thenReturn("completed");
-        when(rs.getDate("start_date"))
+        when(resultSet.next()).thenReturn(true);
+        when(resultSet.getLong("match_id")).thenReturn(matchId);
+        when(resultSet.getLong("mentor_id")).thenReturn(20L);
+        when(resultSet.getLong("mentee_id")).thenReturn(10L);
+        when(resultSet.getLong("cycle_id")).thenReturn(5L);
+        when(resultSet.getString("match_status")).thenReturn("completed");
+        when(resultSet.getDate("start_date"))
             .thenReturn(Date.valueOf("2026-01-01"));
-        when(rs.getInt("total_sessions")).thenReturn(5);
-        when(rs.getString("completion_notes")).thenReturn(notes);
+        when(resultSet.getInt("total_sessions")).thenReturn(5);
+        when(resultSet.getString("completion_notes")).thenReturn(notes);
 
         when(jdbc.query(
             any(String.class),
@@ -90,7 +90,7 @@ class PostgresMentorshipMatchRepositoryTest {
             .thenAnswer(invocation -> {
                 org.springframework.jdbc.core.ResultSetExtractor<?> extractor =
                     invocation.getArgument(1);
-                return extractor.extractData(rs);
+                return extractor.extractData(resultSet);
             });
 
         Optional<MentorshipMatch> result = repository.findById(matchId);
