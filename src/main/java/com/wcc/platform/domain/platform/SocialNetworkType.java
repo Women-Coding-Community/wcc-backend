@@ -20,7 +20,8 @@ public enum SocialNetworkType {
   SLACK(9),
   UNKNOWN(10),
   WEBSITE(11),
-  YOUTUBE(12);
+  YOUTUBE(12),
+  LUMA(13);
 
   private final int typeId;
 
