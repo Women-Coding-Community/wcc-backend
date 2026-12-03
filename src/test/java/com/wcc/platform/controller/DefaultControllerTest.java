@@ -2,6 +2,7 @@ package com.wcc.platform.controller;
 
 import static com.wcc.platform.domain.platform.SocialNetworkType.SLACK;
 import static com.wcc.platform.factories.MockMvcRequestFactory.getRequest;
+import static com.wcc.platform.factories.SetupFactories.createListSectionPartnerTest;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -70,7 +71,8 @@ class DefaultControllerTest {
                 "footer_subtitle",
                 "footer_desc",
                 List.of(new SocialNetwork(SLACK, "slack_link")),
-                new LabelLink("label_title", "label", "label_uri")));
+                new LabelLink("label_title", "label", "label_uri"),
+                createListSectionPartnerTest()));
 
     mockMvc
         .perform(getRequest("/api/cms/v1/footer").contentType(APPLICATION_JSON))
@@ -82,7 +84,9 @@ class DefaultControllerTest {
         .andExpect(jsonPath("$.network[0].link", is("slack_link")))
         .andExpect(jsonPath("$.link.title", is("label_title")))
         .andExpect(jsonPath("$.link.label", is("label")))
-        .andExpect(jsonPath("$.link.uri", is("label_uri")));
+        .andExpect(jsonPath("$.link.uri", is("label_uri")))
+        .andExpect(jsonPath("$.partners.title", is("Meet our partners")))
+        .andExpect(jsonPath("$.partners.items.length()", is(4)));
   }
 
   @Test
@@ -107,7 +111,6 @@ class DefaultControllerTest {
             .events(createSectionEvent("Events", ProgramType.TECH_TALK))
             .announcements(createSectionEvent("Announcements", ProgramType.OTHERS))
             .feedbackSection(SetupMentorshipPagesFactories.createFeedbackSectionTest())
-            .partners(SetupFactories.createListSectionPartnerTest())
             .build();
 
     when(service.getLandingPage()).thenReturn(page);

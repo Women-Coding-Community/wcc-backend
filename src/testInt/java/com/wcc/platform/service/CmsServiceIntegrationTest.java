@@ -47,6 +47,8 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
 
     assertEquals(footerPage.network().size(), result.network().size());
     assertEquals(footerPage.link(), result.link());
+    assertEquals(footerPage.partners().title(), result.partners().title());
+    assertEquals(footerPage.partners().items().size(), result.partners().items().size());
   }
 
   @Test
@@ -69,7 +71,6 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
     assertEquals(
         landingPage.getFeedbackSection().feedbacks().size(),
         result.getFeedbackSection().feedbacks().size());
-    assertEquals(landingPage.getPartners().items().size(), result.getPartners().items().size());
   }
 
   // Helpers to load pages from JSON files, falling back to defaults if parsing fails.
