@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -71,7 +72,7 @@ class PostgresMentorRepositoryTest {
 
     Optional<Mentor> opt = repository.findByEmail(email);
 
-    assert opt.isPresent() && opt.get() == mapped;
+    assertTrue(opt.isPresent() && opt.get() == mapped);
     verify(mentorMapper).mapRowToMentor(any(ResultSet.class));
   }
 
