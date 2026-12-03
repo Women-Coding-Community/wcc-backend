@@ -1,11 +1,11 @@
 {
-  "id": "page:LEETCODE",
+  "id": "page:CODING_CLUB",
   "heroSection": {
-    "title": "Leetcode Programme",
+    "title": "Coding Club",
     "images": [
       {
         "path": "https://drive.google.com/uc?id=1efbBcw8yaASbSx3pgqcj06tIN-P2Wf55&export=download",
-        "alt": "There is a group of women showing WCC logo",
+        "alt": "Women coding together at the WCC Coding Club",
         "type": "desktop"
       }
     ],
@@ -20,70 +20,27 @@
     }
   },
   "section": {
-    "description": "Ready to supercharge your problem-solving skills and master algorithms and data structures? Join our LeetCode community group and elevate your coding skills to new heights with collaborative support and expert guidance! We offer a structured environment to learn, practice your coding skills and discuss strategies to tackle problems."
+    "description": "Are you passionate about programming, eager to learn new coding skills, or looking to collaborate on exciting tech projects? The Coding Club is your ideal community to dive deep into the world of software development, explore cutting-edge technologies, and connect with fellow coding enthusiasts. Whether you're a seasoned developer, a curious beginner, or somewhere in between, our club offers a stimulating and supportive environment for everyone."
   },
   "contact": {
-    "title": "Join us in our Leetcode Slack channel",
+    "title": "Join us in our Coding Club Slack channel",
     "links": [
       {
         "type": "SLACK",
-        "link": "https://womencodingcommunity.slack.com/archives/C0715E7E5T2"
+        "link": "https://womencodingcommunity.slack.com/archives/C07AP5J7423"
       }
     ]
   },
   "programmeDetails": [
     {
-      "title": "Benefits of Joining",
+      "title": "What We Offer",
       "description": "",
       "items": [
-        "Collaborative learning: Practice problems, share solutions and strategies.",
-        "Accountability and motivation: Set goals, track progress and engage with peers.",
-        "Gain confidence: Build confidence to approach a problem in a structured manner.",
-        "Different perspectives: Exchange different problem solving approaches."
+        "Workshops and Tutorials: Participate in hands-on workshops led by experienced developers and industry professionals. Attend tutorials on various programming languages, frameworks, and tools, from Python and JavaScript to AI and machine learning.",
+        "Coding Challenges and Hackathons: Participate in our yearly Christmas Coding challenge! Be supported by our team within your own 30-days or even 100-days coding challenge!",
+        "Tech Talks and Guest Speakers: Listen to tech talks from industry experts, successful entrepreneurs, and seasoned developers. Gain insights into the latest trends and best practices.",
+        "Networking and Online Events: Connect with like-minded individuals at our coding sessions and on the Slack channel!"
       ]
-    },
-    {
-      "title": "CS50 2020 - Lecture 3",
-      "description": "Algorithms: is a comprehensive lecture from Harvard's CS50 course that covers fundamental algorithms, essential for coding interview preparation.",
-      "card": {
-        "link": {
-          "label": "CS50",
-          "uri": "https://www.youtube.com/watch?v=gR6nycuZKlM"
-        }
-      }
-    },
-    {
-      "title": "Grind 75 Practice Questions",
-      "description": "Offers a curated list of 75 essential coding interview questions to practice and master, helping you efficiently prepare for technical interviews.",
-      "card": {
-        "link": {
-          "label": "Grind 75",
-          "uri": "https://www.techinterviewhandbook.org/grind75"
-        }
-      }
-    },
-    {
-      "title": "Awesome Leetcode Resources",
-      "description": "It is a GitHub repository that compiles a wide range of Leetcode resources to aid your coding interview practice.",
-      "card": {
-        "items": [
-          "Tech Interview Handbook: provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects. https://www.techinterviewhandbook.org/"
-        ],
-        "link": {
-          "label": "Awesome LeetCode - Github",
-          "uri": "https://github.com/ashishps1/awesome-leetcode-resources"
-        }
-      }
-    },
-    {
-      "title": "Tech Interview Handbook",
-      "description": "Provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects.",
-      "card": {
-        "link": {
-          "label": "Handbook",
-          "uri": "https://www.techinterviewhandbook.org"
-        }
-      }
     }
   ]
 }
