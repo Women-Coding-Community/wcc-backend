@@ -35,57 +35,79 @@
     "items": [
       {
         "image": {
-          "path": "https://drive.google.com/uc?id=1sxYKgOSzql2sFX9FLnEHAQhmskOHwBzI&export=download",
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/surrealdb.png",
           "alt": "SurrealDB logo",
           "type": "desktop"
         },
         "name": "SurrealDB",
         "link": {
-          "uri": "https://surrealdb.com/"
+          "uri": "https://www.surrealdb.com/"
         }
       },
       {
         "image": {
-          "path": "https://drive.google.com/uc?id=1aR_a7gAA31YdlEST9gGgT9J8t1DHZr_y&export=download",
-          "alt": "Amazon logo",
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/jetbrains.png",
+          "alt": "Jetbrains logo",
           "type": "desktop"
         },
-        "name": "Amazon",
-        "link": {
-          "uri": "https://www.amazon.com/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://drive.google.com/uc?id=1t6N6QEB3KQVZLLlrk3G6MOalAfxIwk-8&export=download",
-          "alt": "JetBrains logo",
-          "type": "desktop"
-        },
-        "name": "JetBrains",
+        "name": "Jetbrains",
         "link": {
           "uri": "https://www.jetbrains.com/"
         }
       },
       {
         "image": {
-          "path": "https://drive.google.com/uc?id=1YO0SUlMEvYsP0AdgVWT6X3HR1Lq5x6bZ&export=download",
-          "alt": "Devoxx UK logo",
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/amazon.png",
+          "alt": "Amazon logo",
           "type": "desktop"
         },
-        "name": "Devoxx UK",
+        "name": "Amazon",
         "link": {
-          "uri": "https://www.devoxx.co.uk/"
+          "uri": "http://amazon.com"
         }
       },
       {
         "image": {
-          "path": "https://drive.google.com/uc?id=1tNYfg0f5Hv78q89Q8tD15tmWyFNQ7fUZ&export=download",
-          "alt": "WomenTech Network logo",
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/github.png",
+          "alt": "GitHub logo",
           "type": "desktop"
         },
-        "name": "WomenTech Network",
+        "name": "GitHub",
         "link": {
-          "uri": "https://www.womentech.net/"
+          "uri": "https://github.com"
+        }
+      },
+      {
+        "image": {
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/Nandos.png",
+          "alt": "Nando’s logo",
+          "type": "desktop"
+        },
+        "name": "Nandos",
+        "link": {
+          "uri": "https://www.nandos.co.uk/"
+        }
+      },
+      {
+        "image": {
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/rebuild.png",
+          "alt": "Re:Build logo",
+          "type": "desktop"
+        },
+        "name": "Re:Build",
+        "link": {
+          "uri": "https://rebuildcon.uk/"
+        }
+      },
+      {
+        "image": {
+          "path": "https://www.womencodingcommunity.com/assets/images/partners/apidays.png",
+          "alt": "apidays logo",
+          "type": "desktop"
+        },
+        "name": "apidays London",
+        "link": {
+          "uri": "https://www.apidays.global/events/london"
         }
       }
     ]
