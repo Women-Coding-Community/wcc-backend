@@ -31,7 +31,6 @@ class CmsServiceTest {
           .fullBannerSection(SetupFactories.createCommonSectionTest("Page banner section"))
           .feedbackSection(SetupMentorshipPagesFactories.createFeedbackSectionTest())
           .volunteerSection(SetupFactories.createCommonSectionTest("Volunteer"))
-          .partners(SetupFactories.createListSectionPartnerTest())
           .build();
   @Mock private PageRepository pageRepository;
   @Mock private ObjectMapper objectMapper;
