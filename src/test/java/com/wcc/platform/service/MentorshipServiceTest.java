@@ -517,4 +517,81 @@ class MentorshipServiceTest {
     verify(mentorRepository).findById(anyLong());
     verify(mentorRepository, never()).update(anyLong(), any());
   }
+
+  @Test
+  @DisplayName("Given active mentor, when banMentor is called, then returns mentor with BANNED")
+  void shouldBanMentor() {
+    long mentorId = 1L;
+    var activeMentor = mock(Mentor.class);
+    var bannedMentor = mock(Mentor.class);
+    when(activeMentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(activeMentor));
+    when(mentorRepository.updateProfileStatus(mentorId, ProfileStatus.BANNED))
+        .thenReturn(bannedMentor);
+
+    var result = service.banMentor(mentorId);
+
+    assertEquals(bannedMentor, result);
+    verify(mentorRepository).updateProfileStatus(mentorId, ProfileStatus.BANNED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor that is already BANNED, when banMentor is called,"
+          + " then throws MentorStatusException")
+  void shouldThrowWhenBanningAlreadyBannedMentor() {
+    long mentorId = 1L;
+    var bannedMentor = mock(Mentor.class);
+    when(bannedMentor.getProfileStatus()).thenReturn(ProfileStatus.BANNED);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(bannedMentor));
+
+    assertThrows(MentorStatusException.class, () -> service.banMentor(mentorId));
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given non-existent mentor, when banMentor is called, then throws MemberNotFoundException")
+  void shouldThrowWhenBanningNonExistentMentor() {
+    long mentorId = 999L;
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.empty());
+
+    assertThrows(MemberNotFoundException.class, () -> service.banMentor(mentorId));
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given active mentor, when disableMentor is called, then returns mentor with DISABLED")
+  void shouldDisableMentor() {
+    long mentorId = 1L;
+    var activeMentor = mock(Mentor.class);
+    var disabledMentor = mock(Mentor.class);
+    when(activeMentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(activeMentor));
+    when(mentorRepository.updateProfileStatus(mentorId, ProfileStatus.DISABLED))
+        .thenReturn(disabledMentor);
+
+    var result = service.disableMentor(mentorId);
+
+    assertEquals(disabledMentor, result);
+    verify(mentorRepository).updateProfileStatus(mentorId, ProfileStatus.DISABLED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor that is already DISABLED, when disableMentor is called,"
+          + " then throws MentorStatusException")
+  void shouldThrowWhenDisablingAlreadyDisabledMentor() {
+    long mentorId = 1L;
+    var disabledMentor = mock(Mentor.class);
+    when(disabledMentor.getProfileStatus()).thenReturn(ProfileStatus.DISABLED);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(disabledMentor));
+
+    assertThrows(MentorStatusException.class, () -> service.disableMentor(mentorId));
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
 }
