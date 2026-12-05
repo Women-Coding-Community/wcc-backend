@@ -147,4 +147,36 @@ public class MentorController {
     return new ResponseEntity<>(
         mentorshipService.rejectMentor(mentorId, rejectionRequest.reason()), HttpStatus.OK);
   }
+
+  /**
+   * API to ban a mentor.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return updated mentor with banned status.
+   */
+  @PatchMapping("/mentors/{mentorId}/ban")
+  @RequiresPermission(MENTOR_APPROVE)
+  @Operation(
+      summary = "API to ban a mentor",
+      security = {@SecurityRequirement(name = "bearerAuth")})
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<Mentor> banMentor(@Valid @PathVariable final Long mentorId) {
+    return new ResponseEntity<>(mentorshipService.banMentor(mentorId), HttpStatus.OK);
+  }
+
+  /**
+   * API to disable a mentor.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return updated mentor with disabled status.
+   */
+  @PatchMapping("/mentors/{mentorId}/disable")
+  @RequiresPermission(MENTOR_APPROVE)
+  @Operation(
+      summary = "API to disable a mentor",
+      security = {@SecurityRequirement(name = "bearerAuth")})
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<Mentor> disableMentor(@Valid @PathVariable final Long mentorId) {
+    return new ResponseEntity<>(mentorshipService.disableMentor(mentorId), HttpStatus.OK);
+  }
 }
