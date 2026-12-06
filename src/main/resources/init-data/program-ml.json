@@ -1,11 +1,11 @@
 {
-  "id": "page:LEETCODE",
+  "id": "page:MACHINE_LEARNING",
   "heroSection": {
-    "title": "Leetcode Programme",
+    "title": "Machine Learning Bootcamp",
     "images": [
       {
         "path": "https://drive.google.com/uc?id=1efbBcw8yaASbSx3pgqcj06tIN-P2Wf55&export=download",
-        "alt": "There is a group of women showing WCC logo",
+        "alt": "Women learning machine learning at the WCC bootcamp",
         "type": "desktop"
       }
     ],
@@ -20,70 +20,58 @@
     }
   },
   "section": {
-    "description": "Ready to supercharge your problem-solving skills and master algorithms and data structures? Join our LeetCode community group and elevate your coding skills to new heights with collaborative support and expert guidance! We offer a structured environment to learn, practice your coding skills and discuss strategies to tackle problems."
+    "description": "Are you eager to dive into the world of Machine Learning, solve real-world problems, and enhance your data science skills? Our Machine Learning Bootcamp is the perfect platform for both beginners and experienced practitioners to collaborate, learn, and grow in the field of machine learning. Over the course of six weeks, you'll work on a series of engaging and challenging problems, guided by experienced mentors and supported by a vibrant community of learners. Whether you're looking to kickstart a career in AI or enhance your existing knowledge, our bootcamp offers the resources, support, and community you need to succeed."
   },
   "contact": {
-    "title": "Join us in our Leetcode Slack channel",
+    "title": "Join us in our Machine Learning Slack channel",
     "links": [
       {
         "type": "SLACK",
-        "link": "https://womencodingcommunity.slack.com/archives/C0715E7E5T2"
+        "link": "https://womencodingcommunity.slack.com/archives/C070LPB1FQS"
       }
     ]
   },
   "programmeDetails": [
     {
-      "title": "Benefits of Joining",
+      "title": "Weekly Problem-Solving Sessions",
       "description": "",
       "items": [
-        "Collaborative learning: Practice problems, share solutions and strategies.",
-        "Accountability and motivation: Set goals, track progress and engage with peers.",
-        "Gain confidence: Build confidence to approach a problem in a structured manner.",
-        "Different perspectives: Exchange different problem solving approaches."
+        "Gather with fellow participants for 2-hour interactive sessions each week.",
+        "Tackle one unique machine learning problem, applying the concepts you've learned in real-time.",
+        "Work collaboratively in a supportive environment where you can ask questions, share ideas, and learn from others."
       ]
     },
     {
-      "title": "CS50 2020 - Lecture 3",
-      "description": "Algorithms: is a comprehensive lecture from Harvard's CS50 course that covers fundamental algorithms, essential for coding interview preparation.",
-      "card": {
-        "link": {
-          "label": "CS50",
-          "uri": "https://www.youtube.com/watch?v=gR6nycuZKlM"
-        }
-      }
+      "title": "Guided Learning and Mentorship",
+      "description": "",
+      "items": [
+        "Receive guidance from experienced mentors who will help you navigate the complexities of machine learning.",
+        "Get personalised feedback on your solutions, with tips on how to improve and optimise your models."
+      ]
     },
     {
-      "title": "Grind 75 Practice Questions",
-      "description": "Offers a curated list of 75 essential coding interview questions to practice and master, helping you efficiently prepare for technical interviews.",
-      "card": {
-        "link": {
-          "label": "Grind 75",
-          "uri": "https://www.techinterviewhandbook.org/grind75"
-        }
-      }
+      "title": "Hands-On Projects",
+      "description": "",
+      "items": [
+        "Apply your learning to hands-on projects that simulate real-world machine learning tasks.",
+        "Build a portfolio of projects that demonstrate your skills and knowledge in machine learning."
+      ]
     },
     {
-      "title": "Awesome Leetcode Resources",
-      "description": "It is a GitHub repository that compiles a wide range of Leetcode resources to aid your coding interview practice.",
-      "card": {
-        "items": [
-          "Tech Interview Handbook: provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects. https://www.techinterviewhandbook.org/"
-        ],
-        "link": {
-          "label": "Awesome LeetCode - Github",
-          "uri": "https://github.com/ashishps1/awesome-leetcode-resources"
-        }
-      }
+      "title": "Guest Speaker Sessions",
+      "description": "",
+      "items": [
+        "Gain insights from industry experts and thought leaders in the field of machine learning.",
+        "Learn about the latest trends, tools, and techniques that are shaping the future of AI and machine learning."
+      ]
     },
     {
-      "title": "Tech Interview Handbook",
-      "description": "Provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects.",
-      "card": {
-        "link": {
-          "label": "Handbook",
-          "uri": "https://www.techinterviewhandbook.org"
-        }
-      }
+      "title": "Networking and Community",
+      "description": "",
+      "items": [
+        "Connect with like-minded individuals in our virtual networking events and dedicated Slack channel.",
+        "Build relationships with peers, mentors, and professionals who share your passion for machine learning."
+      ]
     }
   ]
 }
