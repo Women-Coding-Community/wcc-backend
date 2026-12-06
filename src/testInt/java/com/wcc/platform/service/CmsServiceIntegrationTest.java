@@ -2,12 +2,14 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.domain.cms.PageType.FOOTER;
 import static com.wcc.platform.domain.cms.PageType.LANDING_PAGE;
+import static com.wcc.platform.domain.cms.PageType.PARTNERS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wcc.platform.domain.cms.pages.FooterSection;
 import com.wcc.platform.domain.cms.pages.LandingPage;
+import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import com.wcc.platform.utils.FileUtil;
@@ -31,6 +33,7 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
   void deletePages() {
     pageRepository.deleteById(FOOTER.getId());
     pageRepository.deleteById(LANDING_PAGE.getId());
+    pageRepository.deleteById(PARTNERS.getId());
   }
 
   @Test
@@ -48,7 +51,9 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
     assertEquals(footerPage.network().size(), result.network().size());
     assertEquals(footerPage.link(), result.link());
     assertEquals(footerPage.partners().title(), result.partners().title());
-    assertEquals(footerPage.partners().items().size(), result.partners().items().size());
+    assertEquals(
+        createPartnersPageTest(PARTNERS.getFileName()).partners().items(),
+        result.partners().items());
   }
 
   @Test
@@ -82,5 +87,11 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
   private LandingPage createLandingPageTest(final String fileName) throws JsonProcessingException {
     final String content = FileUtil.readFileAsString(fileName);
     return objectMapper.readValue(content, LandingPage.class);
+  }
+
+  private PartnersPage createPartnersPageTest(final String fileName)
+      throws JsonProcessingException {
+    final String content = FileUtil.readFileAsString(fileName);
+    return objectMapper.readValue(content, PartnersPage.class);
   }
 }

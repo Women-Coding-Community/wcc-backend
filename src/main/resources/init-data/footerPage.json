@@ -40,88 +40,9 @@
   "link": {
     "title": "Experiencing Technical Issues?",
     "label": "Send us a report",
-    "uri": "https://github.com/Women-Coding-Community/wcc-backend/issues"
+    "uri": "https://github.com/Women-Coding-Community/wcc-frontend/issues/new"
   },
   "partners": {
-    "title": "Community Partners",
-    "items": [
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/surrealdb.png",
-          "alt": "SurrealDB logo",
-          "type": "desktop"
-        },
-        "name": "SurrealDB",
-        "link": {
-          "uri": "https://www.surrealdb.com/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/jetbrains.png",
-          "alt": "Jetbrains logo",
-          "type": "desktop"
-        },
-        "name": "Jetbrains",
-        "link": {
-          "uri": "https://www.jetbrains.com/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/amazon.png",
-          "alt": "Amazon logo",
-          "type": "desktop"
-        },
-        "name": "Amazon",
-        "link": {
-          "uri": "https://www.amazon.com/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/github.png",
-          "alt": "GitHub logo",
-          "type": "desktop"
-        },
-        "name": "GitHub",
-        "link": {
-          "uri": "https://github.com"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/Nandos.png",
-          "alt": "Nando’s logo",
-          "type": "desktop"
-        },
-        "name": "Nando's",
-        "link": {
-          "uri": "https://www.nandos.co.uk/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/rebuild.png",
-          "alt": "Re:Build logo",
-          "type": "desktop"
-        },
-        "name": "Re:Build",
-        "link": {
-          "uri": "https://rebuildcon.uk/"
-        }
-      },
-      {
-        "image": {
-          "path": "https://www.womencodingcommunity.com/assets/images/partners/apidays.png",
-          "alt": "apidays logo",
-          "type": "desktop"
-        },
-        "name": "apidays London",
-        "link": {
-          "uri": "https://www.apidays.global/events/london"
-        }
-      }
-    ]
+    "title": "Community Partners"
   }
 }
