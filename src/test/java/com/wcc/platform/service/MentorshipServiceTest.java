@@ -194,6 +194,22 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
+      "Given a new mentor with no member types, when registering, then assign the mentor type")
+  void shouldAssignMentorTypeWhenRegisteringNewMember() {
+    final var mentor = createMentorTest(null, "New Mentor", "newmentor@test.com");
+    mentor.setMemberTypes(List.of());
+    when(memberRepository.findByEmail(mentor.getEmail())).thenReturn(Optional.empty());
+    when(mentorRepository.create(mentor)).thenReturn(mentor);
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getMemberTypes()).containsExactly(MemberType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
       "Given existing member with same email, when re-registering as mentor, then all fields are preserved")
   void shouldPreserveAllFieldsWhenMentorReRegistersWithExistingEmail() {
     var country = mock(com.wcc.platform.domain.cms.attributes.Country.class);
