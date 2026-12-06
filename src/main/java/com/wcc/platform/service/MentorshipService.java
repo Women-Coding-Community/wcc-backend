@@ -25,6 +25,7 @@ import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.utils.FiltersUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -370,6 +371,44 @@ public class MentorshipService {
     notificationService.sendMentorRejectionEmail(rejectedMentor, rejectionReason);
 
     return rejectedMentor;
+  }
+
+  /**
+   * Ban a mentor by setting their profile status to BANNED.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return mentor with banned status
+   * @throws MemberNotFoundException if mentor is not found
+   * @throws MentorStatusException if mentor is already banned
+   */
+  public Mentor banMentor(final Long mentorId) {
+    return changeMentorStatus(mentorId, ProfileStatus.BANNED);
+  }
+
+  /**
+   * Disable a mentor by setting their profile status to DISABLED.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return mentor with disabled status
+   * @throws MemberNotFoundException if mentor is not found
+   * @throws MentorStatusException if mentor is already disabled
+   */
+  public Mentor disableMentor(final Long mentorId) {
+    return changeMentorStatus(mentorId, ProfileStatus.DISABLED);
+  }
+
+  private Mentor changeMentorStatus(final Long mentorId, final ProfileStatus newStatus) {
+    final var mentor =
+        mentorRepository
+            .findById(mentorId)
+            .orElseThrow(() -> new MemberNotFoundException(mentorId));
+
+    if (mentor.getProfileStatus() == newStatus) {
+      final String status = newStatus.name().toLowerCase(Locale.ROOT);
+      throw new MentorStatusException("Mentor with ID " + mentorId + " is already " + status);
+    }
+
+    return mentorRepository.updateProfileStatus(mentorId, newStatus);
   }
 
   private void validateMentorCommitment(final Mentor mentor) {
