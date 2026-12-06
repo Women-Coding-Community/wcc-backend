@@ -45,7 +45,7 @@
           "type": "desktop"
         },
         "name": "SurrealDB",
-        "description": "SurrealDB is an innovative, multi-model, cloud-ready database, suitable for modern and traditional applications. Its versatility, and focus on developer experience, along with the ability for deployment on cloud, on-premise, embedded, and in edge computing environments, allows developers and organizations to meet the needs of their applications, without needing to worry about scalability or keeping data consistent across multiple different database platforms.\n\nSurrealDB have also established the Women in Rust community, a meetup group where women can connect, collaborate, and grow their skills in Rust To learn more and get started with SurrealDB in just visit surrealdb.com",
+        "description": "SurrealDB is an innovative, multi-model, cloud-ready database, suitable for modern and traditional applications. Its versatility, and focus on developer experience, along with the ability for deployment on cloud, on-premise, embedded, and in edge computing environments, allows developers and organizations to meet the needs of their applications, without needing to worry about scalability or keeping data consistent across multiple different database platforms.\n\nSurrealDB have also established the Women in Rust community, a meetup group where women can connect, collaborate, and grow their skills in Rust. To learn more and get started with SurrealDB, visit surrealdb.com.",
         "link": {
           "label": "Visit SurrealDB",
           "uri": "https://www.surrealdb.com/"
@@ -71,10 +71,10 @@
           "type": "desktop"
         },
         "name": "Amazon",
-        "description": "Amazon is a global leader in e-commerce, redefining online shopping with its vast product selection, seamless customer experience, and advanced logistics network. With innovations like Amazon Prime, one-click purchasing, and a commitment to fast and reliable delivery, Amazon has transformed the way people shop worldwide.\n\nBeyond e-commerce, Amazon supports education and career growth through initiatives like Amazon Future Engineer, which provides opportunities for underrepresented groups in technology. To explore more about Amazon’s impact and services, visit amazon.com",
+        "description": "Amazon is a global leader in e-commerce, redefining online shopping with its vast product selection, seamless customer experience, and advanced logistics network. With innovations like Amazon Prime, one-click purchasing, and a commitment to fast and reliable delivery, Amazon has transformed the way people shop worldwide.\n\nBeyond e-commerce, Amazon supports education and career growth through initiatives like Amazon Future Engineer, which provides opportunities for underrepresented groups in technology. To explore more about Amazon’s impact and services, visit amazon.com.",
         "link": {
           "label": "Visit Amazon",
-          "uri": "http://amazon.com"
+          "uri": "https://www.amazon.com/"
         }
       },
       {

@@ -75,7 +75,7 @@
         },
         "name": "Amazon",
         "link": {
-          "uri": "http://amazon.com"
+          "uri": "https://www.amazon.com/"
         }
       },
       {
@@ -95,7 +95,7 @@
           "alt": "Nando’s logo",
           "type": "desktop"
         },
-        "name": "Nandos",
+        "name": "Nando's",
         "link": {
           "uri": "https://www.nandos.co.uk/"
         }
