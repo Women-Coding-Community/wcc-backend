@@ -4,6 +4,7 @@ import static com.wcc.platform.factories.SetupEventFactories.DEFAULT_CURRENT_PAG
 import static com.wcc.platform.factories.SetupEventFactories.DEFAULT_PAGE_SIZE;
 import static com.wcc.platform.factories.SetupEventFactories.createEventPageTest;
 import static com.wcc.platform.factories.SetupEventFactories.createEventTest;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,10 +18,13 @@ import com.wcc.platform.domain.cms.PageType;
 import com.wcc.platform.domain.cms.pages.events.EventsPage;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
+import com.wcc.platform.domain.platform.Event;
+import com.wcc.platform.domain.platform.type.ProgramType;
 import com.wcc.platform.repository.PageRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -99,5 +103,28 @@ class EventServiceTest {
     assertThatThrownBy(() -> service.getEvents(DEFAULT_CURRENT_PAGE, DEFAULT_PAGE_SIZE))
         .isExactlyInstanceOf(PlatformInternalException.class)
         .hasMessage("Invalid Json");
+  }
+
+  @Test
+  @DisplayName(
+      "Given the events page is not in the database and the fallback has 12 events, "
+          + "when requesting the second page of 10, then it should return the last 2 events "
+          + "with the pagination metadata")
+  void shouldPaginateFallbackEventsWhenPageIsNotInDatabase() {
+    List<Event> events =
+        IntStream.range(0, 12).mapToObj(i -> createEventTest(ProgramType.TECH_TALK)).toList();
+    var fallbackPage = createEventPageTest(events);
+
+    when(pageRepository.findById(PageType.EVENTS.getId())).thenReturn(Optional.empty());
+    when(pageRepository.getFallback(PageType.EVENTS, EventsPage.class, objectMapper))
+        .thenReturn(fallbackPage);
+
+    var response = service.getEvents(2, DEFAULT_PAGE_SIZE);
+
+    assertThat(response.data().items()).hasSize(2);
+    assertThat(response.metadata().pagination().totalItems()).isEqualTo(12);
+    assertThat(response.metadata().pagination().totalPages()).isEqualTo(2);
+    assertThat(response.metadata().pagination().currentPage()).isEqualTo(2);
+    assertThat(response.metadata().pagination().pageSize()).isEqualTo(DEFAULT_PAGE_SIZE);
   }
 }
