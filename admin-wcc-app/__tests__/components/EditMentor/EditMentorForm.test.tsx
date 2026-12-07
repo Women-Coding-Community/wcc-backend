@@ -175,6 +175,26 @@ describe('EditMentorForm', () => {
     });
   });
 
+  it('Given mentor is missing required data, when Save Profile is clicked, then validation summary is shown and no PUT is made', async () => {
+    const user = userEvent.setup();
+    mockGetMentorById.mockResolvedValue({ ...fakeMentor, spokenLanguages: [] });
+
+    render(<EditMentorForm mentorId="7" />);
+
+    await screen.findByDisplayValue('Jane Smith');
+
+    const saveBtn = screen.getAllByRole('button', { name: /save profile/i })[0];
+    await user.click(saveBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Please fix the following before saving/i)).toBeInTheDocument();
+    });
+    expect(mockApiFetch).not.toHaveBeenCalledWith(
+      '/api/platform/v1/mentors/7',
+      expect.objectContaining({ method: 'PUT' })
+    );
+  });
+
   it('Given no token, when form loads, then getMentorById is not called', async () => {
     mockGetStoredToken.mockReturnValue(null);
 

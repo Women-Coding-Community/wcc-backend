@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 
-import { useForm } from 'react-hook-form';
+import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { apiFetch } from '@/lib/api';
 import { getStoredToken } from '@/lib/auth';
@@ -247,6 +247,19 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
     }
   };
 
+  const onInvalid = (formErrors: FieldErrors<EditMentorFormData>) => {
+    setSuccessMessage(null);
+    const messages = Object.values(formErrors)
+      .map((error) => (typeof error?.message === 'string' ? error.message : null))
+      .filter((message): message is string => !!message);
+    setApiError(
+      messages.length > 0
+        ? `Please fix the following before saving: ${messages.join('; ')}`
+        : 'Please fix the highlighted fields before saving.'
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const SaveButton = ({ fullWidth = false }: { fullWidth?: boolean }) => (
     <Button
       type="submit"
@@ -279,7 +292,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
       <Paper sx={{ p: 3, mb: 3 }}>
         <Box
           sx={{
