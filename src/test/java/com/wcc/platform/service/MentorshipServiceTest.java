@@ -545,7 +545,9 @@ class MentorshipServiceTest {
     when(bannedMentor.getProfileStatus()).thenReturn(ProfileStatus.BANNED);
     when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(bannedMentor));
 
-    assertThrows(MentorStatusException.class, () -> service.banMentor(mentorId));
+    var exception =
+        assertThrows(MentorStatusException.class, () -> service.banMentor(mentorId));
+    assertEquals("Mentor with ID " + mentorId + " is already banned", exception.getMessage());
 
     verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
   }

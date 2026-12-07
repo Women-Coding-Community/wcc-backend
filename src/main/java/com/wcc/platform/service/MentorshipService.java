@@ -25,6 +25,7 @@ import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.utils.FiltersUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -404,7 +405,8 @@ public class MentorshipService {
 
     if (mentor.getProfileStatus() == newStatus) {
       throw new MentorStatusException(
-          "Mentor with ID " + mentorId + " is already " + mentor.getProfileStatus());
+          "Mentor with ID " + mentorId + " is already "
+              + mentor.getProfileStatus().name().toLowerCase(Locale.ROOT));
     }
 
     return mentorRepository.updateProfileStatus(mentorId, newStatus);
