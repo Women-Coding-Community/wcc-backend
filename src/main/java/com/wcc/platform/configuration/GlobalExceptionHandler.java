@@ -33,7 +33,6 @@ import com.wcc.platform.repository.file.FileRepositoryException;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Month;
 import java.util.List;
-import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -208,45 +207,31 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
   }
 
-  /** Return 413 Payload Too Large or 400 Bad Request for MultipartException. */
+  /**
+   * Return 413 Payload Too Large when the upload exceeds the configured limit, or 400 Bad Request
+   * when the multipart body is malformed or the client dropped the connection mid-upload.
+   */
   @ExceptionHandler({MaxUploadSizeExceededException.class, MultipartException.class})
   public ResponseEntity<ErrorDetails> handleMultipartException(
       final Exception ex, final WebRequest request) {
-    log.warn("Multipart request error: {}", ex.getMessage(), ex);
-    Throwable root = ex;
-    while (root.getCause() != null && !root.equals(root.getCause())) {
-      root = root.getCause();
-    }
-    final String rootName = root.getClass().getSimpleName();
-    final String rootMsg =
-        root.getMessage() != null ? root.getMessage().toLowerCase(Locale.ROOT) : "";
-    final String exMsg = ex.getMessage() != null ? ex.getMessage().toLowerCase(Locale.ROOT) : "";
-    final boolean isSizeLimit =
-        ex instanceof MaxUploadSizeExceededException
-            || rootName.contains("SizeLimitExceeded")
-            || rootName.contains("FileSizeLimitExceeded")
-            || rootName.contains("SizeException")
-            || exMsg.contains("size limit")
-            || exMsg.contains("maximum upload size")
-            || rootMsg.contains("size limit")
-            || rootMsg.contains("exceeds the configured maximum")
-            || rootMsg.contains("maximum upload size")
-            || rootMsg.contains("eofexception");
-
-    if (isSizeLimit) {
-      final var errorDetails =
-          new ErrorDetails(
-              HttpStatus.PAYLOAD_TOO_LARGE.value(),
-              "Uploaded file exceeds the maximum allowed upload limit of 50MB",
-              request.getDescription(false));
-      return new ResponseEntity<>(errorDetails, HttpStatus.PAYLOAD_TOO_LARGE);
+    final HttpStatus status;
+    final String message;
+    if (MultipartErrorClassifier.isUploadSizeExceeded(ex)) {
+      log.warn("Multipart upload rejected: {}", ex.getMessage());
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      message = "Uploaded file exceeds the maximum allowed upload limit of 50MB";
+    } else if (MultipartErrorClassifier.isClientAbort(ex)) {
+      log.info("Multipart upload interrupted by the client: {}", ex.getMessage());
+      status = HttpStatus.BAD_REQUEST;
+      message = "The upload was interrupted before the file was fully received. Please try again.";
+    } else {
+      log.warn("Multipart request error: {}", ex.getMessage(), ex);
+      status = HttpStatus.BAD_REQUEST;
+      message = "Failed to process multipart upload request: " + ex.getMessage();
     }
     final var errorDetails =
-        new ErrorDetails(
-            HttpStatus.BAD_REQUEST.value(),
-            "Failed to process multipart upload request: " + ex.getMessage(),
-            request.getDescription(false));
-    return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+        new ErrorDetails(status.value(), message, request.getDescription(false));
+    return new ResponseEntity<>(errorDetails, status);
   }
 
   private String extractReadableMessage(final HttpMessageNotReadableException ex) {
