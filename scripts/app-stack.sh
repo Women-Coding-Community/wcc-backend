@@ -66,7 +66,7 @@ use_google_drive() {
   local candidate
   for candidate in "${GOOGLE_DRIVE_ENV_FILE:-}" "${REPO_ROOT}/.env.local" "${SCRIPT_DIR}/.env.local"; do
     if [[ -n "$candidate" && -f "$candidate" ]]; then
-      export GOOGLE_DRIVE_ENV_FILE="$candidate"
+      export GOOGLE_DRIVE_ENV_FILE="$(cd "$(dirname "$candidate")" && pwd)/$(basename "$candidate")"
       echo "☁️  Google Drive storage enabled (settings: ${GOOGLE_DRIVE_ENV_FILE})"
       return
     fi
