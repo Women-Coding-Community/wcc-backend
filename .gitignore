@@ -50,3 +50,4 @@ node_modules
 /fly.toml
 docs/presentation-claude-code-skills.md
 /src/main/resources/application-dev.yml
+/admin-wcc-app/coverage/
