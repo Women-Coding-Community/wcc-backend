@@ -17,7 +17,9 @@ import com.wcc.platform.config.TestGoogleDriveRepositoryConfig;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.repository.FileStorageRepository;
 import com.wcc.platform.repository.ResourceRepository;
+import com.wcc.platform.repository.googledrive.GoogleDriveFileStorageRepository;
 import com.wcc.platform.repository.googledrive.GoogleDriveTestUtils;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import com.wcc.platform.service.AuthService;
@@ -37,9 +39,15 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @ActiveProfiles("test")
+@TestPropertySource(
+    properties = {
+      "storage.type=google",
+      "spring.main.allow-bean-definition-overriding=true"
+    })
 @AutoConfigureMockMvc
 @Import(TestGoogleDriveRepositoryConfig.class)
 class ResourceControllerIntegrationTest extends DefaultDatabaseSetup {
@@ -49,6 +57,7 @@ class ResourceControllerIntegrationTest extends DefaultDatabaseSetup {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private Drive mockDriveService;
+  @Autowired private FileStorageRepository fileStorageRepository;
   @Autowired private ResourceRepository resourceRepository;
   @MockBean private AuthService authService;
 
@@ -78,6 +87,8 @@ class ResourceControllerIntegrationTest extends DefaultDatabaseSetup {
       "Given valid multipart file, when uploading resource, then return 201 and created resource")
   void shouldUploadResourceSuccessfully() throws Exception {
     // Given
+    assertThat(fileStorageRepository).isInstanceOf(GoogleDriveFileStorageRepository.class);
+
     File driveFile = GoogleDriveTestUtils.createMockFile(DRIVE_FILE_ID, "test.pdf", DRIVE_LINK);
 
     when(mockFiles.create(any(File.class), any())).thenReturn(mockCreate);
