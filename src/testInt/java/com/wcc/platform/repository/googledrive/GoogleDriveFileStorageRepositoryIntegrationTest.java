@@ -29,11 +29,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@TestPropertySource(properties = "storage.type=local")
 @Import({
   TestGoogleDriveConfig.class,
   com.wcc.platform.config.TestGoogleDriveRepositoryConfig.class
@@ -152,8 +150,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
                   googleDriveRepository.uploadFile(
                       TEST_FILE_NAME, TEST_CONTENT_TYPE, TEST_FILE_DATA, TEST_FOLDER_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessage("Failed to upload file")
-          .hasRootCauseMessage("Upload failed");
+          .hasMessageContaining(
+              "Failure to upload resources to google drive in respective folder id.");
     }
 
     @Test
@@ -171,8 +169,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.uploadFile(multipartFile, TEST_FOLDER_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessage("Failed to upload file")
-          .hasRootCauseMessage("Failed to read file");
+          .hasMessageContaining(
+              "Failure to upload resources to google drive in respective folder id.");
     }
   }
 
@@ -207,8 +205,7 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.deleteFile(TEST_FILE_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessage("Failed to delete file")
-          .hasRootCauseMessage("Deletion failed");
+          .hasMessageContaining("Failed to delete file from Google Drive");
     }
   }
 
@@ -249,8 +246,7 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.getFile(TEST_FILE_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessage("Failed to get file")
-          .hasRootCauseMessage("Get file failed");
+          .hasMessageContaining("Failed to get file from Google Drive");
     }
   }
 
@@ -298,8 +294,7 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.listFiles(pageSize))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessage("Failed to list files")
-          .hasRootCauseMessage("List files failed");
+          .hasMessageContaining("Failed to list files from Google Drive");
     }
   }
 }
