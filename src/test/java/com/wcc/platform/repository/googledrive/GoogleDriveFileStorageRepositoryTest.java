@@ -9,6 +9,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.google.api.client.googleapis.json.GoogleJsonError;
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
+import com.google.api.client.http.HttpHeaders;
+import com.google.api.client.http.HttpResponseException;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
 import com.google.api.services.drive.model.Permission;
@@ -144,7 +148,7 @@ class GoogleDriveFileStorageRepositoryTest {
     assertThatThrownBy(
             () -> service.uploadFile("test-file", "text/plain", new byte[] {}, FOLDER_ID_ROOT))
         .isInstanceOf(PlatformInternalException.class)
-        .hasMessage("Failure to upload resources to google drive in respective folder id.");
+        .hasMessage("Failed to upload file");
 
     verify(fileCreateMock).execute();
   }
@@ -169,26 +173,27 @@ class GoogleDriveFileStorageRepositoryTest {
       "Given drive API error on deletion, when deleting file, then throw PlatformInternalException")
   void shouldThrowPlatformInternalExceptionWhenDeleteFails() throws Exception {
     Drive.Files.Delete fileDeleteMock = mock(Drive.Files.Delete.class);
+    var forbiddenException = googleJsonResponseException(403);
 
     when(driveServiceMock.files()).thenReturn(filesMock);
     when(filesMock.delete("invalid-file-id")).thenReturn(fileDeleteMock);
     when(fileDeleteMock.setSupportsAllDrives(true)).thenReturn(fileDeleteMock);
-    doThrow(new IOException("Test exception")).when(fileDeleteMock).execute();
+    doThrow(forbiddenException).when(fileDeleteMock).execute();
 
     assertThatThrownBy(() -> service.deleteFile("invalid-file-id"))
         .isInstanceOf(PlatformInternalException.class)
-        .hasMessage("Failed to delete file from Google Drive");
+        .hasMessage("Failed to delete file")
+        .hasCause(forbiddenException);
 
     verify(fileDeleteMock).execute();
   }
 
   @Test
-  @DisplayName("Given file already deleted (404), when deleting file, then ignore error gracefully")
+  @DisplayName(
+      "Given Drive returns 404, when deleting file, then treat the file as already deleted")
   void shouldIgnoreNotFoundWhenDeletingFile() throws Exception {
     Drive.Files.Delete fileDeleteMock = mock(Drive.Files.Delete.class);
-    com.google.api.client.googleapis.json.GoogleJsonResponseException notFoundException =
-        mock(com.google.api.client.googleapis.json.GoogleJsonResponseException.class);
-    when(notFoundException.getStatusCode()).thenReturn(404);
+    var notFoundException = googleJsonResponseException(404);
 
     when(driveServiceMock.files()).thenReturn(filesMock);
     when(filesMock.delete("not-found-file-id")).thenReturn(fileDeleteMock);
@@ -198,6 +203,14 @@ class GoogleDriveFileStorageRepositoryTest {
     service.deleteFile("not-found-file-id");
 
     verify(fileDeleteMock).execute();
+  }
+
+  private GoogleJsonResponseException googleJsonResponseException(final int statusCode) {
+    var details = new GoogleJsonError();
+    details.setMessage("File operation failed");
+    return new GoogleJsonResponseException(
+        new HttpResponseException.Builder(statusCode, "Error", new HttpHeaders()),
+        details);
   }
 
   @Test
@@ -238,7 +251,7 @@ class GoogleDriveFileStorageRepositoryTest {
 
     assertThatThrownBy(() -> service.getFile("invalid-file-id"))
         .isInstanceOf(PlatformInternalException.class)
-        .hasMessage("Failed to get file from Google Drive");
+        .hasMessage("Failed to get file");
 
     verify(fileGetMock).execute();
   }
@@ -282,7 +295,7 @@ class GoogleDriveFileStorageRepositoryTest {
 
     assertThatThrownBy(() -> service.listFiles(10))
         .isInstanceOf(PlatformInternalException.class)
-        .hasMessage("Failed to list files from Google Drive");
+        .hasMessage("Failed to list files");
 
     verify(fileList).execute();
   }

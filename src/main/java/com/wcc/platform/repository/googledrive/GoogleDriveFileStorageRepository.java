@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.googledrive;
 
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.client.http.InputStreamContent;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -95,7 +97,7 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
       return new FileStored(file.getId(), file.getWebViewLink());
     } catch (IOException e) {
       throw new PlatformInternalException(
-          "Failure to upload resources to google drive in respective folder id.", e);
+          "Failed to upload file", e);
     }
   }
 
@@ -107,7 +109,7 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
           file.getOriginalFilename(), file.getContentType(), file.getBytes(), folderId);
     } catch (IOException e) {
       throw new PlatformInternalException(
-          "Failure to upload resources to google drive in respective folder id.", e);
+          "Failed to upload file", e);
     }
   }
 
@@ -116,14 +118,14 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
   public void deleteFile(final String fileId) {
     try {
       files().delete(fileId).setSupportsAllDrives(true).execute();
-    } catch (com.google.api.client.googleapis.json.GoogleJsonResponseException e) {
-      if (e.getStatusCode() == org.springframework.http.HttpStatus.NOT_FOUND.value()) {
-        log.warn("File {} not found in Google Drive when attempting to delete; skipping.", fileId);
+    } catch (GoogleJsonResponseException e) {
+      if (e.getStatusCode() == HttpStatus.NOT_FOUND.value()) {
+        log.warn("Storage file {} is already unavailable; treating delete as complete", fileId);
         return;
       }
-      throw new PlatformInternalException("Failed to delete file from Google Drive", e);
+      throw new PlatformInternalException("Failed to delete file", e);
     } catch (IOException e) {
-      throw new PlatformInternalException("Failed to delete file from Google Drive", e);
+      throw new PlatformInternalException("Failed to delete file", e);
     }
   }
 
@@ -138,7 +140,7 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
               .execute();
       return new FileStorageItem(file.getId(), file.getName(), file.getWebViewLink());
     } catch (IOException e) {
-      throw new PlatformInternalException("Failed to get file from Google Drive", e);
+      throw new PlatformInternalException("Failed to get file", e);
     }
   }
 
@@ -161,8 +163,8 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
 
       return new FileStoragePage(items, fileList.getNextPageToken());
     } catch (IOException e) {
-      log.error("Failed to list files from Google Drive", e);
-      throw new PlatformInternalException("Failed to list files from Google Drive", e);
+      log.error("Failed to list files", e);
+      throw new PlatformInternalException("Failed to list files", e);
     }
   }
 
