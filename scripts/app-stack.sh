@@ -6,6 +6,7 @@
 #
 # Usage:
 #   scripts/app-stack.sh up   [--purge] [--no-seed] [--no-build] [--cycle <scenario>]
+#                             [--google-drive]
 #   scripts/app-stack.sh down [--purge]
 #   scripts/app-stack.sh purge
 #   scripts/app-stack.sh seed [--cycle <scenario>]
@@ -19,6 +20,8 @@
 #           --purge deletes the database volume first, giving a fresh, re-seeded
 #           database — use it when a migration error stops the backend from
 #           starting, or whenever you want to start from a clean state.
+#           --google-drive stores uploads in Google Drive instead of the local
+#           disk, using the .env.local written by scripts/setup-google-drive.sh.
 #   down    Stop and remove the containers. Data is kept unless --purge.
 #   purge   Same as `down --purge`: remove containers, network AND the
 #           postgres-data volume of THIS stack only. Nothing else on your
@@ -37,19 +40,39 @@
 #   CYCLE_SCENARIO        default cycle scenario for `up` / `seed` (long-term)
 #   POSTGRES_PORT         host port for PostgreSQL (default 5432); set e.g. 5433
 #                         when a local PostgreSQL already uses 5432
+#   GOOGLE_DRIVE_ENV_FILE env file used by --google-drive (default .env.local at
+#                         the repository root, or scripts/.env.local)
 # --------------------------------------------------------------------------
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 COMPOSE_FILE="${REPO_ROOT}/docker/docker-compose.qa.yml"
+GOOGLE_DRIVE_COMPOSE_FILE="${REPO_ROOT}/docker/docker-compose.google-drive.yml"
 
 export WCC_FRONTEND_CONTEXT="${WCC_FRONTEND_CONTEXT:-${REPO_ROOT}/../wcc-frontend}"
 export CYCLE_SCENARIO="${CYCLE_SCENARIO:-long-term}"
 export POSTGRES_PORT="${POSTGRES_PORT:-5432}"
 
 compose() {
-  docker compose --ansi never --file "$COMPOSE_FILE" "$@"
+  local files=(--file "$COMPOSE_FILE")
+  if $GOOGLE_DRIVE; then files+=(--file "$GOOGLE_DRIVE_COMPOSE_FILE"); fi
+  docker compose --ansi never "${files[@]}" "$@"
+}
+
+# Resolves the env file holding the Google Drive settings and exports it for
+# docker/docker-compose.google-drive.yml.
+use_google_drive() {
+  local candidate
+  for candidate in "${GOOGLE_DRIVE_ENV_FILE:-}" "${REPO_ROOT}/.env.local" "${SCRIPT_DIR}/.env.local"; do
+    if [[ -n "$candidate" && -f "$candidate" ]]; then
+      export GOOGLE_DRIVE_ENV_FILE="$candidate"
+      echo "☁️  Google Drive storage enabled (settings: ${GOOGLE_DRIVE_ENV_FILE})"
+      return
+    fi
+  done
+  die "Google Drive settings not found. Run scripts/setup-google-drive.sh local --key <service-account.json>
+    first, or point GOOGLE_DRIVE_ENV_FILE at the generated env file."
 }
 
 # Prints the header comment of this file (up to the first non-comment line).
@@ -75,6 +98,7 @@ check_frontend_context() {
 PURGE=false
 SEED=true
 BUILD=true
+GOOGLE_DRIVE=false
 REST=()
 parse_flags() {
   while [[ $# -gt 0 ]]; do
@@ -82,6 +106,7 @@ parse_flags() {
       --purge)    PURGE=true ;;
       --no-seed)  SEED=false ;;
       --no-build) BUILD=false ;;
+      --google-drive) GOOGLE_DRIVE=true ;;
       --cycle)
         [[ $# -ge 2 ]] || die "--cycle needs a scenario (long-term|ad-hoc|both|none)"
         CYCLE_SCENARIO="$2"; shift ;;
@@ -93,6 +118,7 @@ parse_flags() {
     shift
   done
   export CYCLE_SCENARIO
+  if $GOOGLE_DRIVE; then use_google_drive; fi
 }
 
 cmd_purge() {

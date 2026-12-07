@@ -1,0 +1,15 @@
+# Override for docker-compose.qa.yml: stores uploads (profile pictures,
+# resources) in Google Drive instead of the container's local disk.
+#
+# Used by `scripts/app-stack.sh up --google-drive`, which points
+# GOOGLE_DRIVE_ENV_FILE at the .env.local written by
+# `scripts/setup-google-drive.sh local --key <service-account.json>`.
+# That file holds the service account key and folder IDs and is gitignored.
+services:
+  springboot-app:
+    env_file:
+      - ${GOOGLE_DRIVE_ENV_FILE:?Run scripts/setup-google-drive.sh local first}
+    environment:
+      # The env file sets SPRING_PROFILES_ACTIVE=qa for bootRun; keep the
+      # stack's docker profile.
+      SPRING_PROFILES_ACTIVE: docker

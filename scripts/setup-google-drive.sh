@@ -355,7 +355,7 @@ RAW_JSON_CONTENT=$(jq -c . "$KEY_FILE")
 
 # Handle Output per Environment
 if [ "$ENV_TARGET" = "local" ]; then
-  ENV_FILE=".env.local"
+  ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.env.local"
   echo "💾 Writing local configuration to $ENV_FILE..."
   cat <<EOF > "$ENV_FILE"
 # WCC Backend - Google Drive Configuration (Local)
@@ -375,6 +375,7 @@ EOF
   echo "👉 To run the backend with these settings:"
   echo "   set -a; source $ENV_FILE; set +a"
   echo "   ./gradlew bootRun"
+  echo "   or, for the Docker stack: ./scripts/app-stack.sh up --google-drive"
 
 elif [ "$ENV_TARGET" = "dev" ] || [ "$ENV_TARGET" = "prod" ]; then
   echo "✈️ Fly.io Configuration for '$FLY_APP':"

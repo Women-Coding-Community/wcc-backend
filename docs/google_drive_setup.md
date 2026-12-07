@@ -103,12 +103,18 @@ The script will:
 1. Authenticate with Google Drive API via OAuth2 JWT bearer flow.
 2. Automatically discover all folder IDs.
 3. Perform a live upload and permission verification test.
-4. Generate a `.env.local` file with all required configuration.
+4. Generate a `.env.local` file at the repository root with all required configuration
+   (gitignored — it contains the service account key).
 
 Then start the backend locally:
 ```bash
 set -a; source .env.local; set +a
 ./gradlew bootRun
+```
+
+Or run the whole Docker stack with Google Drive storage instead of the local disk:
+```bash
+./scripts/app-stack.sh up --google-drive
 ```
 
 ### Fly.io Dev / Prod Deployment
