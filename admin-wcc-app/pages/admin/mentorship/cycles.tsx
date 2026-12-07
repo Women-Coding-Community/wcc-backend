@@ -153,7 +153,11 @@ export default function CyclesPage() {
     setTypeFilter(ALL);
     setStatusFilter(ALL);
     setSuccess(`${cycleName(cycle)} · ${cycle.mentorshipType} was created as ${cycle.status}.`);
-    await loadCycles();
+    if (cycle.cycleYear === CURRENT_YEAR) {
+      await loadCycles();
+    } else {
+      setCycles((current) => [...current, cycle]);
+    }
   }
 
   if (!canAccess && roles.length > 0) return null;

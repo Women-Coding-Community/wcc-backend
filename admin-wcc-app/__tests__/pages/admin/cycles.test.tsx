@@ -239,6 +239,48 @@ describe('CyclesPage', () => {
       expect(screen.getByText('June 2026').closest('tr')).toHaveClass('Mui-selected');
     });
 
+    it('when a future-year cycle is created, then it is shown and highlighted without reloading', async () => {
+      const user = userEvent.setup();
+      setupAuth(['ADMIN']);
+      const nextYear = new Date().getFullYear() + 1;
+      const futureCycle = {
+        ...adHocCycle,
+        cycleId: 3,
+        cycleYear: nextYear,
+        cycleMonth: 'JUNE',
+      };
+      mockCreateCycle.mockResolvedValue(futureCycle);
+
+      render(<CyclesPage />);
+
+      await screen.findByText('March 2026');
+      await user.click(screen.getByRole('button', { name: 'New cycle' }));
+      const dialog = await screen.findByRole('dialog');
+      fireEvent.change(within(dialog).getByLabelText('Year'), {
+        target: { value: String(nextYear) },
+      });
+      await user.click(within(dialog).getByRole('combobox', { name: /month/i }));
+      await user.click(screen.getByRole('option', { name: 'June' }));
+      await user.click(within(dialog).getByRole('combobox', { name: /type/i }));
+      await user.click(screen.getByRole('option', { name: 'Ad Hoc' }));
+      fireEvent.change(within(dialog).getByLabelText(/registration start/i), {
+        target: { value: '2099-06-01' },
+      });
+      fireEvent.change(within(dialog).getByLabelText(/registration end/i), {
+        target: { value: '2099-06-10' },
+      });
+      fireEvent.change(within(dialog).getByLabelText(/cycle start/i), {
+        target: { value: '2099-06-15' },
+      });
+      await user.click(within(dialog).getByRole('button', { name: 'Create cycle' }));
+
+      expect(
+        await screen.findByText(`June ${nextYear} · Ad-Hoc was created as DRAFT.`)
+      ).toBeInTheDocument();
+      expect(screen.getByText(`June ${nextYear}`).closest('tr')).toHaveClass('Mui-selected');
+      expect(mockGetCycles).toHaveBeenCalledTimes(1);
+    });
+
     it('when API fails on load, then error message is displayed', async () => {
       setupAuth(['ADMIN']);
       mockGetCycles.mockRejectedValue(new Error('Server error'));
