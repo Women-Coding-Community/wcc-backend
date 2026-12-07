@@ -41,15 +41,15 @@ public final class GoogleDriveCredentialLoader {
       throws GeneralSecurityException, IOException {
     final NetHttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
     final HttpCredentialsAdapter credentials =
-        loadServiceAccountCredentials(googleDriveConfig.getCredentialsJson());
+        loadServiceAccountCredentials(googleDriveConfig.credentialsJson());
 
     return new Drive.Builder(
             httpTransport,
             JSON_FACTORY,
             request -> {
               credentials.initialize(request);
-              request.setConnectTimeout(googleDriveConfig.getConnectTimeoutMs());
-              request.setReadTimeout(googleDriveConfig.getReadTimeoutMs());
+              request.setConnectTimeout(googleDriveConfig.connectTimeoutMs());
+              request.setReadTimeout(googleDriveConfig.readTimeoutMs());
             })
         .setApplicationName(APPLICATION_NAME)
         .build();

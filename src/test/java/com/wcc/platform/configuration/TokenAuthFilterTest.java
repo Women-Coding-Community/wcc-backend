@@ -1,10 +1,7 @@
 package com.wcc.platform.configuration;
 
 import static com.wcc.platform.factories.SetupUserAccountFactories.createAdminUserTest;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -72,11 +69,11 @@ class TokenAuthFilterTest {
     verify(authService).authenticateByTokenWithMember(token);
     verify(filterChain).doFilter(request, response);
 
-    assertNotNull(authentication);
-    assertTrue(authentication.isAuthenticated());
-    assertEquals(user, authentication.getPrincipal());
+    assertThat(authentication).isNotNull();
+    assertThat(authentication.isAuthenticated()).isTrue();
+    assertThat(authentication.getPrincipal()).isEqualTo(user);
     final var authorities = authentication.getAuthorities();
-    assertTrue(authorities.stream().anyMatch(a -> a.getAuthority().equals("ADMIN")));
+    assertThat(authorities.stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))).isTrue();
   }
 
   @Test
@@ -90,7 +87,7 @@ class TokenAuthFilterTest {
 
     verify(authService, never()).authenticateByTokenWithMember(anyString());
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
   @Test
@@ -107,7 +104,7 @@ class TokenAuthFilterTest {
 
     verify(authService).authenticateByTokenWithMember(invalidToken);
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
   @Test
@@ -122,7 +119,7 @@ class TokenAuthFilterTest {
 
     verify(authService, never()).authenticateByTokenWithMember(anyString());
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
   @Test
@@ -152,7 +149,7 @@ class TokenAuthFilterTest {
     verify(authService).authenticateByTokenWithMember(token);
     verify(filterChain).doFilter(request, response);
 
-    assertNotNull(authentication);
-    assertTrue(authentication.isAuthenticated());
+    assertThat(authentication).isNotNull();
+    assertThat(authentication.isAuthenticated()).isTrue();
   }
 }

@@ -52,8 +52,7 @@ class GoogleDriveFileStorageRepositoryTest {
   @DisplayName(
       "Given blank credentials JSON, when constructing repository, then throw IllegalStateException")
   void shouldThrowIllegalStateExceptionWhenCredentialsJsonIsBlank() {
-    var config = new GoogleDriveConfig();
-    config.setCredentialsJson("");
+    var config = new GoogleDriveConfig("", 0, 0);
 
     assertThatThrownBy(
             () -> new GoogleDriveFileStorageRepository(new FolderStorageProperties(), config))
