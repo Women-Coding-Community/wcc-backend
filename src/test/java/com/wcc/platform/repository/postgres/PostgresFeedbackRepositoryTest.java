@@ -1,10 +1,8 @@
 package com.wcc.platform.repository.postgres;
 
 import static com.wcc.platform.factories.SetupFeedbackFactories.createMentorReviewFeedbackTest;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -57,33 +55,34 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given valid feedback, when creating, then returns created feedback with ID")
-  void testCreate() {
+  void shouldCreate() {
     Feedback feedback = createMentorReviewFeedbackTest();
     when(feedbackMapper.addFeedback(any())).thenReturn(1L);
     doReturn(Optional.of(feedback)).when(repository).findById(1L);
 
     Feedback result = repository.create(feedback);
 
-    assertNotNull(result);
-    assertEquals(1L, result.getId());
-    assertEquals("This is a test feedback", result.getFeedbackText());
+    assertThat(result).isNotNull();
+    assertThat(result.getId()).isEqualTo(1L);
+    assertThat(result.getFeedbackText()).isEqualTo("This is a test feedback");
     verify(feedbackMapper).addFeedback(feedback);
   }
 
   @Test
   @DisplayName(
       "Given feedback creation with empty findById result, when creating, then throws exception")
-  void testCreateThrowsWhenFindByIdEmpty() {
+  void shouldCreateThrowsWhenFindByIdEmpty() {
     Feedback feedback = createMentorReviewFeedbackTest();
     when(feedbackMapper.addFeedback(any())).thenReturn(1L);
     doReturn(Optional.empty()).when(repository).findById(1L);
 
-    assertThrows(NoSuchElementException.class, () -> repository.create(feedback));
+    assertThatThrownBy(() -> repository.create(feedback))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
   @DisplayName("Given feedback ID and updated data, when updating, then returns updated feedback")
-  void testUpdate() {
+  void shouldUpdate() {
     Feedback feedback =
         createMentorReviewFeedbackTest().toBuilder().feedbackText("Updated feedback text").build();
     doNothing().when(feedbackMapper).updateFeedback(any(), anyLong());
@@ -91,14 +90,14 @@ class PostgresFeedbackRepositoryTest {
 
     Feedback result = repository.update(1L, feedback);
 
-    assertNotNull(result);
-    assertEquals("Updated feedback text", result.getFeedbackText());
+    assertThat(result).isNotNull();
+    assertThat(result.getFeedbackText()).isEqualTo("Updated feedback text");
     verify(feedbackMapper).updateFeedback(feedback, 1L);
   }
 
   @Test
   @DisplayName("Given valid feedback ID, when finding by ID, then returns feedback")
-  void testFindById() {
+  void shouldFindById() {
     Long feedbackId = 1L;
     Feedback feedback = createMentorReviewFeedbackTest();
     when(jdbc.query(anyString(), (ResultSetExtractor<Object>) any(), eq(feedbackId)))
@@ -106,28 +105,28 @@ class PostgresFeedbackRepositoryTest {
 
     Optional<Feedback> result = repository.findById(feedbackId);
 
-    assertNotNull(result);
-    assertTrue(result.isPresent());
-    assertEquals(feedback, result.get());
-    assertEquals(1L, result.get().getId());
+    assertThat(result).isNotNull();
+    assertThat(result).isPresent();
+    assertThat(result).contains(feedback);
+    assertThat(result).get().extracting(Feedback::getId).isEqualTo(1L);
   }
 
   @Test
   @DisplayName("Given non-existent feedback ID, when finding by ID, then returns empty")
-  void testFindByIdNotFound() {
+  void shouldFindByIdNotFound() {
     Long feedbackId = 999L;
     when(jdbc.query(anyString(), (ResultSetExtractor<Object>) any(), eq(feedbackId)))
         .thenReturn(Optional.empty());
 
     Optional<Feedback> result = repository.findById(feedbackId);
 
-    assertNotNull(result);
-    assertEquals(Optional.empty(), result);
+    assertThat(result).isNotNull();
+    assertThat(result).isEmpty();
   }
 
   @Test
   @DisplayName("Given valid feedback ID, when deleting, then executes delete query")
-  void testDeleteById() {
+  void shouldDeleteById() {
     Long feedbackId = 1L;
     when(jdbc.update(DELETE_SQL, feedbackId)).thenReturn(1);
 
@@ -138,7 +137,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given valid feedback ID, when approving, then executes approve query")
-  void testApproveFeedback() {
+  void shouldApproveFeedback() {
     Long feedbackId = 1L;
     when(jdbc.update(APPROVE_FEEDBACK, feedbackId)).thenReturn(1);
 
@@ -150,7 +149,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given feedback ID and anonymous true, when updating anonymous status, then executes update")
-  void testUpdateAnonymousStatus() {
+  void shouldUpdateAnonymousStatus() {
     Long feedbackId = 1L;
     Boolean isAnonymous = true;
     when(jdbc.update(SET_ANONYMOUS_STATUS, isAnonymous, feedbackId)).thenReturn(1);
@@ -163,7 +162,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given feedback ID and anonymous false, when updating anonymous status, then executes update")
-  void testUpdateAnonymousStatusToFalse() {
+  void shouldUpdateAnonymousStatusToFalse() {
     Long feedbackId = 1L;
     Boolean isAnonymous = false;
     when(jdbc.update(SET_ANONYMOUS_STATUS, isAnonymous, feedbackId)).thenReturn(1);
@@ -175,32 +174,32 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given JDBC throws exception, when finding by ID, then propagates exception")
-  void testFindByIdJdbcThrows() {
+  void shouldFindByIdJdbcThrows() {
     Long feedbackId = 1L;
     when(jdbc.query(anyString(), (ResultSetExtractor<Object>) any(), eq(feedbackId)))
         .thenThrow(new RuntimeException("DB error"));
 
-    assertThrows(RuntimeException.class, () -> repository.findById(feedbackId));
+    assertThatThrownBy(() -> repository.findById(feedbackId))
+        .isInstanceOf(RuntimeException.class);
   }
 
   @Test
   @DisplayName(
       "Given invalid search criteria, when getting all, then throws FeedbackNotFoundException")
-  void testGetAllThrowsFeedbackNotFoundException() {
+  void shouldGetAllThrowsFeedbackNotFoundException() {
     FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().reviewerId(1L).build();
     when(jdbc.query(anyString(), any(RowMapper.class), any()))
         .thenThrow(
             new com.wcc.platform.domain.exceptions.FeedbackNotFoundException(
                 "Invalid search criteria"));
 
-    assertThrows(
-        com.wcc.platform.domain.exceptions.FeedbackNotFoundException.class,
-        () -> repository.getAll(criteria));
+    assertThatThrownBy(() -> repository.getAll(criteria))
+        .isInstanceOf(com.wcc.platform.domain.exceptions.FeedbackNotFoundException.class);
   }
 
   @Test
   @DisplayName("Given non-existent feedback ID, when deleting, then executes delete query")
-  void testDeleteByIdNonExistent() {
+  void shouldDeleteByIdNonExistent() {
     Long feedbackId = 999L;
     when(jdbc.update(DELETE_SQL, feedbackId)).thenReturn(0);
 
@@ -211,33 +210,33 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given null criteria, when getting all, then returns all feedback")
-  void testGetAllNullCriteria() {
+  void shouldGetAllNullCriteria() {
     when(jdbc.query(anyString(), any(RowMapper.class), any()))
         .thenReturn(java.util.Collections.emptyList());
 
     var result = repository.getAll(null);
 
-    assertNotNull(result);
+    assertThat(result).isNotNull();
     verify(jdbc).query(eq(GET_ALL_BASE), any(RowMapper.class), eq(new Object[0]));
   }
 
   @Test
   @DisplayName("Given empty criteria, when getting all, then returns empty list")
-  void testGetAllEmpty() {
+  void shouldGetAllEmpty() {
     FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().build();
     when(jdbc.query(anyString(), any(RowMapper.class), any()))
         .thenReturn(java.util.Collections.emptyList());
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertTrue(result.isEmpty());
+    assertThat(result).isNotNull();
+    assertThat(result).isEmpty();
     verify(jdbc).query(eq(GET_ALL_BASE), any(RowMapper.class), eq(new Object[0]));
   }
 
   @Test
   @DisplayName("Given multiple search criteria, when getting all, then returns matching feedback")
-  void testGetAllWithMultipleCriteria() {
+  void shouldGetAllWithMultipleCriteria() {
     Long reviewerId = 1L;
     Long revieweeId = 2L;
     Integer year = 2026;
@@ -260,8 +259,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(2, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(2);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewer_id = ? AND reviewee_id = ? AND feedback_year = ?"),
@@ -271,7 +270,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given reviewer ID filter, when getting all, then returns feedback by reviewer")
-  void testGetAllWithReviewerIdOnly() {
+  void shouldGetAllWithReviewerIdOnly() {
     Long reviewerId = 1L;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().reviewerId(reviewerId).build();
@@ -282,8 +281,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewer_id = ?"),
@@ -293,7 +292,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given reviewee ID filter, when getting all, then returns feedback by reviewee")
-  void testGetAllWithRevieweeIdOnly() {
+  void shouldGetAllWithRevieweeIdOnly() {
     Long revieweeId = 2L;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().revieweeId(revieweeId).build();
@@ -304,8 +303,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewee_id = ?"),
@@ -316,7 +315,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given feedback type filter, when getting all, then returns feedback of specified type")
-  void testGetAllWithFeedbackTypeOnly() {
+  void shouldGetAllWithFeedbackTypeOnly() {
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder()
             .feedbackType(com.wcc.platform.domain.platform.type.FeedbackType.MENTOR_REVIEW)
@@ -328,8 +327,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND feedback_type_id = ?"),
@@ -339,7 +338,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given year filter, when getting all, then returns feedback for specified year")
-  void testGetAllWithYearOnly() {
+  void shouldGetAllWithYearOnly() {
     Integer year = 2026;
     FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().year(year).build();
 
@@ -349,8 +348,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND feedback_year = ?"),
@@ -361,7 +360,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given mentorship cycle ID filter, when getting all, then returns feedback for cycle")
-  void testGetAllWithMentorshipCycleIdOnly() {
+  void shouldGetAllWithMentorshipCycleIdOnly() {
     Long mentorshipCycleId = 5L;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().mentorshipCycleId(mentorshipCycleId).build();
@@ -372,8 +371,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND mentorship_cycle_id = ?"),
@@ -383,7 +382,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given isApproved true filter, when getting all, then returns approved feedback")
-  void testGetAllWithIsApprovedTrue() {
+  void shouldGetAllWithIsApprovedTrue() {
     Boolean isApproved = true;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().isApproved(isApproved).build();
@@ -394,8 +393,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_approved = ?"),
@@ -405,7 +404,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given isApproved false filter, when getting all, then returns unapproved feedback")
-  void testGetAllWithIsApprovedFalse() {
+  void shouldGetAllWithIsApprovedFalse() {
     Boolean isApproved = false;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().isApproved(isApproved).build();
@@ -416,8 +415,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_approved = ?"),
@@ -427,7 +426,7 @@ class PostgresFeedbackRepositoryTest {
 
   @Test
   @DisplayName("Given isAnonymous true filter, when getting all, then returns anonymous feedback")
-  void testGetAllWithIsAnonymousTrue() {
+  void shouldGetAllWithIsAnonymousTrue() {
     Boolean isAnonymous = true;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().isAnonymous(isAnonymous).build();
@@ -438,8 +437,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_anonymous = ?"),
@@ -450,7 +449,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given isAnonymous false filter, when getting all, then returns non-anonymous feedback")
-  void testGetAllWithIsAnonymousFalse() {
+  void shouldGetAllWithIsAnonymousFalse() {
     Boolean isAnonymous = false;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().isAnonymous(isAnonymous).build();
@@ -461,8 +460,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_anonymous = ?"),
@@ -473,7 +472,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given all search criteria, when getting all, then returns feedback matching all filters")
-  void testGetAllWithAllCriteria() {
+  void shouldGetAllWithAllCriteria() {
     Long reviewerId = 1L;
     Long revieweeId = 2L;
     Long mentorshipCycleId = 3L;
@@ -507,8 +506,8 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
-    assertEquals(1, result.size());
+    assertThat(result).isNotNull();
+    assertThat(result).hasSize(1);
     verify(jdbc)
         .query(
             eq(
@@ -526,7 +525,7 @@ class PostgresFeedbackRepositoryTest {
   @Test
   @DisplayName(
       "Given feedback type and year filters, when getting all, then returns matching feedback")
-  void testGetAllWithFeedbackTypeAndYear() {
+  void shouldGetAllWithFeedbackTypeAndYear() {
     Integer year = 2026;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder()
@@ -540,7 +539,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
+    assertThat(result).isNotNull();
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND feedback_type_id = ? AND feedback_year = ?"),
@@ -552,7 +551,7 @@ class PostgresFeedbackRepositoryTest {
   @DisplayName(
       "Given mentorship cycle and approved filters, when getting all,"
           + "then returns matching feedback")
-  void testGetAllWithMentorshipCycleAndApproved() {
+  void shouldGetAllWithMentorshipCycleAndApproved() {
     Long mentorshipCycleId = 10L;
     Boolean isApproved = true;
     FeedbackSearchCriteria criteria =
@@ -567,7 +566,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertNotNull(result);
+    assertThat(result).isNotNull();
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND mentorship_cycle_id = ? AND is_approved = ?"),

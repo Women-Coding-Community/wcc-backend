@@ -38,11 +38,7 @@ public class FeedbackService {
       validateRevieweeExists(feedback.getRevieweeId());
     }
 
-    log.info(
-        "Creating feedback of type {} from reviewer {} with text: {}",
-        feedback.getFeedbackType(),
-        feedback.getReviewerId(),
-        feedback.getFeedbackText());
+    log.info("Creating feedback of type {}", feedback.getFeedbackType());
 
     return feedbackRepository.create(feedback);
   }
@@ -63,7 +59,7 @@ public class FeedbackService {
     final Feedback updatedFeedback = feedbackDto.merge();
 
     updatedFeedback.setId(feedbackId);
-    updatedFeedback.setIsApproved(existing.getIsApproved());
+    updatedFeedback.setIsApproved(false);
     updatedFeedback.setIsAnonymous(existing.getIsAnonymous());
 
     if (updatedFeedback.getRevieweeId() != null) {
@@ -79,9 +75,10 @@ public class FeedbackService {
    * @return Feedback if found
    */
   public Feedback getFeedbackById(final Long feedbackId) {
-    return feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+    return maskAnonymous(
+        feedbackRepository
+            .findById(feedbackId)
+            .orElseThrow(() -> new FeedbackNotFoundException(feedbackId)));
   }
 
   /** Approve feedback (admin only). */
@@ -125,7 +122,15 @@ public class FeedbackService {
       validateRevieweeExists(criteria.getRevieweeId());
     }
 
-    return feedbackRepository.getAll(criteria);
+    return feedbackRepository.getAll(criteria).stream().map(this::maskAnonymous).toList();
+  }
+
+  /** Hides reviewer identity when feedback is marked anonymous. */
+  private Feedback maskAnonymous(final Feedback feedback) {
+    if (Boolean.TRUE.equals(feedback.getIsAnonymous())) {
+      return feedback.toBuilder().reviewerId(null).reviewerName(null).build();
+    }
+    return feedback;
   }
 
   /** Validate that reviewer with given ID exists. */

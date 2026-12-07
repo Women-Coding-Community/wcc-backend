@@ -8,8 +8,7 @@ import static com.wcc.platform.factories.SetupFeedbackFactories.createMentorRevi
 import static com.wcc.platform.factories.SetupFeedbackFactories.createMentorshipProgramFeedbackDtoTest;
 import static com.wcc.platform.factories.SetupFeedbackFactories.createMentorshipProgramFeedbackTest;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -31,6 +30,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -66,15 +66,15 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should create feedback successfully")
-  void testCreateFeedback() {
+  @DisplayName("Given valid feedback, when creating, then returns created feedback")
+  void shouldCreateFeedback() {
     when(memberRepository.findById(feedbackDto.getReviewerId())).thenReturn(Optional.of(reviewer));
     when(memberRepository.findById(feedbackDto.getRevieweeId())).thenReturn(Optional.of(reviewee));
     when(feedbackRepository.create(any(Feedback.class))).thenReturn(feedback);
 
     final Feedback result = service.createFeedback(feedbackDto);
 
-    assertEquals(feedback, result);
+    assertThat(result).isEqualTo(feedback);
     assertThat(result.getReviewerId()).isEqualTo(feedbackDto.getReviewerId());
     verify(memberRepository).findById(feedbackDto.getReviewerId());
     verify(memberRepository).findById(feedbackDto.getRevieweeId());
@@ -82,30 +82,32 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should create community general feedback without reviewee")
-  void testCreateCommunityGeneralFeedbackNoReviewee() {
+  @DisplayName(
+      "Given community feedback without a reviewee, when creating, then returns feedback without a reviewee")
+  void shouldCreateCommunityGeneralFeedbackNoReviewee() {
     when(memberRepository.findById(communityFeedbackDto.getReviewerId()))
         .thenReturn(Optional.of(reviewer));
     when(feedbackRepository.create(any(Feedback.class))).thenReturn(communityFeedback);
 
     final Feedback result = service.createFeedback(communityFeedbackDto);
 
-    assertEquals(communityFeedback, result);
+    assertThat(result).isEqualTo(communityFeedback);
     assertThat(result.getRevieweeId()).isNull();
     verify(memberRepository).findById(anyLong());
     verify(feedbackRepository).create(any(Feedback.class));
   }
 
   @Test
-  @DisplayName("Should create mentorship program feedback")
-  void testCreateMentorshipProgramFeedbackSuccess() {
+  @DisplayName(
+      "Given mentorship program feedback, when creating, then returns created feedback")
+  void shouldCreateMentorshipProgramFeedbackSuccess() {
     when(memberRepository.findById(mentorshipFeedbackDto.getReviewerId()))
         .thenReturn(Optional.of(reviewer));
     when(feedbackRepository.create(any(Feedback.class))).thenReturn(mentorshipFeedback);
 
     final Feedback result = service.createFeedback(mentorshipFeedbackDto);
 
-    assertEquals(mentorshipFeedback, result);
+    assertThat(result).isEqualTo(mentorshipFeedback);
     assertThat(result.getMentorshipCycleId()).isNotNull();
     assertThat(result.getRevieweeId()).isNull();
     verify(memberRepository).findById(anyLong());
@@ -113,28 +115,35 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should throw MemberNotFoundException when reviewer not found")
-  void testCreateFeedbackReviewerNotFound() {
+  @DisplayName(
+      "Given reviewer does not exist, when creating feedback, then throws MemberNotFoundException")
+  void shouldCreateFeedbackReviewerNotFound() {
     when(memberRepository.findById(feedbackDto.getReviewerId())).thenReturn(Optional.empty());
 
-    assertThrows(MemberNotFoundException.class, () -> service.createFeedback(feedbackDto));
+    assertThatThrownBy(() -> service.createFeedback(feedbackDto))
+        .isInstanceOf(MemberNotFoundException.class);
     verify(feedbackRepository, never()).create(any(Feedback.class));
   }
 
   @Test
-  @DisplayName("Should throw MemberNotFoundException when reviewee not found")
-  void testCreateFeedbackRevieweeNotFound() {
+  @DisplayName(
+      "Given reviewee does not exist, when creating feedback, then throws MemberNotFoundException")
+  void shouldCreateFeedbackRevieweeNotFound() {
     when(memberRepository.findById(feedbackDto.getReviewerId())).thenReturn(Optional.of(reviewer));
     when(memberRepository.findById(feedbackDto.getRevieweeId())).thenReturn(Optional.empty());
 
-    assertThrows(MemberNotFoundException.class, () -> service.createFeedback(feedbackDto));
+    assertThatThrownBy(() -> service.createFeedback(feedbackDto))
+        .isInstanceOf(MemberNotFoundException.class);
     verify(feedbackRepository, never()).create(any(Feedback.class));
   }
 
   @Test
-  @DisplayName("Should update feedback successfully")
-  void testUpdateFeedback() {
+  @DisplayName(
+      "Given approved feedback, when updating content, then requires re-approval")
+  void shouldUpdateFeedback() {
     final Long feedbackId = 1L;
+    feedback.setIsApproved(true);
+    feedback.setIsAnonymous(true);
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
     when(memberRepository.findById(feedbackDto.getReviewerId())).thenReturn(Optional.of(reviewer));
     when(memberRepository.findById(feedbackDto.getRevieweeId())).thenReturn(Optional.of(reviewee));
@@ -146,44 +155,72 @@ class FeedbackServiceTest {
     verify(feedbackRepository).findById(feedbackId);
     verify(memberRepository).findById(feedbackDto.getReviewerId());
     verify(memberRepository).findById(feedbackDto.getRevieweeId());
-    verify(feedbackRepository).update(eq(feedbackId), any(Feedback.class));
+    final ArgumentCaptor<Feedback> updatedFeedbackCaptor =
+        ArgumentCaptor.forClass(Feedback.class);
+    verify(feedbackRepository).update(eq(feedbackId), updatedFeedbackCaptor.capture());
+    assertThat(updatedFeedbackCaptor.getValue().getIsApproved()).isFalse();
+    assertThat(updatedFeedbackCaptor.getValue().getIsAnonymous()).isTrue();
   }
 
   @Test
-  @DisplayName("Should throw FeedbackNotFoundException when updating non-existent feedback")
-  void testUpdateFeedbackNotFound() {
+  @DisplayName(
+      "Given non-existent feedback ID, when updating, then throws FeedbackNotFoundException")
+  void shouldUpdateFeedbackNotFound() {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThrows(
-        FeedbackNotFoundException.class, () -> service.updateFeedback(feedbackId, feedbackDto));
+    assertThatThrownBy(() -> service.updateFeedback(feedbackId, feedbackDto))
+        .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).update(anyLong(), any(Feedback.class));
   }
 
   @Test
-  @DisplayName("Should get feedback by ID successfully")
-  void testGetFeedbackById() {
+  @DisplayName("Given existing feedback ID, when retrieving, then returns feedback")
+  void shouldGetFeedbackById() {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
     final Feedback result = service.getFeedbackById(feedbackId);
     assertThat(result.getId()).isEqualTo(feedbackId);
-    assertEquals(feedback, result);
+    assertThat(result).isEqualTo(feedback);
     verify(feedbackRepository).findById(feedbackId);
   }
 
   @Test
-  @DisplayName("Should throw FeedbackNotFoundException when getting non-existent feedback")
-  void testGetFeedbackByIdNotFound() {
-    final Long feedbackId = 999L;
-    when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
+  @DisplayName(
+      "Given anonymous feedback, when retrieving by ID, then hides reviewer identity")
+  void shouldGetAnonymousFeedbackByIdMasksReviewer() {
+    final Long feedbackId = 1L;
+    final Feedback anonymousFeedback =
+        feedback.toBuilder()
+            .reviewerId(42L)
+            .reviewerName("Anonymous Reviewer")
+            .isAnonymous(true)
+            .build();
+    when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(anonymousFeedback));
 
-    assertThrows(FeedbackNotFoundException.class, () -> service.getFeedbackById(feedbackId));
+    final Feedback result = service.getFeedbackById(feedbackId);
+
+    assertThat(result.getReviewerId()).isNull();
+    assertThat(result.getReviewerName()).isNull();
+    assertThat(anonymousFeedback.getReviewerId()).isEqualTo(42L);
+    assertThat(anonymousFeedback.getReviewerName()).isEqualTo("Anonymous Reviewer");
   }
 
   @Test
-  @DisplayName("Should approve feedback successfully")
-  void testApproveFeedback() {
+  @DisplayName(
+      "Given non-existent feedback ID, when retrieving, then throws FeedbackNotFoundException")
+  void shouldGetFeedbackByIdNotFound() {
+    final Long feedbackId = 999L;
+    when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.getFeedbackById(feedbackId))
+        .isInstanceOf(FeedbackNotFoundException.class);
+  }
+
+  @Test
+  @DisplayName("Given existing feedback ID, when approving, then approves feedback")
+  void shouldApproveFeedback() {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
@@ -193,18 +230,21 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should throw FeedbackNotFoundException when approving non-existent feedback")
-  void testApproveFeedbackNotFound() {
+  @DisplayName(
+      "Given non-existent feedback ID, when approving, then throws FeedbackNotFoundException")
+  void shouldApproveFeedbackNotFound() {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThrows(FeedbackNotFoundException.class, () -> service.approveFeedback(feedbackId));
+    assertThatThrownBy(() -> service.approveFeedback(feedbackId))
+        .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).approveFeedback(anyLong());
   }
 
   @Test
-  @DisplayName("Should set feedback anonymous status successfully")
-  void testUpdateFeedbackAnonymousStatus() {
+  @DisplayName(
+      "Given existing feedback ID, when changing anonymity, then updates anonymous status")
+  void shouldUpdateFeedbackAnonymousStatus() {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
@@ -214,8 +254,8 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should delete feedback successfully")
-  void testDeleteFeedback() {
+  @DisplayName("Given existing feedback ID, when deleting, then deletes feedback")
+  void shouldDeleteFeedback() {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
@@ -225,18 +265,20 @@ class FeedbackServiceTest {
   }
 
   @Test
-  @DisplayName("Should throw FeedbackNotFoundException when deleting non-existent feedback")
-  void testDeleteFeedbackNotFound() {
+  @DisplayName(
+      "Given non-existent feedback ID, when deleting, then throws FeedbackNotFoundException")
+  void shouldDeleteFeedbackNotFound() {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThrows(FeedbackNotFoundException.class, () -> service.deleteFeedback(feedbackId));
+    assertThatThrownBy(() -> service.deleteFeedback(feedbackId))
+        .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).deleteById(anyLong());
   }
 
   @Test
-  @DisplayName("Should get all feedback with null criteria")
-  void testGetAllFeedbackNullCriteria() {
+  @DisplayName("Given null criteria, when getting all feedback, then returns all feedback")
+  void shouldGetAllFeedbackNullCriteria() {
     Feedback feedback1 = createMentorReviewFeedbackTest();
     Feedback feedback2 = createCommunityGeneralFeedbackTest();
     List<Feedback> expectedList = List.of(feedback1, feedback2);
@@ -246,13 +288,13 @@ class FeedbackServiceTest {
     List<Feedback> result = service.getAllFeedback(null);
 
     assertThat(result).isNotNull().hasSize(2);
-    assertEquals(expectedList, result);
+    assertThat(result).isEqualTo(expectedList);
     verify(feedbackRepository).getAll(null);
   }
 
   @Test
-  @DisplayName("Should get all feedback with empty criteria")
-  void testGetAllFeedbackEmptyCriteria() {
+  @DisplayName("Given empty criteria, when getting all feedback, then returns all feedback")
+  void shouldGetAllFeedbackEmptyCriteria() {
     FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().build();
     Feedback feedback1 = createMentorReviewFeedbackTest();
     Feedback feedback2 = createMentorshipProgramFeedbackTest();
@@ -263,13 +305,13 @@ class FeedbackServiceTest {
     List<Feedback> result = service.getAllFeedback(criteria);
 
     assertThat(result).isNotNull().hasSize(2);
-    assertEquals(expectedList, result);
+    assertThat(result).isEqualTo(expectedList);
     verify(feedbackRepository).getAll(criteria);
   }
 
   @Test
-  @DisplayName("Should get all feedback with multiple criteria")
-  void testGetAllFeedbackMultipleCriteria() {
+  @DisplayName("Given multiple criteria, when getting all feedback, then returns matching feedback")
+  void shouldGetAllFeedbackMultipleCriteria() {
     Long reviewerId = 1L;
     Long revieweeId = 2L;
     Integer year = 2026;
@@ -292,29 +334,63 @@ class FeedbackServiceTest {
     List<Feedback> result = service.getAllFeedback(criteria);
 
     assertThat(result).isNotNull().hasSize(2);
-    assertEquals(expectedList, result);
+    assertThat(result).isEqualTo(expectedList);
     verify(memberRepository).findById(reviewerId);
     verify(memberRepository).findById(revieweeId);
     verify(feedbackRepository).getAll(criteria);
   }
 
   @Test
-  @DisplayName("Should throw MemberNotFoundException when reviewer not found in getAll")
-  void testGetAllFeedbackReviewerNotFound() {
+  @DisplayName(
+      "Given anonymous and identified feedback, when getting all feedback, then hides only anonymous reviewer identity")
+  void shouldGetAllFeedbackMasksAnonymousReviewer() {
+    final FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().build();
+    final Feedback anonymousFeedback =
+        feedback.toBuilder()
+            .reviewerId(42L)
+            .reviewerName("Anonymous Reviewer")
+            .isAnonymous(true)
+            .build();
+    final Feedback identifiedFeedback =
+        communityFeedback.toBuilder()
+            .reviewerId(43L)
+            .reviewerName("Visible Reviewer")
+            .isAnonymous(false)
+            .build();
+    when(feedbackRepository.getAll(criteria))
+        .thenReturn(List.of(anonymousFeedback, identifiedFeedback));
+
+    final List<Feedback> result = service.getAllFeedback(criteria);
+
+    assertThat(result).hasSize(2);
+    assertThat(result.get(0).getReviewerId()).isNull();
+    assertThat(result.get(0).getReviewerName()).isNull();
+    assertThat(result.get(1).getReviewerId()).isEqualTo(43L);
+    assertThat(result.get(1).getReviewerName()).isEqualTo("Visible Reviewer");
+    assertThat(anonymousFeedback.getReviewerId()).isEqualTo(42L);
+    verify(feedbackRepository).getAll(criteria);
+  }
+
+  @Test
+  @DisplayName(
+      "Given reviewer does not exist, when getting all feedback, then throws MemberNotFoundException")
+  void shouldGetAllFeedbackReviewerNotFound() {
     Long reviewerId = 999L;
     FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder().reviewerId(reviewerId).build();
 
     when(memberRepository.findById(reviewerId)).thenReturn(Optional.empty());
 
-    assertThrows(MemberNotFoundException.class, () -> service.getAllFeedback(criteria));
+    assertThatThrownBy(() -> service.getAllFeedback(criteria))
+        .isInstanceOf(MemberNotFoundException.class);
     verify(memberRepository).findById(reviewerId);
     verify(feedbackRepository, never()).getAll(any());
   }
 
   @Test
-  @DisplayName("Should throw MemberNotFoundException when reviewee not found in getAll")
-  void testGetAllFeedbackRevieweeNotFound() {
+  @DisplayName(
+      "Given reviewee does not exist, when getting all feedback, then throws MemberNotFoundException")
+  void shouldGetAllFeedbackRevieweeNotFound() {
     Long reviewerId = 1L;
     Long revieweeId = 999L;
     FeedbackSearchCriteria criteria =
@@ -323,7 +399,8 @@ class FeedbackServiceTest {
     when(memberRepository.findById(reviewerId)).thenReturn(Optional.of(reviewer));
     when(memberRepository.findById(revieweeId)).thenReturn(Optional.empty());
 
-    assertThrows(MemberNotFoundException.class, () -> service.getAllFeedback(criteria));
+    assertThatThrownBy(() -> service.getAllFeedback(criteria))
+        .isInstanceOf(MemberNotFoundException.class);
     verify(memberRepository).findById(reviewerId);
     verify(memberRepository).findById(revieweeId);
     verify(feedbackRepository, never()).getAll(any());
