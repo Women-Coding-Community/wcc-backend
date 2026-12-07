@@ -5,10 +5,12 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.security.SecuritySchemes;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -65,6 +67,7 @@ public class OpenApiConfig implements WebMvcConfigurer {
         .group("public")
         .pathsToMatch("/api/**")
         .addOpenApiCustomizer(renameActuatorTagCustomizer())
+        .addOpenApiCustomizer(securitySchemesCustomizer())
         .build();
   }
 
@@ -140,10 +143,11 @@ public class OpenApiConfig implements WebMvcConfigurer {
       return;
     }
     final boolean hasBearer = security.stream().anyMatch(s -> s.containsKey("bearerAuth"));
-    final boolean hasApiKey = security.stream().anyMatch(s -> s.containsKey("apiKey"));
-    if (hasBearer && !hasApiKey) {
-      operation.addSecurityItem(
-          new io.swagger.v3.oas.models.security.SecurityRequirement().addList("apiKey"));
+    if (hasBearer) {
+      final var combinedRequirement = new SecurityRequirement();
+      security.forEach(combinedRequirement::putAll);
+      combinedRequirement.addList("apiKey");
+      operation.setSecurity(List.of(combinedRequirement));
     }
   }
 }
