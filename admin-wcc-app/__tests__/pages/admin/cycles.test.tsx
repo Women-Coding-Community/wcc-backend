@@ -205,7 +205,13 @@ describe('CyclesPage', () => {
     it('when a cycle is created, then the list reloads with a success message', async () => {
       const user = userEvent.setup();
       setupAuth(['ADMIN']);
-      const newCycle = { ...adHocCycle, cycleId: 3, cycleMonth: 'JUNE' };
+      const currentYear = new Date().getFullYear();
+      const newCycle = {
+        ...adHocCycle,
+        cycleId: 3,
+        cycleYear: currentYear,
+        cycleMonth: 'JUNE',
+      };
       mockCreateCycle.mockResolvedValue(newCycle);
 
       render(<CyclesPage />);
@@ -230,13 +236,13 @@ describe('CyclesPage', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Create cycle' }));
 
       expect(
-        await screen.findByText('June 2026 · Ad-Hoc was created as DRAFT.')
+        await screen.findByText(`June ${currentYear} · Ad-Hoc was created as DRAFT.`)
       ).toBeInTheDocument();
       await waitFor(() => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       });
       expect(mockGetCycles).toHaveBeenCalledTimes(2);
-      expect(screen.getByText('June 2026').closest('tr')).toHaveClass('Mui-selected');
+      expect(screen.getByText(`June ${currentYear}`).closest('tr')).toHaveClass('Mui-selected');
     });
 
     it('when a future-year cycle is created, then it is shown and highlighted without reloading', async () => {
