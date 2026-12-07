@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,16 +32,19 @@ public class ApiKeyFilter extends OncePerRequestFilter {
   private final String apiKey;
 
   private final boolean securityEnabled;
+  private final List<String> allowedOrigins;
   private final ObjectMapper objectMapper;
 
   /** Constructor. */
   public ApiKeyFilter(
       @Value("${security.enabled}") final boolean securityEnabled,
       @Value("${security.api.key}") final String apiKey,
+      @Value("${app.cors.allowed-origins}") final List<String> allowedOrigins,
       final ObjectMapper objectMapper) {
     super();
     this.apiKey = apiKey;
     this.securityEnabled = securityEnabled;
+    this.allowedOrigins = allowedOrigins;
     this.objectMapper = objectMapper;
   }
 
@@ -83,7 +87,11 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     for (final String pair : queryString.split("&")) {
       final int idx = pair.indexOf('=');
       if (idx > 0 && pair.substring(0, idx).trim().equals(paramName)) {
-        return URLDecoder.decode(pair.substring(idx + 1).trim(), StandardCharsets.UTF_8);
+        try {
+          return URLDecoder.decode(pair.substring(idx + 1).trim(), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException exception) {
+          return null;
+        }
       }
     }
     return null;
@@ -103,8 +111,9 @@ public class ApiKeyFilter extends OncePerRequestFilter {
       final Map<String, String> errorResponse)
       throws IOException {
     final String origin = request.getHeader("Origin");
-    if (origin != null && !origin.isBlank()) {
+    if (origin != null && allowedOrigins.contains(origin)) {
       response.setHeader("Access-Control-Allow-Origin", origin);
+      response.setHeader("Vary", "Origin");
       response.setHeader("Access-Control-Allow-Credentials", "true");
     }
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

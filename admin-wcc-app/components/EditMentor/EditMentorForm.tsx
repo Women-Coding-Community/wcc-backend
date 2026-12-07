@@ -188,6 +188,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       return;
     }
 
+    const previousUrl = profilePictureUrl;
     const previewUrl = URL.createObjectURL(file);
     setProfilePictureUrl(previewUrl);
 
@@ -196,12 +197,12 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
 
     try {
       const link = await uploadMentorProfilePicture(mentorId, file, token);
-      if (link) {
-        setProfilePictureUrl(link);
-      }
+      setProfilePictureUrl(link || previousUrl);
     } catch (e: unknown) {
+      setProfilePictureUrl(previousUrl);
       setApiError(e instanceof Error ? e.message : 'Failed to upload profile picture');
     } finally {
+      URL.revokeObjectURL(previewUrl);
       setProfilePictureUploading(false);
     }
   };

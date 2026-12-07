@@ -107,7 +107,7 @@ The script will:
 
 Then start the backend locally:
 ```bash
-export $(cat .env.local | xargs)
+set -a; source .env.local; set +a
 ./gradlew bootRun
 ```
 

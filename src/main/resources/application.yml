@@ -18,7 +18,7 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
-      file-size-threshold: 50MB
+      file-size-threshold: 1MB
       resolve-lazily: false
 
   datasource:

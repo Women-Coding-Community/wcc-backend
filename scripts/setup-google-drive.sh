@@ -373,7 +373,7 @@ EOF
   echo "✅ Configuration saved to $ENV_FILE"
   echo ""
   echo "👉 To run the backend with these settings:"
-  echo "   export \$(cat $ENV_FILE | xargs)"
+  echo "   set -a; source $ENV_FILE; set +a"
   echo "   ./gradlew bootRun"
 
 elif [ "$ENV_TARGET" = "dev" ] || [ "$ENV_TARGET" = "prod" ]; then

@@ -64,7 +64,9 @@ export async function uploadMentorProfilePicture(
   token: string
 ): Promise<string> {
   if (file.size > MAX_PROFILE_PICTURE_SIZE_BYTES) {
-    throw new Error('File size exceeds the maximum allowed limit of 2MB');
+    throw new Error(
+      `File size exceeds the maximum allowed limit of ${MAX_PROFILE_PICTURE_SIZE_BYTES / (1024 * 1024)}MB`
+    );
   }
 
   const formData = new FormData();
