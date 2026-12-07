@@ -44,11 +44,11 @@
         "title": "Book Club: The Pragmatic Programmer",
         "speakerProfile": {
           "label": "John Doe",
-          "uri": "https://meetup.com/event1"
+          "uri": "https://www.linkedin.com/in/john-doe"
         },
         "hostProfile": {
           "label": "John M",
-          "uri": "https://meetup.com/event1"
+          "uri": "https://www.linkedin.com/in/john-m"
         },
         "description": "Join us for a discussion of this essential guide to writing clear and maintainable code!",
         "images": [
@@ -59,8 +59,8 @@
           }
         ],
         "eventLink": {
-          "label": "Go to Meetup Event",
-          "uri": "https://meetup.com/event1"
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
         },
         "eventResources": [
           {
@@ -72,7 +72,7 @@
           {
             "link": {
               "label": "Recording",
-              "uri": "https://meetup.com/event1"
+              "uri": "https://youtu.be/recording"
             }
           }
         ]

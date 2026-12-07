@@ -90,29 +90,27 @@
     "items": [
       {
         "title": "Book Club: The Pragmatic Programmer",
-        "description": "Join us for a discussion of this essential guide to writing clear and maintainable code!",
-        "eventType": "IN_PERSON",
-        "startDate": "Thu, May 30, 2024, 8:00 PM CEST",
-        "endDate": "Thu, May 30, 2024, 9:30 PM CEST",
+        "description": "Join us for a discussion of this essential guide to writing clear and maintainable code. We recommend that our attendees read the book before the event, however you are welcome to join us, even if you have only read the first chapter. The more, the merrier!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, May 30, 2024, 7:00 PM BST",
+        "endDate": "Thu, May 30, 2024, 8:00 PM BST",
         "topics": "Book Club",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/7/d/a/6/600_520892166.webp",
-            "alt": "Pragmatic programmer book cover",
+            "path": "https://womencodingcommunity.com/assets/images/events/event-book-club-053024.jpeg",
+            "alt": "The Pragmatic Programmer book cover",
             "type": "desktop"
           }
         ],
         "speakerProfile": {
-          "label": "Jane Doe Profile",
-          "uri": "https://linkedin"
+          "label": "Silke Nodwell and Irina Kamalova"
         },
         "hostProfile": {
-          "label": "Host Profile",
-          "uri": "https://linkedin.host"
+          "label": "Silke Nodwell and Irina Kamalova"
         },
         "eventLink": {
-          "label": "Go to Meetup Event",
-          "uri": "https://meetup.com/event1"
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
         }
       }
     ]
@@ -125,57 +123,53 @@
     },
     "items": [
       {
-        "title": "Kedro: An open-source project for building maintainable data science pipelines",
-        "description": "Kedro is an open-source Python framework to create reproducible, maintainable, and modular data science code. It uses software engineering best practices to help you build production-ready data science pipelines. This presentation introduces Kedro's core features, including its application of software engineering principles to machine learning projects, seamless transition from development to production, and standardisation for efficient collaboration. We'll also look at a demo of what a Kedro project looks like through our visualisation plugin Kedro-Viz.",
-        "eventType": "IN_PERSON",
-        "startDate": "Thu, May 30, 2024, 8:00 PM CEST",
-        "endDate": "Thu, May 30, 2024, 9:30 PM CEST",
+        "title": "Book Club: Foundations for Keeping AI Responsible",
+        "description": "Join us for Book Club: Foundations for Keeping AI Responsible.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jan 25, 2027, 7:00 PM GMT",
+        "endDate": "Mon, Jan 25, 2027, 8:00 PM GMT",
         "topics": "Book Club",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/6/4/c/e/600_522085806.webp",
-            "alt": "There are two women talking during a productive mentoring session",
+            "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/h0/4852d3df-575b-42e5-b7ca-c60ada15e9f1.png",
+            "alt": "WCC event image",
             "type": "desktop"
           }
         ],
         "speakerProfile": {
-          "label": "Merel Theisen",
-          "uri": "https://www.linkedin.com/in/merel-theisen/"
+          "label": "Women Coding Community & 3 others"
         },
         "hostProfile": {
-          "label": "Silke Nodwell",
-          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
+          "label": "Women Coding Community & 3 others"
         },
         "eventLink": {
-          "label": "Send us a report on Github",
-          "uri": "https://github.com/Women-Coding-Community/wcc-frontend/issues"
+          "label": "View event",
+          "uri": "https://luma.com/lb11er6l"
         }
       },
       {
-        "title": "Coding Club with Women Coding Community",
-        "description": "We are excited to announce our next Coding Club session as a part of Women Coding Community!",
+        "title": "🎄 Christmas Coding Challenge 2026: Kick-Off Call",
+        "description": "Join us for 🎄 Christmas Coding Challenge 2026: Kick-Off Call.",
         "eventType": "ONLINE_MEETUP",
-        "startDate": "Sun, Jun 30, 2024, 8:00 PM CEST",
-        "endDate": "Sun, Jun 30, 2024, 9:30 PM CEST",
+        "startDate": "Mon, Nov 30, 2026, 8:00 PM GMT",
+        "endDate": "Mon, Nov 30, 2026, 9:00 PM GMT",
         "topics": "Tech Talk",
         "images": [
           {
-            "path": "https://secure.meetupstatic.com/photos/event/1/7/b/a/600_522666074.webp?w=750",
-            "alt": "Event banner with events details",
+            "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/p3/f57118cb-40b4-464d-bfcb-e863c25375f7.png",
+            "alt": "WCC event image",
             "type": "desktop"
           }
         ],
         "speakerProfile": {
-          "label": "Nonna Shakhova",
-          "uri": "https://www.linkedin.com/in/nonna-shakhova"
+          "label": "Women Coding Community & 3 others"
         },
         "hostProfile": {
-          "label": "Irina Kamalova",
-          "uri": "https://linkedin.com/in/irina-kamalova"
+          "label": "Women Coding Community & 3 others"
         },
         "eventLink": {
-          "label": "Go to Meetup event",
-          "uri": "https://www.meetup.com/women-coding-community/events/302579035/"
+          "label": "Watch recording",
+          "uri": "https://youtu.be/auKT-lky9g0"
         }
       }
     ]
