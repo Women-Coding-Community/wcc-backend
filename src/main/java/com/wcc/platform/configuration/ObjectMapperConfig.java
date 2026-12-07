@@ -21,10 +21,9 @@ import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.ProgramType;
 import com.wcc.platform.serializer.*;
+import com.wcc.platform.utils.EventDateTimeFormatter;
 import java.time.Year;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -32,8 +31,6 @@ import org.springframework.context.annotation.Primary;
 /** ObjectMapperConfig. */
 @Configuration
 public class ObjectMapperConfig {
-
-  public static final String DATE_TIME_FORMAT = "EEE, MMM dd, yyyy, h:mm a z";
 
   /** Create ObjectMapper bean and include custom serializer. */
   @Bean
@@ -51,8 +48,7 @@ public class ObjectMapperConfig {
   }
 
   private void registerCustomDeserializers(final ObjectMapper objectMapper) {
-    final DateTimeFormatter formatter =
-        DateTimeFormatter.ofPattern(DATE_TIME_FORMAT, Locale.ENGLISH);
+    final var formatter = EventDateTimeFormatter.create();
     objectMapper
         .registerModule(
             new JavaTimeModule()

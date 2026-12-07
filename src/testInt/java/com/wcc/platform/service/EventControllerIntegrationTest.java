@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wcc.platform.controller.EventController;
 import com.wcc.platform.domain.cms.pages.events.EventsPage;
+import com.wcc.platform.domain.platform.Event;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import com.wcc.platform.utils.FileUtil;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +53,7 @@ class EventControllerIntegrationTest extends DefaultDatabaseSetup {
     assertEquals(eventsPage.heroSection().subtitle(), response.getBody().heroSection().subtitle());
     assertEquals(eventsPage.contact(), response.getBody().contact());
     assertEquals(eventsPage.metadata(), response.getBody().metadata());
-    assertEquals(eventsPage.data(), response.getBody().data());
+    assertEquals(firstPage(eventsPage), response.getBody().data().items());
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
   }
@@ -77,7 +79,12 @@ class EventControllerIntegrationTest extends DefaultDatabaseSetup {
     var result = service.getEvents(DEFAULT_CURRENT_PAGE, DEFAULT_PAGE_SIZE);
     var expectedEventsPage = createEventTest(EVENTS.getFileName());
 
-    assertEquals(expectedEventsPage.data(), result.data());
+    assertEquals(firstPage(expectedEventsPage), result.data().items());
+  }
+
+  private static List<Event> firstPage(final EventsPage page) {
+    final var items = page.data().items();
+    return items.subList(0, Math.min(DEFAULT_PAGE_SIZE, items.size()));
   }
 
   private EventsPage createEventTest(final String fileName) {
