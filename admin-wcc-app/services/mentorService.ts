@@ -33,11 +33,21 @@ export async function getMentorById(
 
 export function formatDriveImageUrl(link?: string | null): string | null {
   if (!link) return null;
-  const match = link.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || link.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (match && match[1]) {
-    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return link;
   }
-  return link;
+
+  if (url.hostname.toLowerCase() !== 'drive.google.com') return link;
+
+  const pathMatch = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  const queryFileId = url.searchParams.get('id');
+  const fileId = pathMatch?.[1] ?? queryFileId;
+  if (!fileId || !/^[a-zA-Z0-9_-]+$/.test(fileId)) return link;
+
+  return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
 }
 
 export async function getMentorProfilePicture(
