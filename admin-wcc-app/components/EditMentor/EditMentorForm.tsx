@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 
@@ -103,6 +103,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | undefined>(undefined);
   const [profilePictureUploading, setProfilePictureUploading] = useState(false);
   const [adHocWarning, setAdHocWarning] = useState<string | null>(null);
+  const operationInProgress = useRef(false);
 
   const {
     control,
@@ -184,12 +185,15 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   });
 
   const handleProfilePictureUpload = async (file: File) => {
+    if (operationInProgress.current) return;
+
     const token = getStoredToken();
     if (!token) {
       setApiError('Authentication token not found. Please login again.');
       return;
     }
 
+    operationInProgress.current = true;
     const previousUrl = profilePictureUrl;
     const previewUrl = URL.createObjectURL(file);
     setProfilePictureUrl(previewUrl);
@@ -206,10 +210,14 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
     } finally {
       URL.revokeObjectURL(previewUrl);
       setProfilePictureUploading(false);
+      operationInProgress.current = false;
     }
   };
 
   const onSubmit = async (data: EditMentorFormData) => {
+    if (operationInProgress.current) return;
+
+    operationInProgress.current = true;
     setLoading(true);
     setApiError(null);
     setSuccessMessage(null);
@@ -221,6 +229,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
     if (hasAdHoc && !hasEnabledMonth) {
       setAdHocWarning('Please mark at least one month as available before saving.');
       setLoading(false);
+      operationInProgress.current = false;
       return;
     }
 
@@ -243,6 +252,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       setApiError(e instanceof Error ? e.message : 'Failed to update profile');
     } finally {
       setLoading(false);
+      operationInProgress.current = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -265,7 +275,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       type="submit"
       variant="contained"
       color="primary"
-      disabled={loading || fetchLoading}
+      disabled={loading || fetchLoading || profilePictureUploading}
       startIcon={loading ? <CircularProgress size={20} /> : <SaveIcon />}
       size="large"
       fullWidth={fullWidth}
@@ -330,6 +340,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
           imageUrl={profilePictureUrl}
           onPictureChange={handleProfilePictureUpload}
           uploading={profilePictureUploading}
+          saving={loading}
         />
         <PersonalInfoSection control={control} errors={errors} />
         <BioSection control={control} errors={errors} />

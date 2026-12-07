@@ -6,6 +6,7 @@ interface ProfilePictureSectionProps {
   imageUrl?: string;
   onPictureChange?: (file: File) => void;
   uploading?: boolean;
+  saving?: boolean;
 }
 
 export default function ProfilePictureSection({
@@ -13,6 +14,7 @@ export default function ProfilePictureSection({
   imageUrl,
   onPictureChange,
   uploading = false,
+  saving = false,
 }: ProfilePictureSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,7 +49,7 @@ export default function ProfilePictureSection({
           <Button
             variant="outlined"
             size="small"
-            disabled={uploading}
+            disabled={uploading || saving}
             startIcon={uploading ? <CircularProgress size={14} /> : undefined}
             onClick={() => fileInputRef.current?.click()}
             title="Upload a new profile picture"
