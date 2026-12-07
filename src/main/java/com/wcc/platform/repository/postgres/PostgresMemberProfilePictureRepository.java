@@ -15,8 +15,7 @@ import org.springframework.stereotype.Repository;
 @AllArgsConstructor
 public class PostgresMemberProfilePictureRepository implements MemberProfilePictureRepository {
   private static final String INSERT_SQL =
-      "INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?) "
-          + "ON CONFLICT (member_id) DO UPDATE SET resource_id = EXCLUDED.resource_id";
+      "INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?)";
   private static final String SELECT_BY_MEMBER_ID =
       "SELECT mpp.*, r.* FROM member_profile_picture mpp "
           + "LEFT JOIN resource r ON mpp.resource_id = r.id "

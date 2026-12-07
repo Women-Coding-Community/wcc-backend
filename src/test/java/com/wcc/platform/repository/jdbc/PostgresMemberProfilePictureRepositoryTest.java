@@ -166,8 +166,8 @@ class PostgresMemberProfilePictureRepositoryTest {
   }
 
   @Test
-  @DisplayName("Given a re-uploaded picture, when creating, then the row is upserted on member_id")
-  void createShouldUpsertOnDuplicateMemberId() {
+  @DisplayName("Given a new picture, when creating, then the row is inserted without an upsert")
+  void createShouldInsertWithoutUpsertingOnDuplicateMemberId() {
     MemberProfilePicture toCreate =
         MemberProfilePicture.builder().memberId(MEMBER_ID).resourceId(resourceId).build();
 
@@ -178,6 +178,7 @@ class PostgresMemberProfilePictureRepositoryTest {
     assertThat(created).isEqualTo(toCreate);
     ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
     verify(jdbcTemplate).update(sqlCaptor.capture(), eq(MEMBER_ID), eq(resourceId));
-    assertThat(sqlCaptor.getValue()).contains("ON CONFLICT (member_id)");
+    assertThat(sqlCaptor.getValue())
+        .isEqualTo("INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?)");
   }
 }

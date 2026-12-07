@@ -28,6 +28,7 @@ public class PostgresMemberRepository implements MemberRepository {
   private static final String SELECT_BY_EMAIL = "SELECT * FROM members WHERE email = ?";
   private static final String SELECT_BY_ID = "SELECT * FROM members WHERE id = ?";
   private static final String COUNT_BY_ID = "SELECT count(1) FROM members WHERE id = ?";
+  private static final String LOCK_BY_ID = "SELECT id FROM members WHERE id = ? FOR UPDATE";
   private static final String SELECT_ALL_MEMBERS = "SELECT * FROM members";
 
   private final JdbcTemplate jdbc;
@@ -113,5 +114,10 @@ public class PostgresMemberRepository implements MemberRepository {
   @Override
   public boolean existsById(final Long id) {
     return jdbc.queryForObject(COUNT_BY_ID, Integer.class, id).equals(1);
+  }
+
+  @Override
+  public void lockById(final Long memberId) {
+    jdbc.queryForList(LOCK_BY_ID, Long.class, memberId);
   }
 }

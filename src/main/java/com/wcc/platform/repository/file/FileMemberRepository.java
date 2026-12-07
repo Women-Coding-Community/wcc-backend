@@ -149,6 +149,11 @@ public class FileMemberRepository implements MemberRepository {
     // not implemented
   }
 
+  @Override
+  public void lockById(final Long memberId) {
+    // The file-backed repository does not use database row locks.
+  }
+
   /**
    * Write list of members to file.
    *
