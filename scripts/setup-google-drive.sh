@@ -232,33 +232,41 @@ elif [ "$ENV_TARGET" = "prod" ]; then
   ROOT_NAME="PROD"
 fi
 
-ROOT_FOLDER_ID=$(echo "$ALL_FOLDERS_JSON" | jq -r --arg name "$ROOT_NAME" '.files[] | select(.name | ascii_upcase == ($name | ascii_upcase)) | .id' | head -n 1)
+ROOT_MATCH_COUNT=$(echo "$ALL_FOLDERS_JSON" | jq --arg name "$ROOT_NAME" \
+  '[.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase))] | length')
 
-if [ -z "$ROOT_FOLDER_ID" ]; then
-  # Fallback to parent '4. Platform & Automation' or 'Platform'
-  ROOT_FOLDER_ID=$(echo "$ALL_FOLDERS_JSON" | jq -r '.files[] | select(.name | contains("Platform")) | .id' | head -n 1)
+if [ "$ROOT_MATCH_COUNT" -ne 1 ]; then
+  echo "❌ Expected exactly one '$ROOT_NAME' environment folder, found $ROOT_MATCH_COUNT." >&2
+  exit 1
 fi
+ROOT_FOLDER_ID=$(echo "$ALL_FOLDERS_JSON" | jq -r --arg name "$ROOT_NAME" \
+  '.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase)) | .id')
 
 # Search for required subfolders
 find_or_create_subfolder() {
   local name="$1"
   local folder_id=""
+  local folder_count
 
-  # First try matching by parent folder ID (exact hierarchy match)
-  if [ -n "$ROOT_FOLDER_ID" ]; then
+  folder_count=$(echo "$ALL_FOLDERS_JSON" | jq --arg name "$name" --arg parent "$ROOT_FOLDER_ID" \
+    '[.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase)) | select(.parents != null and (.parents | index($parent) != null))] | length')
+  if [ "$folder_count" -gt 1 ]; then
+    echo "❌ Found multiple '$name' folders under '$ROOT_NAME'; refusing to choose ambiguously." >&2
+    return 1
+  fi
+
+  if [ "$folder_count" -eq 1 ]; then
     folder_id=$(echo "$ALL_FOLDERS_JSON" | jq -r --arg name "$name" --arg parent "$ROOT_FOLDER_ID" \
-      '.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase)) | select(.parents != null and (.parents | index($parent) != null)) | .id' | head -n 1)
+      '.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase)) | select(.parents != null and (.parents | index($parent) != null)) | .id')
   fi
 
-  # Fallback to general name match if not matched by parent
-  if [ -z "$folder_id" ]; then
-    folder_id=$(echo "$ALL_FOLDERS_JSON" | jq -r --arg name "$name" \
-      '.files[] | select((.name | ascii_upcase) == ($name | ascii_upcase)) | .id' | head -n 1)
-  fi
-
-  if [ -z "$folder_id" ] && [ "$CREATE_MISSING" = true ] && [ -n "$ROOT_FOLDER_ID" ]; then
-    echo "  ➕ Creating missing folder '$name' in Google Drive..."
+  if [ -z "$folder_id" ] && [ "$CREATE_MISSING" = true ]; then
+    echo "  ➕ Creating missing folder '$name' in Google Drive..." >&2
     folder_id=$(drive_create_folder "$name" "$ROOT_FOLDER_ID")
+    if [ -z "$folder_id" ]; then
+      echo "❌ Failed to create '$name' under '$ROOT_NAME'." >&2
+      return 1
+    fi
   fi
 
   echo "$folder_id"
@@ -273,6 +281,12 @@ IMAGES_ID=$(find_or_create_subfolder "IMAGES")
 
 if [ -z "$MENTORS_ID" ]; then
   MENTORS_ID=$(find_or_create_subfolder "MENTORS")
+fi
+
+if [ -z "$MENTORS_PROFILE_ID" ] || [ -z "$RESOURCES_ID" ] || [ -z "$EVENTS_ID" ] \
+  || [ -z "$MENTORS_ID" ] || [ -z "$IMAGES_ID" ]; then
+  echo "❌ One or more required folders are missing under '$ROOT_NAME'. Use --create-missing to create them." >&2
+  exit 1
 fi
 
 echo ""
@@ -357,6 +371,10 @@ RAW_JSON_CONTENT=$(jq -c . "$KEY_FILE")
 if [ "$ENV_TARGET" = "local" ]; then
   ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.env.local"
   echo "💾 Writing local configuration to $ENV_FILE..."
+  umask 077
+  if [ -e "$ENV_FILE" ]; then
+    chmod 600 "$ENV_FILE"
+  fi
   cat <<EOF > "$ENV_FILE"
 # WCC Backend - Google Drive Configuration (Local)
 SPRING_PROFILES_ACTIVE=qa
@@ -370,6 +388,7 @@ STORAGE_FOLDERS_EVENTS_FOLDER=${EVENTS_ID:-}
 STORAGE_FOLDERS_MENTORS_FOLDER=${MENTORS_ID:-}
 STORAGE_FOLDERS_IMAGES_FOLDER=${IMAGES_ID:-}
 EOF
+  chmod 600 "$ENV_FILE"
   echo "✅ Configuration saved to $ENV_FILE"
   echo ""
   echo "👉 To run the backend with these settings:"
