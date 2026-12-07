@@ -18,6 +18,7 @@ import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
+import java.io.EOFException;
 import java.time.Month;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -213,6 +214,44 @@ class GlobalExceptionHandlerTest {
             DETAILS);
     assertEquals(PAYLOAD_TOO_LARGE, response.getStatusCode());
     assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
+      "Given the client drops the connection mid-upload, "
+          + "when handling the multipart error, "
+          + "then return BAD_REQUEST asking to retry instead of a size error")
+  void shouldReturnBadRequestWhenClientAbortsUpload() {
+    var exception =
+        new MultipartException(
+            "Failed to parse multipart servlet request",
+            new IllegalStateException("Processing failed", new EOFException()));
+
+    var response = globalExceptionHandler.handleMultipartException(exception, webRequest);
+
+    var expectation =
+        new ErrorDetails(
+            BAD_REQUEST.value(),
+            "The upload was interrupted before the file was fully received. Please try again.",
+            DETAILS);
+    assertEquals(BAD_REQUEST, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
+      "Given a nested file size limit cause, "
+          + "when handling the multipart error, "
+          + "then return PAYLOAD_TOO_LARGE")
+  void shouldReturnPayloadTooLargeForNestedSizeLimitCause() {
+    var exception =
+        new MultipartException(
+            "Failed to parse multipart servlet request",
+            new IllegalStateException("The field file exceeds its maximum permitted size limit"));
+
+    var response = globalExceptionHandler.handleMultipartException(exception, webRequest);
+
+    assertEquals(PAYLOAD_TOO_LARGE, response.getStatusCode());
   }
 
   @Test
