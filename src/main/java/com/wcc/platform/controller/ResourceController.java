@@ -1,6 +1,5 @@
 package com.wcc.platform.controller;
 
-import com.wcc.platform.configuration.security.RequiresPermission;
 import com.wcc.platform.configuration.security.RequiresRole;
 import com.wcc.platform.domain.auth.Permission;
 import com.wcc.platform.domain.platform.type.ResourceType;
@@ -8,6 +7,8 @@ import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.domain.resource.ExternalProfilePictureRequest;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
+import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.MemberAccessService;
 import com.wcc.platform.service.ResourceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -45,15 +46,15 @@ import org.springframework.web.multipart.MultipartFile;
 public class ResourceController {
 
   private final ResourceService resourceService;
+  private final AuthService authService;
+  private final MemberAccessService memberAccessService;
 
   /** Uploads a resource. */
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @RequiresRole({
     RoleType.ADMIN,
     RoleType.LEADER,
-    RoleType.MENTORSHIP_ADMIN,
-    RoleType.MENTOR,
-    RoleType.MENTEE
+    RoleType.MENTORSHIP_ADMIN
   })
   @Operation(
       summary = "Upload a resource",
@@ -122,13 +123,14 @@ public class ResourceController {
 
   /** Saves a member's profile picture from an external URL. */
   @PostMapping("/member-profile-picture/link")
-  @RequiresPermission(Permission.USER_WRITE)
   @Operation(
       summary = "Save a member's profile picture from an external URL",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<MemberProfilePicture> saveExternalProfilePicture(
       @Valid @RequestBody final ExternalProfilePictureRequest request) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), request.memberId(), Permission.USER_WRITE);
     final var profilePicture =
         resourceService.saveExternalProfilePicture(request.memberId(), request.externalUrl());
     return new ResponseEntity<>(profilePicture, HttpStatus.CREATED);
@@ -136,7 +138,6 @@ public class ResourceController {
 
   /** Uploads a member's profile picture. */
   @PostMapping(value = "/member-profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @RequiresPermission(Permission.USER_WRITE)
   @Operation(
       summary = "Upload a member's profile picture",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
@@ -146,6 +147,8 @@ public class ResourceController {
           final Long memberId,
       @RequestPart("file") final MultipartFile file) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), memberId, Permission.USER_WRITE);
     final var profilePicture = resourceService.uploadMemberProfilePicture(memberId, file);
     return new ResponseEntity<>(profilePicture, HttpStatus.CREATED);
   }
@@ -163,7 +166,6 @@ public class ResourceController {
 
   /** Deletes a mentor's profile picture. */
   @DeleteMapping("/member-profile-picture/{memberId}")
-  @RequiresPermission(Permission.USER_WRITE)
   @Operation(
       summary = "Delete a member's profile picture",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
@@ -171,6 +173,8 @@ public class ResourceController {
   public ResponseEntity<Void> deleteMemberProfilePicture(
       @Parameter(description = "Id of the member") @PathVariable final Long memberId) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), memberId, Permission.USER_WRITE);
     resourceService.deleteMemberProfilePicture(memberId);
     return ResponseEntity.noContent().build();
   }
