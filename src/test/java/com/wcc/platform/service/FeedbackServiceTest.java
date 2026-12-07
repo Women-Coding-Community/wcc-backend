@@ -178,6 +178,7 @@ class FeedbackServiceTest {
   @DisplayName("Given existing feedback ID, when retrieving, then returns feedback")
   void shouldGetFeedbackById() {
     final Long feedbackId = 1L;
+    feedback.setIsAnonymous(false);
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
     final Feedback result = service.getFeedbackById(feedbackId);
@@ -280,6 +281,7 @@ class FeedbackServiceTest {
   @DisplayName("Given null criteria, when getting all feedback, then returns all feedback")
   void shouldGetAllFeedbackNullCriteria() {
     Feedback feedback1 = createMentorReviewFeedbackTest();
+    feedback1.setIsAnonymous(false);
     Feedback feedback2 = createCommunityGeneralFeedbackTest();
     List<Feedback> expectedList = List.of(feedback1, feedback2);
 
