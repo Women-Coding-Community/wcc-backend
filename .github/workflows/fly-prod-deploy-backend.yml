@@ -33,11 +33,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build with Gradle (skip tests)
-        run: ./gradlew build -x test -x pmdMain -x pmdTest -x pmdTestInt
-        env:
-          DOCKER_HOST: "unix:///var/run/docker.sock"
-          TESTCONTAINERS_RYUK_DISABLED: "true"
+      # Tests, PMD and coverage run in ci.yml on every pull request; here we only check it compiles.
+      - name: Build jar with Gradle (no tests or checks)
+        run: ./gradlew bootJar
 
       - name: Deploy to Prod env
         uses: superfly/flyctl-actions/setup-flyctl@master

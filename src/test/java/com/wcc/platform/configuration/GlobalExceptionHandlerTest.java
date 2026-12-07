@@ -7,13 +7,18 @@ import static org.mockito.Mockito.when;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
+import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
+import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
+import java.time.Month;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +30,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 class GlobalExceptionHandlerTest {
 
@@ -102,6 +110,19 @@ class GlobalExceptionHandlerTest {
 
   @Test
   @DisplayName(
+      "Given InvalidMentorshipTypeException, when handling, then return BAD_REQUEST")
+  void shouldReturnBadRequestForInvalidMentorshipTypeException() {
+    var exception = new InvalidMentorshipTypeException("Cycle type mismatch");
+
+    var response = globalExceptionHandler.handleBadRequest(exception, webRequest);
+
+    var expectation = new ErrorDetails(BAD_REQUEST.value(), "Cycle type mismatch", DETAILS);
+    assertEquals(BAD_REQUEST, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
       "Given malformed JSON with unknown field, "
           + "when handling, then return BAD_REQUEST with field context")
   void shouldReturnBadRequestForHttpMessageNotReadableException() {
@@ -166,14 +187,14 @@ class GlobalExceptionHandlerTest {
       "Given ResourceNotFoundException, when handling, then return NOT_FOUND with error message")
   void shouldReturnNotFoundForResourceNotFoundException() {
     var exception =
-        new com.wcc.platform.domain.exceptions.ResourceNotFoundException("Resource not found");
+        new ResourceNotFoundException("Resource not found");
 
     var response = globalExceptionHandler.handleNotFoundException(exception, webRequest);
 
     var expectation =
         new ErrorDetails(
-            org.springframework.http.HttpStatus.NOT_FOUND.value(), "Resource not found", DETAILS);
-    assertEquals(org.springframework.http.HttpStatus.NOT_FOUND, response.getStatusCode());
+            NOT_FOUND.value(), "Resource not found", DETAILS);
+    assertEquals(NOT_FOUND, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }
 
@@ -181,16 +202,16 @@ class GlobalExceptionHandlerTest {
   @DisplayName(
       "Given MaxUploadSizeExceededException, when handling, then return PAYLOAD_TOO_LARGE with size error message")
   void shouldReturnPayloadTooLargeForMaxUploadSizeExceededException() {
-    var exception = new org.springframework.web.multipart.MaxUploadSizeExceededException(2_000_000);
+    var exception = new MaxUploadSizeExceededException(2_000_000);
 
     var response = globalExceptionHandler.handleMultipartException(exception, webRequest);
 
     var expectation =
         new ErrorDetails(
-            org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE.value(),
+            PAYLOAD_TOO_LARGE.value(),
             "Uploaded file exceeds the maximum allowed upload limit of 50MB",
             DETAILS);
-    assertEquals(org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE, response.getStatusCode());
+    assertEquals(PAYLOAD_TOO_LARGE, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }
 
@@ -198,7 +219,7 @@ class GlobalExceptionHandlerTest {
   @DisplayName(
       "Given generic MultipartException, when handling, then return BAD_REQUEST with message")
   void shouldReturnBadRequestForGenericMultipartException() {
-    var exception = new org.springframework.web.multipart.MultipartException("Failed to parse");
+    var exception = new MultipartException("Failed to parse");
 
     var response = globalExceptionHandler.handleMultipartException(exception, webRequest);
 
@@ -216,7 +237,7 @@ class GlobalExceptionHandlerTest {
       "Given MissingServletRequestPartException, when handling, then return BAD_REQUEST with part message")
   void shouldReturnBadRequestForMissingServletRequestPartException() {
     var exception =
-        new org.springframework.web.multipart.support.MissingServletRequestPartException("file");
+        new MissingServletRequestPartException("file");
 
     var response =
         globalExceptionHandler.handleMissingServletRequestPartException(exception, webRequest);
@@ -226,6 +247,32 @@ class GlobalExceptionHandlerTest {
             BAD_REQUEST.value(),
             "Required part 'file' is not present. Please select a file to upload.",
             DETAILS);
+    assertEquals(BAD_REQUEST, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
+      "Given malformed JSON with invalid mentorship cycle month, "
+          + "when handling, then return the cycle month validation message")
+  void shouldReturnCycleMonthValidationMessageForInvalidMonth() {
+    record CycleRequest(Month cycleMonth) {}
+
+    var invalidJson = "{\"cycleMonth\":\"JANUAR\"}";
+    var cause =
+        assertThrows(
+            InvalidFormatException.class,
+            () -> new ObjectMapper().readValue(invalidJson, CycleRequest.class));
+    var exception =
+        new HttpMessageNotReadableException(
+            "JSON parse error", cause, new MockHttpInputMessage(invalidJson.getBytes()));
+
+    var response =
+        globalExceptionHandler.handleHttpMessageNotReadableException(exception, webRequest);
+
+    var expectation =
+        new ErrorDetails(
+            BAD_REQUEST.value(), "Cycle month must be between February and November", DETAILS);
     assertEquals(BAD_REQUEST, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }

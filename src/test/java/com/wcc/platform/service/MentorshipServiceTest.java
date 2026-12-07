@@ -194,6 +194,22 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
+      "Given a new mentor with no member types, when registering, then assign the mentor type")
+  void shouldAssignMentorTypeWhenRegisteringNewMember() {
+    final var mentor = createMentorTest(null, "New Mentor", "newmentor@test.com");
+    mentor.setMemberTypes(List.of());
+    when(memberRepository.findByEmail(mentor.getEmail())).thenReturn(Optional.empty());
+    when(mentorRepository.create(mentor)).thenReturn(mentor);
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getMemberTypes()).containsExactly(MemberType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
       "Given existing member with same email, when re-registering as mentor, then all fields are preserved")
   void shouldPreserveAllFieldsWhenMentorReRegistersWithExistingEmail() {
     var country = mock(com.wcc.platform.domain.cms.attributes.Country.class);
@@ -250,6 +266,84 @@ class MentorshipServiceTest {
     assertThat(captured.getSkills()).isEqualTo(skills);
     assertThat(captured.getMenteeSection()).isEqualTo(menteeSection);
     assertThat(captured.getMeetingLink()).isEqualTo("https://google.com/meet/name");
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member with multiple types, when registering as mentor, then preserve all types and add mentor")
+  void shouldPreserveMultipleMemberTypesWhenRegisteringAsMentor() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder()
+            .id(999L)
+            .email(email)
+            .memberTypes(List.of(MemberType.MEMBER, MemberType.DIRECTOR))
+            .build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.DIRECTOR, MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.DIRECTOR);
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member already has mentor type, when registering as mentor, then do not add a duplicate")
+  void shouldNotDuplicateMentorTypeWhenRegisteringExistingMentor() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder()
+            .id(999L)
+            .email(email)
+            .memberTypes(List.of(MemberType.MEMBER, MemberType.MENTOR))
+            .build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member has no types, when registering as mentor, then assign mentor type")
+  void shouldAssignMentorTypeWhenExistingMemberHasNoTypes() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder().id(999L).email(email).memberTypes(List.of()).build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes()).containsExactly(MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes()).isEmpty();
   }
 
   @Test
@@ -517,4 +611,5 @@ class MentorshipServiceTest {
     verify(mentorRepository).findById(anyLong());
     verify(mentorRepository, never()).update(anyLong(), any());
   }
+
 }

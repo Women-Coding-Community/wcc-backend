@@ -2,12 +2,13 @@ package com.wcc.platform.controller;
 
 import com.wcc.platform.configuration.security.RequiresPermission;
 import com.wcc.platform.configuration.security.RequiresRole;
-import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.auth.Permission;
+import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MatchCancelRequest;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplicationAdminResponse;
+import com.wcc.platform.domain.platform.mentorship.MentorshipCycleCreateRequest;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipMatch;
 import com.wcc.platform.domain.platform.mentorship.recommendation.MentorshipRecommendationResponse;
@@ -22,6 +23,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.Year;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -198,6 +200,24 @@ public class MentorshipAdminMatchesController {
   // ==================== Cycle Management ====================
 
   /**
+   * API to create a mentorship cycle in draft status.
+   *
+   * @param request The cycle creation request
+   * @return Created mentorship cycle
+   */
+  @PostMapping("/cycles")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN})
+  @Operation(
+      summary = "Create a mentorship cycle",
+      security = {@SecurityRequirement(name = BEARER_AUTH)})
+  @ResponseStatus(HttpStatus.CREATED)
+  public ResponseEntity<MentorshipCycleEntity> createCycle(
+      @Valid @RequestBody final MentorshipCycleCreateRequest request) {
+    final MentorshipCycleEntity createdCycle = cycleService.createCycle(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(createdCycle);
+  }
+
+  /**
    * API to get the currently open mentorship cycle.
    *
    * @return Current open cycle
@@ -255,9 +275,10 @@ public class MentorshipAdminMatchesController {
   }
 
   /**
-   * API to get all mentorship cycles.
+   * API to get all mentorship cycles, optionally filtered by year.
    *
-   * @return List of all cycles
+   * @param year optional cycle year filter
+   * @return List of cycles
    */
   @GetMapping("/cycles/all")
   @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN})
@@ -265,8 +286,10 @@ public class MentorshipAdminMatchesController {
       summary = "Get all mentorship cycles",
       security = {@SecurityRequirement(name = BEARER_AUTH)})
   @ResponseStatus(HttpStatus.OK)
-  public ResponseEntity<List<MentorshipCycleEntity>> getAllCycles() {
-    final List<MentorshipCycleEntity> cycles = cycleRepository.getAll();
+  public ResponseEntity<List<MentorshipCycleEntity>> getAllCycles(
+      @Parameter(description = "Cycle year filter (YYYY)") @RequestParam(required = false) @Valid
+          final Year year) {
+    final List<MentorshipCycleEntity> cycles = cycleService.getCycles(year);
     return ResponseEntity.ok(cycles);
   }
 

@@ -1,11 +1,11 @@
 {
-  "id": "page:LEETCODE",
+  "id": "page:WRITING_CLUB",
   "heroSection": {
-    "title": "Leetcode Programme",
+    "title": "Writing Club",
     "images": [
       {
         "path": "https://drive.google.com/uc?id=1efbBcw8yaASbSx3pgqcj06tIN-P2Wf55&export=download",
-        "alt": "There is a group of women showing WCC logo",
+        "alt": "Women writing blog posts at the WCC Writing Club",
         "type": "desktop"
       }
     ],
@@ -20,70 +20,29 @@
     }
   },
   "section": {
-    "description": "Ready to supercharge your problem-solving skills and master algorithms and data structures? Join our LeetCode community group and elevate your coding skills to new heights with collaborative support and expert guidance! We offer a structured environment to learn, practice your coding skills and discuss strategies to tackle problems."
+    "description": "Are you passionate about blogging, eager to share your ideas, and looking to improve your writing skills? The Online Writing Club is your perfect destination to practise blog posting, collaborate with fellow writers, and refine your craft, all from the comfort of your home. Whether you're a seasoned blogger, an aspiring writer, or simply someone who loves to share stories and ideas, our club offers a supportive and stimulating environment for everyone."
   },
   "contact": {
-    "title": "Join us in our Leetcode Slack channel",
+    "title": "Join us in our Writing Club Slack channel",
     "links": [
       {
         "type": "SLACK",
-        "link": "https://womencodingcommunity.slack.com/archives/C0715E7E5T2"
+        "link": "https://womencodingcommunity.slack.com/archives/C071K85SB60"
       }
     ]
   },
   "programmeDetails": [
     {
-      "title": "Benefits of Joining",
+      "title": "What We Offer",
       "description": "",
       "items": [
-        "Collaborative learning: Practice problems, share solutions and strategies.",
-        "Accountability and motivation: Set goals, track progress and engage with peers.",
-        "Gain confidence: Build confidence to approach a problem in a structured manner.",
-        "Different perspectives: Exchange different problem solving approaches."
+        "Monthly Blog Writing Sessions: Join our live, interactive monthly sessions where members come together to write blog posts in real-time. Benefit from a focused and collaborative atmosphere to boost your productivity and creativity.",
+        "Peer Reviews and Feedback: Share your blog posts with fellow members and receive constructive feedback. Improve your writing style, readability, and engagement with insights from a supportive community.",
+        "Writing Workshops and Tutorials: Attend online workshops focused on blog writing, covering topics like content creation, infographics, and audience engagement. Learn from experienced bloggers to enhance your writing skills.",
+        "Guest Speaker Sessions: Gain inspiration and tips from guest speakers who are successful bloggers, content creators, and influencers. Learn about the latest trends, best practices, and strategies in the blogging world.",
+        "Collaborative Projects: Work on group blogging projects, guest posts, and co-authored series with other members. Expand your network and reach by collaborating on exciting and diverse projects.",
+        "Networking and Community: Connect with like-minded individuals in our virtual networking events and Slack channel. Build a network of friends, mentors, and collaborators who share your passion for writing."
       ]
-    },
-    {
-      "title": "CS50 2020 - Lecture 3",
-      "description": "Algorithms: is a comprehensive lecture from Harvard's CS50 course that covers fundamental algorithms, essential for coding interview preparation.",
-      "card": {
-        "link": {
-          "label": "CS50",
-          "uri": "https://www.youtube.com/watch?v=gR6nycuZKlM"
-        }
-      }
-    },
-    {
-      "title": "Grind 75 Practice Questions",
-      "description": "Offers a curated list of 75 essential coding interview questions to practice and master, helping you efficiently prepare for technical interviews.",
-      "card": {
-        "link": {
-          "label": "Grind 75",
-          "uri": "https://www.techinterviewhandbook.org/grind75"
-        }
-      }
-    },
-    {
-      "title": "Awesome Leetcode Resources",
-      "description": "It is a GitHub repository that compiles a wide range of Leetcode resources to aid your coding interview practice.",
-      "card": {
-        "items": [
-          "Tech Interview Handbook: provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects. https://www.techinterviewhandbook.org/"
-        ],
-        "link": {
-          "label": "Awesome LeetCode - Github",
-          "uri": "https://github.com/ashishps1/awesome-leetcode-resources"
-        }
-      }
-    },
-    {
-      "title": "Tech Interview Handbook",
-      "description": "Provides a comprehensive guide to technical interviews, covering coding, system design, and behavioral aspects.",
-      "card": {
-        "link": {
-          "label": "Handbook",
-          "uri": "https://www.techinterviewhandbook.org"
-        }
-      }
     }
   ]
 }

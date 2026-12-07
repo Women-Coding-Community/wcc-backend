@@ -4,12 +4,9 @@ import static com.wcc.platform.factories.SetupFactories.DEFAULT_CURRENT_PAGE;
 import static com.wcc.platform.factories.SetupFactories.DEFAULT_PAGE_SIZE;
 import static com.wcc.platform.factories.SetupFactories.createCommonSectionTest;
 import static com.wcc.platform.factories.SetupFactories.createHeroSectionTest;
-import static com.wcc.platform.factories.SetupFactories.createListSectionEventTest;
 import static com.wcc.platform.factories.SetupFactories.createListSectionPartnerTest;
-import static com.wcc.platform.factories.SetupFactories.createListSectionProgrammeItemTest;
 import static com.wcc.platform.factories.SetupFactories.createListSectionTest;
 import static com.wcc.platform.factories.SetupFactories.createNoImageHeroSectionTest;
-import static com.wcc.platform.factories.SetupMentorshipPagesFactories.createFeedbackSectionTest;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,7 +18,6 @@ import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.cms.attributes.LabelLink;
 import com.wcc.platform.domain.cms.pages.CollaboratorPage;
-import com.wcc.platform.domain.cms.pages.LandingPage;
 import com.wcc.platform.domain.cms.pages.PageMetadata;
 import com.wcc.platform.domain.cms.pages.Pagination;
 import com.wcc.platform.domain.cms.pages.TeamPage;
@@ -204,35 +200,6 @@ public class SetupPagesFactories {
       return OBJECT_MAPPER.readValue(content, CelebrateHerPage.class);
     } catch (JsonProcessingException e) {
       return createCelebrateHerPageTest();
-    }
-  }
-
-  /** Landing Page factory for testing. */
-  public static LandingPage createLandingPageTest() {
-    final String pageId = PageType.LANDING_PAGE.getId();
-    return new LandingPage(
-        pageId,
-        createHeroSectionTest(),
-        createCommonSectionTest("Full Banner Section"),
-        createListSectionProgrammeItemTest(),
-        createListSectionEventTest(),
-        createListSectionEventTest(),
-        createFeedbackSectionTest(),
-        createCommonSectionTest("Volunteer Section"),
-        createListSectionPartnerTest());
-  }
-
-  /**
-   * Landing Page factory for testing.
-   *
-   * @param fileName landingPage.json resource file.
-   */
-  public static LandingPage createLandingPageTest(final String fileName) {
-    try {
-      final String content = FileUtil.readFileAsString(fileName);
-      return OBJECT_MAPPER.readValue(content, LandingPage.class);
-    } catch (JsonProcessingException e) {
-      return createLandingPageTest();
     }
   }
 }

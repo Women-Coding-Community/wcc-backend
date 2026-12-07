@@ -20,9 +20,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Typography>
           <Stack direction="row" spacing={2}>
             <Button component={Link} href="/admin" color="inherit">
-              Dashboard
+              Home
             </Button>
-            {(isAdmin || isMentor) && (
+            {isMentor && (
               <Button component={Link} href="/admin/mentor" color="inherit">
                 Mentor Dashboard
               </Button>
@@ -50,6 +50,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {(isAdmin || isMentorshipAdmin) && (
               <Button component={Link} href="/admin/mentorship" color="inherit">
                 Mentorship
+              </Button>
+            )}
+            {(isAdmin || isMentorshipAdmin) && (
+              <Button component={Link} href="/admin/mentorship/cycles" color="inherit">
+                Cycles
               </Button>
             )}
             {(isAdmin || isLeader) && (
