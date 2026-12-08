@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneId;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,6 +79,34 @@ class InitDataEventsTest {
             event -> {
               assertThat(event.getSpeakerProfile().label()).isNotBlank();
               assertThat(event.getEventLink().uri()).isNotBlank();
+            });
+  }
+
+  @Test
+  @DisplayName(
+      "Given the default events page, when it is deserialized, "
+          + "then only single-person profiles should link to LinkedIn")
+  void shouldLinkOnlySinglePersonProfilesToLinkedIn() throws IOException {
+    final EventsPage page = MAPPER.readValue(read("eventsPage.json"), EventsPage.class);
+
+    final var linkedProfiles =
+        page.data().items().stream()
+            .flatMap(event -> Stream.of(event.getSpeakerProfile(), event.getHostProfile()))
+            .filter(profile -> profile != null && profile.uri() != null)
+            .toList();
+
+    assertThat(linkedProfiles)
+        .isNotEmpty()
+        .allSatisfy(
+            profile -> {
+              assertThat(profile.uri()).contains("linkedin.com/in/");
+              assertThat(profile.label()).doesNotContain(",", "&", " and ");
+            });
+    assertThat(linkedProfiles)
+        .anySatisfy(
+            profile -> {
+              assertThat(profile.label()).isEqualTo("Madhura Chaganty");
+              assertThat(profile.uri()).isEqualTo("https://www.linkedin.com/in/madhurachaganty");
             });
   }
 

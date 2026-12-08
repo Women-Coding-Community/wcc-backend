@@ -50,8 +50,12 @@
             "type": "desktop"
           }
         ],
+        "speakerProfile": {
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
+        },
         "hostProfile": {
-          "label": "Women Coding Community & 3 others"
+          "label": "Silke Nodwell, Prabha Venkatesh"
         },
         "eventLink": {
           "label": "View event",
@@ -72,8 +76,11 @@
             "type": "desktop"
           }
         ],
+        "speakerProfile": {
+          "label": "Sophia Sussa"
+        },
         "hostProfile": {
-          "label": "Women Coding Community & 3 others"
+          "label": "Sonali Goel, Adriana Zencke"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -335,7 +342,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -379,7 +387,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -401,7 +410,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -423,7 +433,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -464,7 +475,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -489,7 +501,8 @@
           "label": "Amita Singh"
         },
         "hostProfile": {
-          "label": "Silke Nodwell"
+          "label": "Silke Nodwell",
+          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -511,7 +524,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -555,7 +569,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -599,7 +614,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -929,7 +945,8 @@
           "label": "Meena Venkataraman"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -1420,7 +1437,8 @@
           "label": "Thuyet (Tia) Nguyen"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -1734,7 +1752,8 @@
           "label": "Rajani Rao, Principal Engineer, Principal Technologist & Women Coding Community Co-Founder"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2334,7 +2353,8 @@
           "label": "Arina Lopatina"
         },
         "hostProfile": {
-          "label": "Silke Nodwell"
+          "label": "Silke Nodwell",
+          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
         },
         "eventLink": {
           "label": "View events on Luma",
@@ -2450,7 +2470,8 @@
           "label": "Busra Ecem Sakar"
         },
         "hostProfile": {
-          "label": "Sonali Goel"
+          "label": "Sonali Goel",
+          "uri": "https://www.linkedin.com/in/sonali-goel-tech/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2475,7 +2496,8 @@
           "label": "Julia Babahina"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "View events on Luma",
@@ -2765,7 +2787,8 @@
           "label": "Julia Babahina"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2866,7 +2889,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2891,7 +2915,8 @@
           "label": "Busra Ecem Sakar"
         },
         "hostProfile": {
-          "label": "Silke Nodwell"
+          "label": "Silke Nodwell",
+          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2916,7 +2941,8 @@
           "label": "Julia Babahina"
         },
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2938,7 +2964,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -2979,7 +3006,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3045,7 +3073,8 @@
           }
         ],
         "speakerProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3067,10 +3096,12 @@
           }
         ],
         "speakerProfile": {
-          "label": "Nonna Shakhova"
+          "label": "Nonna Shakhova",
+          "uri": "https://www.linkedin.com/in/nonna-shakhova"
         },
         "hostProfile": {
-          "label": "Nonna Shakhova"
+          "label": "Nonna Shakhova",
+          "uri": "https://www.linkedin.com/in/nonna-shakhova"
         },
         "eventLink": {
           "label": "View events on Luma",
@@ -3092,7 +3123,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3142,7 +3174,8 @@
           "label": "Merel Theisen"
         },
         "hostProfile": {
-          "label": "Silke Nodwell"
+          "label": "Silke Nodwell",
+          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3164,7 +3197,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3211,7 +3245,8 @@
           "label": "Caroline Morton and Alexander Fridriksson"
         },
         "hostProfile": {
-          "label": "Sonali Goel"
+          "label": "Sonali Goel",
+          "uri": "https://www.linkedin.com/in/sonali-goel-tech/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3255,7 +3290,8 @@
           }
         ],
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3280,7 +3316,8 @@
           "label": "Caroline Morton and Alexander Fridriksson"
         },
         "hostProfile": {
-          "label": "Sonali Goel"
+          "label": "Sonali Goel",
+          "uri": "https://www.linkedin.com/in/sonali-goel-tech/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3418,7 +3455,8 @@
           }
         ],
         "speakerProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "hostProfile": {
           "label": "Julia Babahina"
@@ -3468,7 +3506,8 @@
           "label": "Kirsty Harland"
         },
         "hostProfile": {
-          "label": "Madhura Chaganty"
+          "label": "Madhura Chaganty",
+          "uri": "https://www.linkedin.com/in/madhurachaganty"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3559,7 +3598,8 @@
           "label": "Julia Babahina, Co-Founder / Director of Women Coding Community and a Lead Risk Management Specialist at Swift"
         },
         "hostProfile": {
-          "label": "Irina Kamalova"
+          "label": "Irina Kamalova",
+          "uri": "https://linkedin.com/in/irina-kamalova"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3609,7 +3649,8 @@
           "label": "Rasim Sen"
         },
         "hostProfile": {
-          "label": "Silke Nodwell"
+          "label": "Silke Nodwell",
+          "uri": "https://www.linkedin.com/in/silke-nodwell-763681172/"
         },
         "eventLink": {
           "label": "View events on Luma",
@@ -3656,7 +3697,8 @@
           "label": "Adriana Zencke, Co-Founder/Director at WCC"
         },
         "hostProfile": {
-          "label": "Sonali Goel"
+          "label": "Sonali Goel",
+          "uri": "https://www.linkedin.com/in/sonali-goel-tech/"
         },
         "eventLink": {
           "label": "Watch recording",
@@ -3681,7 +3723,8 @@
           "label": "Liliia Rafikova"
         },
         "hostProfile": {
-          "label": "Nonna Shakhova"
+          "label": "Nonna Shakhova",
+          "uri": "https://www.linkedin.com/in/nonna-shakhova"
         },
         "eventLink": {
           "label": "Watch recording",
