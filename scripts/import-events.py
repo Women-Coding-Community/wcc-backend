@@ -19,8 +19,9 @@ Usage:
   python3 scripts/import-events.py /tmp/events.yml
 
 Speaker and host profiles link to LinkedIn when the label is a single person
-listed in ``scripts/event-profiles.json`` (name -> URL). Labels naming several
-people stay label-only. When a Meetup archive export is given (or exists at
+listed in ``scripts/event-profiles.json`` (name -> URL), either the name alone
+or the name followed by a comma and a job title. Names match case-insensitively.
+Labels naming several people stay label-only. When a Meetup archive export is given (or exists at
 ~/Downloads/wcc-meetup-events-archive.json), "Name | LinkedIn link" lines in its
 event descriptions extend that map for names that exactly match a label.
 
@@ -56,7 +57,7 @@ LINKEDIN_LINE = re.compile(
     r"(?P<uri>https?://(?:[a-z]{2,3}\.)?linkedin\.com/in/[\w%-]+/?)",
     re.IGNORECASE,
 )
-MULTIPLE_PEOPLE = re.compile(r",|&|\band\b|\bothers?\b", re.IGNORECASE)
+SEVERAL_PEOPLE = re.compile(r"&|\sand\s", re.IGNORECASE)
 DEFAULT_DURATION = dt.timedelta(hours=1)
 DATE_FORMAT = "%a, %b %d, %Y, %-I:%M %p"
 
@@ -156,13 +157,47 @@ def event_link(event):
     return {"label": "View events on Luma", "uri": LUMA_CALENDAR}
 
 
+def lookup(name, links):
+    """LinkedIn URL of a known name, matched case-insensitively, or None."""
+    wanted = name.casefold()
+    return next((uri for known, uri in links.items() if known.casefold() == wanted), None)
+
+
+def names_in(text, links):
+    """Known names that appear as whole words in text, case-insensitively."""
+    return [
+        known
+        for known in links
+        if re.search(r"(?<!\w)" + re.escape(known) + r"(?!\w)", text, re.IGNORECASE)
+    ]
+
+
+def profile_uri(name, links):
+    """URL for a label naming exactly one known person, or None.
+
+    The label is either just that person's name, or that name followed by a
+    comma and a job title ("Sonali Goel, Senior/Lead Engineer"). A label with
+    another known name, " and " or "&" after the comma names several people.
+    """
+    uri = lookup(name, links)
+    if uri:
+        return uri
+    head, comma, rest = name.partition(",")
+    if not comma:
+        return None
+    uri = lookup(head.strip(), links)
+    if not uri or SEVERAL_PEOPLE.search(rest) or names_in(rest, links):
+        return None
+    return uri
+
+
 def profile(name, links=None):
     """Profile of a speaker or host, linked when the label is one known person."""
     name = clean(name)
     if not name:
         return None
-    uri = (links or {}).get(name)
-    if uri and not MULTIPLE_PEOPLE.search(name):
+    uri = profile_uri(name, links or {})
+    if uri:
         return {"label": name, "uri": uri}
     return {"label": name}
 
