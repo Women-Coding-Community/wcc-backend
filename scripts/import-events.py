@@ -51,7 +51,6 @@ LUMA_CALENDAR = "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
 DEFAULT_PAGE_SIZE = 10
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_PROFILES = SCRIPT_DIR / "event-profiles.json"
-DEFAULT_ARCHIVE = Path.home() / "Downloads" / "wcc-meetup-events-archive.json"
 LINKEDIN_LINE = re.compile(
     r"(?P<name>[^\n|:*\[\]]+?)\**\s*\|[^\n]*?"
     r"(?P<uri>https?://(?:[a-z]{2,3}\.)?linkedin\.com/in/[\w%-]+/?)",
@@ -301,7 +300,7 @@ def main():
     parser.add_argument("--today", default=dt.date.today().strftime("%Y%m%d"))
     parser.add_argument("--landing", type=int, default=2)
     parser.add_argument("--profiles", type=Path, default=DEFAULT_PROFILES)
-    parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    parser.add_argument("--archive", type=Path, default=None)
     args = parser.parse_args()
 
     raw = yaml.safe_load(args.events_yml.read_text(encoding="utf-8"))
