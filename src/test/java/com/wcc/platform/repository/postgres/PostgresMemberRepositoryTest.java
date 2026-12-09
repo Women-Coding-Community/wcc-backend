@@ -177,6 +177,17 @@ class PostgresMemberRepositoryTest {
   }
 
   @Test
+  @DisplayName("Given a member id, when locking by id, then executes a row-lock query")
+  void shouldLockMemberById() {
+    Long memberId = 1L;
+
+    repository.lockById(memberId);
+
+    verify(jdbc)
+        .queryForList("SELECT id FROM members WHERE id = ? FOR UPDATE", Long.class, memberId);
+  }
+
+  @Test
   void testDeleteById() {
     Long memberId = 1L;
     when(jdbc.update(anyString(), eq(memberId))).thenReturn(1);

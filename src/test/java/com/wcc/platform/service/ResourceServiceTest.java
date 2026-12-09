@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -197,6 +199,11 @@ class ResourceServiceTest {
 
     var result = resourceService.uploadMemberProfilePicture(memberId, multipartFile);
 
+    InOrder order = inOrder(memberRepository, repository);
+    order.verify(memberRepository).lockById(memberId);
+    order.verify(memberRepository).findById(memberId);
+    order.verify(repository).findByMemberId(memberId);
+
     assertNotNull(result);
     assertEquals(memberId, result.getMemberId());
     assertEquals(resourceId, result.getResourceId());
@@ -302,6 +309,11 @@ class ResourceServiceTest {
     var result =
         resourceService.saveExternalProfilePicture(memberId, "https://example.com/photo.jpg");
 
+    InOrder order = inOrder(memberRepository, repository);
+    order.verify(memberRepository).lockById(memberId);
+    order.verify(memberRepository).findById(memberId);
+    order.verify(repository).findByMemberId(memberId);
+
     assertThat(result).isEqualTo(profilePicture);
     verify(repository).deleteByMemberId(memberId);
     verify(resourceRepository).deleteById(resourceId);
@@ -363,6 +375,11 @@ class ResourceServiceTest {
     when(repository.create(any(MemberProfilePicture.class))).thenReturn(profilePicture);
 
     var result = resourceService.uploadMemberProfilePicture(memberId, multipartFile);
+
+    InOrder order = inOrder(memberRepository, repository);
+    order.verify(memberRepository).lockById(memberId);
+    order.verify(memberRepository).findById(memberId);
+    order.verify(repository).findByMemberId(memberId);
 
     assertNotNull(result);
     assertEquals(memberId, result.getMemberId());

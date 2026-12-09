@@ -57,6 +57,7 @@ public class ResourceService {
   @Transactional
   public MemberProfilePicture uploadMemberProfilePicture(
       final Long memberId, final MultipartFile file) {
+    memberRepository.lockById(memberId);
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
     return uploadProfile(memberId, file);
   }
@@ -130,6 +131,7 @@ public class ResourceService {
   @Transactional
   public MemberProfilePicture saveExternalProfilePicture(
       final Long memberId, final String externalUrl) {
+    memberRepository.lockById(memberId);
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
 
     final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
