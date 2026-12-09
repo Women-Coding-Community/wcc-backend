@@ -9,7 +9,6 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.context.ActiveProfiles;
@@ -20,9 +19,7 @@ public class EmailTemplateServiceTest extends DefaultDatabaseSetup {
 
   @Autowired private EmailTemplateService templateService;
 
-  @Autowired
-  @Qualifier("yamlObjectMapper")
-  private ObjectMapper yamlObjectMapper;
+  @Autowired private ObjectMapper yamlObjectMapper;
 
   @Test
   void rendersTemplateWithParams() {
