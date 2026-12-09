@@ -1,8 +1,11 @@
 package com.wcc.platform.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -14,10 +17,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wcc.platform.configuration.SecurityConfig;
 import com.wcc.platform.configuration.TestConfig;
+import com.wcc.platform.configuration.security.RequiresRole;
+import com.wcc.platform.domain.auth.Permission;
+import com.wcc.platform.domain.auth.UserAccount;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.domain.resource.ExternalProfilePictureRequest;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
+import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.MemberAccessService;
 import com.wcc.platform.service.ResourceService;
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -47,6 +57,9 @@ class ResourceControllerTest {
   @Autowired private MockMvc mockMvc;
   @Autowired private ObjectMapper objectMapper;
   @MockitoBean private ResourceService resourceService;
+  @MockitoBean private AuthService authService;
+  @MockitoBean private MemberAccessService memberAccessService;
+  private UserAccount.User currentUser;
   private UUID resourceId;
   private Resource resource;
   private MemberProfilePicture profilePicture;
@@ -54,6 +67,8 @@ class ResourceControllerTest {
 
   @BeforeEach
   void setUp() {
+    currentUser = mock(UserAccount.User.class);
+    when(authService.getCurrentUser()).thenReturn(currentUser);
     resourceId = UUID.randomUUID();
     memberId = 42L;
 
@@ -187,6 +202,43 @@ class ResourceControllerTest {
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.memberId").value(memberId))
         .andExpect(jsonPath("$.resourceId").value(resourceId.toString()));
+
+    verify(memberAccessService).requireSelfOrPermission(currentUser, memberId, Permission.USER_WRITE);
+  }
+
+  @Test
+  @DisplayName(
+      "Given a profile picture update failure, when uploading a picture, then hide storage details")
+  void shouldReturnProviderNeutralErrorWhenProfilePictureUploadFails() throws Exception {
+    when(resourceService.uploadMemberProfilePicture(eq(memberId), any(MultipartFile.class)))
+        .thenThrow(
+            new PlatformInternalException(
+                "Failed to update profile picture", new IllegalStateException("Drive details")));
+
+    mockMvc
+        .perform(
+            multipart("/api/platform/v1/resources/member-profile-picture")
+                .file(multipartFile)
+                .param("memberId", memberId.toString())
+                .header("X-API-KEY", "test-api-key")
+                .contentType(MediaType.MULTIPART_FORM_DATA_VALUE))
+        .andExpect(status().isInternalServerError())
+        .andExpect(jsonPath("$.message").value("Failed to update profile picture"));
+  }
+
+  @Test
+  @DisplayName(
+      "Given a generic resource upload, when checking allowed roles, then exclude mentors and mentees")
+  void shouldRestrictGenericResourceUploadToPrivilegedRoles() throws NoSuchMethodException {
+    final var method =
+        ResourceController.class.getMethod(
+            "uploadResource", MultipartFile.class, String.class, String.class, ResourceType.class);
+    final RequiresRole requiresRole = method.getAnnotation(RequiresRole.class);
+
+    assertThat(requiresRole).isNotNull();
+    assertThat(requiresRole.value())
+        .contains(RoleType.ADMIN, RoleType.LEADER, RoleType.MENTORSHIP_ADMIN)
+        .doesNotContain(RoleType.MENTOR, RoleType.MENTEE);
   }
 
   @Test

@@ -3,6 +3,7 @@ package com.wcc.platform.service;
 import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
@@ -44,7 +45,11 @@ public class ResourceService {
   @Transactional
   public void deleteMemberProfilePicture(final Long memberId) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-    deleteProfileBy(memberId);
+    try {
+      deleteProfileBy(memberId);
+    } catch (PlatformInternalException e) {
+      throw new PlatformInternalException("Failed to delete profile picture", e);
+    }
   }
 
   /** Deletes a resource. */
@@ -58,7 +63,11 @@ public class ResourceService {
   public MemberProfilePicture uploadMemberProfilePicture(
       final Long memberId, final MultipartFile file) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-    return uploadProfile(memberId, file);
+    try {
+      return uploadProfile(memberId, file);
+    } catch (PlatformInternalException e) {
+      throw new PlatformInternalException("Failed to update profile picture", e);
+    }
   }
 
   /** Gets a resource by ID. */
@@ -80,10 +89,8 @@ public class ResourceService {
   public MemberProfilePicture getMemberProfilePicture(final Long memberId) {
     return profilePicRepo
         .findByMemberId(memberId)
-        .orElseThrow(
-            () ->
-                new ResourceNotFoundException(
-                    "Profile picture not found for the member: " + memberId));
+        .orElseThrow(() ->
+            new ResourceNotFoundException("Profile picture not found for the member: " + memberId));
   }
 
   /**
@@ -96,12 +103,11 @@ public class ResourceService {
     return profilePicRepo
         .findByMemberId(memberId)
         .map(MemberProfilePicture::getResource)
-        .map(
-            resource ->
-                new Image(
-                    resource.getDriveFileLink(),
-                    StringUtils.defaultIfEmpty(resource.getName(), "Profile picture"),
-                    ImageType.DESKTOP));
+        .map(resource ->
+            new Image(
+                resource.getDriveFileLink(),
+                StringUtils.defaultIfEmpty(resource.getName(), "Profile picture"),
+                ImageType.DESKTOP));
   }
 
   private MemberProfilePicture uploadProfile(final Long memberId, final MultipartFile file) {
@@ -134,7 +140,11 @@ public class ResourceService {
 
     final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
     if (existingPicture.isPresent()) {
-      deleteResourceBy(existingPicture.get().getResourceId());
+      try {
+        deleteResourceBy(existingPicture.get().getResourceId());
+      } catch (PlatformInternalException e) {
+        throw new PlatformInternalException("Failed to update profile picture", e);
+      }
       profilePicRepo.deleteByMemberId(memberId);
     }
 

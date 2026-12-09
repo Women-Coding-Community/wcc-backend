@@ -8,11 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.filestorage.FileStored;
 import com.wcc.platform.domain.platform.member.Member;
@@ -379,5 +381,24 @@ class ResourceServiceTest {
     verify(fileStorageRepository, times(1)).uploadFile(any(MultipartFile.class), anyString());
     verify(resourceRepository, times(1)).create(any(Resource.class));
     verify(repository, times(1)).create(any(MemberProfilePicture.class));
+  }
+
+  @Test
+  @DisplayName(
+      "Given old profile picture cleanup fails, "
+          + "when replacing profile picture, "
+          + "then return a provider-neutral error and preserve the cause")
+  void shouldHideStorageFailureWhenReplacingProfilePicture() {
+    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(repository.findByMemberId(memberId)).thenReturn(Optional.of(profilePicture));
+    when(resourceRepository.findById(resourceId)).thenReturn(Optional.of(resource));
+    var storageFailure =
+        new PlatformInternalException("Failed to delete file", new IllegalStateException("details"));
+    doThrow(storageFailure).when(fileStorageRepository).deleteFile("drive-file-id");
+
+    assertThatThrownBy(() -> resourceService.uploadMemberProfilePicture(memberId, multipartFile))
+        .isInstanceOf(PlatformInternalException.class)
+        .hasMessage("Failed to update profile picture")
+        .hasCause(storageFailure);
   }
 }

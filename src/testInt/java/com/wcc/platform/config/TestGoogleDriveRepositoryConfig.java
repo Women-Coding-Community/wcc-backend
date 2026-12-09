@@ -9,14 +9,14 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
 /**
- * Test configuration that provides a primary GoogleDriveRepository bean built with the mocked Drive
- * service to prevent real HTTP calls during integration tests.
+ * Test configuration that replaces the component-scanned Google Drive repository with one built
+ * using the mocked Drive service to prevent real HTTP calls during integration tests.
  */
 @TestConfiguration
 @Profile("test")
 public class TestGoogleDriveRepositoryConfig {
 
-  @Bean
+  @Bean(name = "googleDriveFileStorageRepository")
   @Primary
   public GoogleDriveFileStorageRepository googleDriveRepository(
       final Drive drive, final FolderStorageProperties folders) {

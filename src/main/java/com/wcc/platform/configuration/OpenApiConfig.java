@@ -5,10 +5,12 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.security.SecuritySchemes;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -65,13 +67,16 @@ public class OpenApiConfig implements WebMvcConfigurer {
         .group("public")
         .pathsToMatch("/api/**")
         .addOpenApiCustomizer(renameActuatorTagCustomizer())
+        .addOpenApiCustomizer(securitySchemesCustomizer())
         .build();
   }
 
   /** Customize servers for open API. */
   @Bean
   public OpenAPI customOpenApi() {
-    return new OpenAPI().addServersItem(new Server().url(appBaseUrl));
+    return new OpenAPI()
+        .addServersItem(new Server().url(appBaseUrl).description("Configured server"))
+        .addServersItem(new Server().url("/").description("Current host"));
   }
 
   /** Customize Actuator endpoint tag. */
@@ -114,5 +119,35 @@ public class OpenApiConfig implements WebMvcConfigurer {
 
       schemas.put("Year", integerSchema);
     };
+  }
+
+  /**
+   * Ensure generated OpenAPI adds apiKey requirement to any operation that has bearerAuth
+   * so Swagger UI attaches the X-API-KEY header alongside Bearer tokens.
+   */
+  @Bean
+  public OpenApiCustomizer securitySchemesCustomizer() {
+    return openApi -> {
+      if (openApi.getPaths() == null) {
+        return;
+      }
+      openApi.getPaths().values().stream()
+          .flatMap(pathItem -> pathItem.readOperations().stream())
+          .forEach(OpenApiConfig::ensureApiKeyPresent);
+    };
+  }
+
+  private static void ensureApiKeyPresent(final Operation operation) {
+    final var security = operation.getSecurity();
+    if (security == null || security.isEmpty()) {
+      return;
+    }
+    final boolean hasBearer = security.stream().anyMatch(s -> s.containsKey("bearerAuth"));
+    if (hasBearer) {
+      final var combinedRequirement = new SecurityRequirement();
+      security.forEach(combinedRequirement::putAll);
+      combinedRequirement.addList("apiKey");
+      operation.setSecurity(List.of(combinedRequirement));
+    }
   }
 }
