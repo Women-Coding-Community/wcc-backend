@@ -18,8 +18,17 @@ Usage:
     > /tmp/events.yml
   python3 scripts/import-events.py /tmp/events.yml
 
+Speaker and host profiles link to LinkedIn when the label is a single person
+listed in ``scripts/event-profiles.json`` (name -> URL), either the name alone
+or the name followed by a comma and a job title. Names match case-insensitively.
+Labels naming several people stay label-only. When a Meetup archive export is given (or exists at
+~/Downloads/wcc-meetup-events-archive.json), "Name | LinkedIn link" lines in its
+event descriptions extend that map for names that exactly match a label.
+
 Options:
   --init-data DIR   init-data folder (default src/main/resources/init-data)
+  --profiles FILE   name -> LinkedIn URL map (default scripts/event-profiles.json)
+  --archive FILE    Meetup archive JSON to harvest more LinkedIn links from
   --today YYYYMMDD  date that splits upcoming from past events (default today)
   --landing N       number of events shown on the landing page (default 2)
 
@@ -40,6 +49,14 @@ import yaml
 SITE_URL = "https://womencodingcommunity.com"
 LUMA_CALENDAR = "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
 DEFAULT_PAGE_SIZE = 10
+SCRIPT_DIR = Path(__file__).resolve().parent
+DEFAULT_PROFILES = SCRIPT_DIR / "event-profiles.json"
+LINKEDIN_LINE = re.compile(
+    r"(?P<name>[^\n|:*\[\]]+?)\**\s*\|[^\n]*?"
+    r"(?P<uri>https?://(?:[a-z]{2,3}\.)?linkedin\.com/in/[\w%-]+/?)",
+    re.IGNORECASE,
+)
+SEVERAL_PEOPLE = re.compile(r"&|\sand\s", re.IGNORECASE)
 DEFAULT_DURATION = dt.timedelta(hours=1)
 DATE_FORMAT = "%a, %b %d, %Y, %-I:%M %p"
 
@@ -139,13 +156,88 @@ def event_link(event):
     return {"label": "View events on Luma", "uri": LUMA_CALENDAR}
 
 
-def profile(name):
-    """Label-only profile: the old site has names but no profile links."""
+def lookup(name, links):
+    """LinkedIn URL of a known name, matched case-insensitively, or None."""
+    wanted = name.casefold()
+    return next((uri for known, uri in links.items() if known.casefold() == wanted), None)
+
+
+def names_in(text, links):
+    """Known names that appear as whole words in text, case-insensitively."""
+    return [
+        known
+        for known in links
+        if re.search(r"(?<!\w)" + re.escape(known) + r"(?!\w)", text, re.IGNORECASE)
+    ]
+
+
+def profile_uri(name, links):
+    """URL for a label naming exactly one known person, or None.
+
+    The label is either just that person's name, or that name followed by a
+    comma and a job title ("Sonali Goel, Senior/Lead Engineer"). A label with
+    another known name, " and " or "&" after the comma names several people.
+    """
+    uri = lookup(name, links)
+    if uri:
+        return uri
+    head, comma, rest = name.partition(",")
+    if not comma:
+        return None
+    uri = lookup(head.strip(), links)
+    if not uri or SEVERAL_PEOPLE.search(rest) or names_in(rest, links):
+        return None
+    return uri
+
+
+def profile(name, links=None):
+    """Profile of a speaker or host, linked when the label is one known person."""
     name = clean(name)
-    return {"label": name} if name else None
+    if not name:
+        return None
+    uri = profile_uri(name, links or {})
+    if uri:
+        return {"label": name, "uri": uri}
+    return {"label": name}
 
 
-def to_event(event):
+def archive_texts(node):
+    """Yield every description string of a Meetup archive export, at any depth."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if isinstance(value, str) and "description" in key.lower():
+                yield value
+            else:
+                yield from archive_texts(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from archive_texts(value)
+
+
+def harvest_links(texts, names):
+    """Find "Name | LinkedIn link" lines whose name exactly matches one of names."""
+    found = {}
+    for text in texts:
+        for match in LINKEDIN_LINE.finditer(text):
+            name = re.sub(r"^.*?:\s*", "", match["name"]).strip(" *_-\t")
+            if name in names and name not in found:
+                found[name] = match["uri"]
+    return found
+
+
+def load_links(profiles_file, archive_file, names):
+    """Name -> LinkedIn URL map: the curated file wins over harvested links."""
+    links = {}
+    if archive_file and archive_file.exists():
+        archive = json.loads(archive_file.read_text(encoding="utf-8"))
+        links.update(harvest_links(archive_texts(archive), names))
+        print(f"Harvested {len(links)} LinkedIn links from {archive_file}", file=sys.stderr)
+    if profiles_file and profiles_file.exists():
+        links.update(json.loads(profiles_file.read_text(encoding="utf-8")))
+    return links
+
+
+def to_event(event, links=None):
     """Map one events.yml entry to the backend Event model."""
     start, end = parse_dates(event)
     image = event.get("image") or {}
@@ -164,8 +256,8 @@ def to_event(event):
             }
         ],
     }
-    speaker = profile(event.get("speaker"))
-    host = profile(event.get("host"))
+    speaker = profile(event.get("speaker"), links)
+    host = profile(event.get("host"), links)
     if speaker:
         item["speakerProfile"] = speaker
     if host:
@@ -207,12 +299,16 @@ def main():
     parser.add_argument("--init-data", type=Path, default=Path("src/main/resources/init-data"))
     parser.add_argument("--today", default=dt.date.today().strftime("%Y%m%d"))
     parser.add_argument("--landing", type=int, default=2)
+    parser.add_argument("--profiles", type=Path, default=DEFAULT_PROFILES)
+    parser.add_argument("--archive", type=Path, default=None)
     args = parser.parse_args()
 
     raw = yaml.safe_load(args.events_yml.read_text(encoding="utf-8"))
+    names = {clean(e.get(key)) for e in raw for key in ("host", "speaker")} - {""}
+    links = load_links(args.profiles, args.archive, names)
     events = []
     for entry in raw:
-        item, start = to_event(entry)
+        item, start = to_event(entry, links)
         events.append((item, start, clean(entry.get("expiration"))))
     events.sort(key=lambda e: e[1], reverse=True)
     items = [item for item, _, _ in events]
