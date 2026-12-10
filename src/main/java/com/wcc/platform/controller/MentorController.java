@@ -142,8 +142,8 @@ public class MentorController {
       security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Mentor> rejectMentor(
-      @Valid @PathVariable final Long mentorId,
-      @RequestBody final MentorRejectionRequest rejectionRequest) {
+      @PathVariable final Long mentorId,
+      @Valid @RequestBody final MentorRejectionRequest rejectionRequest) {
     return new ResponseEntity<>(
         mentorshipService.rejectMentor(mentorId, rejectionRequest.reason()), HttpStatus.OK);
   }

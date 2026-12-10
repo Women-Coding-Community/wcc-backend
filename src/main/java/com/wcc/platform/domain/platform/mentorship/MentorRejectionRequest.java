@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Size;
 
 /** Request DTO for rejecting a mentor registration. */
 public record MentorRejectionRequest(
-    @NotBlank(message = "Reason is required when rejecting a mentor")
+    @NotBlank(message = "Rejection reason is required")
         @Size(max = 250, message = "Rejection reason cannot exceed 250 characters")
         String reason) {}
