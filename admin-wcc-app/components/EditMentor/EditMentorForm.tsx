@@ -181,7 +181,9 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
         .split('\n')
         .map((b) => b.trim())
         .filter(Boolean),
-      links: data.links,
+      links: (data.links ?? [])
+        .map((link) => ({ title: (link.title ?? '').trim(), uri: (link.uri ?? '').trim() }))
+        .filter((link) => link.uri !== ''),
     },
   });
 
