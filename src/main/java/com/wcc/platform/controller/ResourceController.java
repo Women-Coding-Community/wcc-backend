@@ -58,7 +58,7 @@ public class ResourceController {
   })
   @Operation(
       summary = "Upload a resource",
-      security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<Resource> uploadResource(
       @Parameter(description = "File to upload") @RequestPart("file") final MultipartFile file,
@@ -112,7 +112,7 @@ public class ResourceController {
   @RequiresRole({RoleType.ADMIN, RoleType.LEADER, RoleType.MENTORSHIP_ADMIN})
   @Operation(
       summary = "Delete a resource",
-      security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteResource(
       @Parameter(description = "ID of the resource to delete") @PathVariable final UUID id) {
@@ -125,7 +125,7 @@ public class ResourceController {
   @PostMapping("/member-profile-picture/link")
   @Operation(
       summary = "Save a member's profile picture from an external URL",
-      security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
+      security = {@SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<MemberProfilePicture> saveExternalProfilePicture(
       @Valid @RequestBody final ExternalProfilePictureRequest request) {
 
@@ -140,7 +140,7 @@ public class ResourceController {
   @PostMapping(value = "/member-profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @Operation(
       summary = "Upload a member's profile picture",
-      security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<MemberProfilePicture> uploadMemberProfilePicture(
       @Parameter(description = "Id of the member", in = ParameterIn.QUERY) @RequestParam("memberId")
@@ -168,7 +168,7 @@ public class ResourceController {
   @DeleteMapping("/member-profile-picture/{memberId}")
   @Operation(
       summary = "Delete a member's profile picture",
-      security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteMemberProfilePicture(
       @Parameter(description = "Id of the member") @PathVariable final Long memberId) {

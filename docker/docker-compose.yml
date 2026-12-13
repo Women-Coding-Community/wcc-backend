@@ -43,22 +43,6 @@ services:
     networks:
       - app-network
 
-  admin-frontend:
-    build:
-      context: ../admin-wcc-app
-      dockerfile: Dockerfile
-    container_name: admin-frontend
-    ports:
-      - "3001:3001"
-    depends_on:
-      - springboot-app
-    environment:
-      PORT: 3001
-      NEXT_PUBLIC_API_BASE: http://localhost:8080
-      NEXT_PUBLIC_API_KEY: local
-    networks:
-      - app-network
-
 networks:
   app-network:
     driver: bridge
