@@ -32,7 +32,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -40,14 +39,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @ActiveProfiles("test")
 @TestPropertySource(
-    properties = {
-      "storage.type=google",
-      "spring.main.allow-bean-definition-overriding=true"
-    })
+    properties = {"storage.type=google", "spring.main.allow-bean-definition-overriding=true"})
 @AutoConfigureMockMvc
 @Import(TestGoogleDriveRepositoryConfig.class)
 class ResourceControllerIntegrationTest extends DefaultDatabaseSetup {
@@ -59,7 +56,8 @@ class ResourceControllerIntegrationTest extends DefaultDatabaseSetup {
   @Autowired private Drive mockDriveService;
   @Autowired private FileStorageRepository fileStorageRepository;
   @Autowired private ResourceRepository resourceRepository;
-  @MockBean private AuthService authService;
+
+  @MockitoBean private AuthService authService;
 
   @Mock private Drive.Files mockFiles;
   @Mock private Drive.Files.Create mockCreate;
