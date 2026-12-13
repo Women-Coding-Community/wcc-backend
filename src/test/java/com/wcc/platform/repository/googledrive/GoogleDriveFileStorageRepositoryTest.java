@@ -190,8 +190,9 @@ class GoogleDriveFileStorageRepositoryTest {
 
   @Test
   @DisplayName(
-      "Given Drive returns 404, when deleting file, then treat the file as already deleted")
-  void shouldIgnoreNotFoundWhenDeletingFile() throws Exception {
+      "Given Drive returns 404, when deleting file, "
+          + "then throw PlatformInternalException because absence cannot be verified")
+  void shouldThrowPlatformInternalExceptionWhenDeleteReturnsNotFound() throws Exception {
     Drive.Files.Delete fileDeleteMock = mock(Drive.Files.Delete.class);
     var notFoundException = googleJsonResponseException(404);
 
@@ -200,9 +201,10 @@ class GoogleDriveFileStorageRepositoryTest {
     when(fileDeleteMock.setSupportsAllDrives(true)).thenReturn(fileDeleteMock);
     doThrow(notFoundException).when(fileDeleteMock).execute();
 
-    service.deleteFile("not-found-file-id");
-
-    verify(fileDeleteMock).execute();
+    assertThatThrownBy(() -> service.deleteFile("not-found-file-id"))
+        .isInstanceOf(PlatformInternalException.class)
+        .hasMessage("Failed to delete file")
+        .hasCause(notFoundException);
   }
 
   private GoogleJsonResponseException googleJsonResponseException(final int statusCode) {

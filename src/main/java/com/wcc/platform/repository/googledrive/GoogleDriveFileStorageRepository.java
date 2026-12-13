@@ -1,6 +1,5 @@
 package com.wcc.platform.repository.googledrive;
 
-import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.client.http.InputStreamContent;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
@@ -20,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -113,17 +111,21 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
     }
   }
 
-  /** Deletes a file from Google Drive. */
+  /**
+   * Deletes a file from Google Drive.
+   *
+   * <p>Every Drive error, including {@code 404 Not Found}, is propagated. Drive also answers 404
+   * when the service account has lost access to a file that still exists, so a 404 cannot prove
+   * the file is gone. Propagating keeps the caller's transaction from removing the database
+   * record of a file that may still be publicly reachable.
+   *
+   * @param fileId the Drive file ID to delete
+   * @throws PlatformInternalException if Drive rejects the deletion or the request fails
+   */
   @Override
   public void deleteFile(final String fileId) {
     try {
       files().delete(fileId).setSupportsAllDrives(true).execute();
-    } catch (GoogleJsonResponseException e) {
-      if (e.getStatusCode() == HttpStatus.NOT_FOUND.value()) {
-        log.warn("Storage file {} is already unavailable; treating delete as complete", fileId);
-        return;
-      }
-      throw new PlatformInternalException("Failed to delete file", e);
     } catch (IOException e) {
       throw new PlatformInternalException("Failed to delete file", e);
     }
