@@ -2,8 +2,8 @@
   "id": "page:EVENTS",
   "metadata": {
     "pagination": {
-      "totalItems": 1,
-      "totalPages": 1,
+      "totalItems": 185,
+      "totalPages": 19,
       "currentPage": 1,
       "pageSize": 10
     }
@@ -37,47 +37,4073 @@
   "data": {
     "items": [
       {
+        "title": "Book Club: Foundations for Keeping AI Responsible",
+        "description": "Join us for Book Club: Foundations for Keeping AI Responsible.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jan 25, 2027, 7:00 PM GMT",
+        "endDate": "Mon, Jan 25, 2027, 8:00 PM GMT",
         "topics": "Book Club",
-        "eventType": "IN_PERSON",
-        "startDate": "Thu, May 30, 2024, 8:00 PM CEST",
-        "endDate": "Thu, May 30, 2024, 9:30 PM CEST",
-        "title": "Book Club: The Pragmatic Programmer",
-        "speakerProfile": {
-          "label": "John Doe",
-          "uri": "https://meetup.com/event1"
-        },
-        "hostProfile": {
-          "label": "John M",
-          "uri": "https://meetup.com/event1"
-        },
-        "description": "Join us for a discussion of this essential guide to writing clear and maintainable code!",
         "images": [
           {
-            "path": "https://cloudprovider.com/image.png",
-            "alt": "Pragmatic programmer book cover",
+            "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/h0/4852d3df-575b-42e5-b7ca-c60ada15e9f1.png",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Women Coding Community & 3 others"
+        },
+        "eventLink": {
+          "label": "View event",
+          "uri": "https://luma.com/lb11er6l"
+        }
+      },
+      {
+        "title": "🎄 Christmas Coding Challenge 2026: Kick-Off Call",
+        "description": "Join us for 🎄 Christmas Coding Challenge 2026: Kick-Off Call.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 30, 2026, 8:00 PM GMT",
+        "endDate": "Mon, Nov 30, 2026, 9:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/p3/f57118cb-40b4-464d-bfcb-e863c25375f7.png",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Women Coding Community & 3 others"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/auKT-lky9g0"
+        }
+      },
+      {
+        "title": "AI in the SDLC & CI/CD",
+        "description": "AI is changing how we build software, and staying relevant means knowing how to actually work with agents, not just prompt them.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Nov 17, 2026, 7:00 PM GMT",
+        "endDate": "Tue, Nov 17, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_537081692.jpeg",
+            "alt": "WCC event image",
             "type": "desktop"
           }
         ],
         "eventLink": {
-          "label": "Go to Meetup Event",
-          "uri": "https://meetup.com/event1"
+          "label": "Watch recording",
+          "uri": "https://youtu.be/JOjdaGpOLAg"
+        }
+      },
+      {
+        "title": "November Book Club: Lean In",
+        "description": "Women Coding Community Book Club!  November Book: Lean In  A landmark manifesto\" (The New York Times) that's a revelatory, inspiring call to action and a blueprint for individual growth that will empower women around the world to achieve their full potential.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 16, 2026, 7:00 PM GMT",
+        "endDate": "Mon, Nov 16, 2026, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536546965.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "WCC Anniversary: Celebrating Success",
+        "description": "One more year.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 29, 2026, 6:00 PM GMT",
+        "endDate": "Thu, Oct 29, 2026, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536364590.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Sub-Agents & Specialisation",
+        "description": "AI is changing how we build software, and staying relevant means knowing how to actually work with agents, not just prompt them.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Oct 20, 2026, 7:00 PM BST",
+        "endDate": "Tue, Oct 20, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536601781.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/45j4SIsWhSk"
+        }
+      },
+      {
+        "title": "Architect, Mentor & Learn: Join the WCC Platform Open Source Projects",
+        "description": "Are you an experienced engineer, tech lead, DevOps specialist, QA automation engineer, or UX designer looking for a meaningful way to give back, practice technical leadership, and mentor the next generation in tech? Or are you an early-career developer, career switcher, or student eager to learn directly from seasoned industry professionals and gain authentic, production-grade work experience for your CV?  At Women Coding Community (WCC), our open-source platform ecosystem is where collaborative tech leadership and hands-on learning come together! We are expanding our entire platform ecosystem  powering our public community website, content management, events calendar, and our flagship Mentorship Matching Programme.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 08, 2026, 7:00 PM BST",
+        "endDate": "Thu, Oct 08, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536227122.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/nd8jS2a7Jek"
+        }
+      },
+      {
+        "title": "Sep Book Club: Head First Software Architecture",
+        "description": "Women Coding Community Book Club!  September Book: Head First Software Architecture  If you're a software developer looking for a quick on-ramp to software architecture, this handy guide is a great place to start.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Sep 28, 2026, 7:00 PM BST",
+        "endDate": "Mon, Sep 28, 2026, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_535735700.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Small Models in Practice: Gemma 4, Four Ways",
+        "description": "AI is changing how we build software, and staying relevant means knowing how to actually work with agents, not just prompt them.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Sep 15, 2026, 7:00 PM BST",
+        "endDate": "Tue, Sep 15, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_536037314.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/JkawtzdsOrY"
+        }
+      },
+      {
+        "title": "Tools & Boundaries: MCP, Plugins, Permissions, Hooks",
+        "description": "The Harness Series: Stop Prompting, Start Delegating Six monthly hands-on sessions.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Aug 18, 2026, 7:00 PM BST",
+        "endDate": "Tue, Aug 18, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_535553936.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/QaxcGHPQg5g"
+        }
+      },
+      {
+        "title": "From Prompts to Harness: Agent Skills",
+        "description": "The Harness Series: Stop Prompting, Start Delegating Six monthly hands-on sessions.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jul 21, 2026, 7:00 PM BST",
+        "endDate": "Tue, Jul 21, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_535142329.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/BpTD8cYJbhQ"
+        }
+      },
+      {
+        "title": "Jun/July Book Club: Dare to Lead (updated)",
+        "description": "Women Coding Community Book Club!  June Book: Dare to Lead  Leadership is not about titles, status and power over people.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jul 13, 2026, 7:00 PM BST",
+        "endDate": "Mon, Jul 13, 2026, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533795312.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Career & Motherhood: Overcoming Challenges with Davina Schonle",
+        "description": "Career  Motherhood: Overcoming Challenges with Davina Schonle  Balancing a thriving career while navigating the complexities of motherhood is one of the most rewarding yet challenging journeys a professional can take.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jun 23, 2026, 7:00 PM BST",
+        "endDate": "Tue, Jun 23, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_534527589.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "May Book Club: Deep Work (Rescheduled)",
+        "description": "Women Coding Community Book Club!  This month's book: Deep Work: Rules for Focused Success in a Distracted World by Cal Newport  In Deep Work, author and professor Cal Newport flips the narrative on impact in a connected age.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jun 01, 2026, 7:00 PM BST",
+        "endDate": "Mon, Jun 01, 2026, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533794913.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, May 26, 2026, 7:00 PM BST",
+        "endDate": "Tue, May 26, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533921680.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/XNSqjHFD9Js"
+        }
+      },
+      {
+        "title": "May Book Club: Deep Work - Rules for Focused Success in a Distracted World",
+        "description": "Women Coding Community Book Club!  This month's book: Deep Work: Rules for Focused Success in a Distracted World by Cal Newport  In Deep Work, author and professor Cal Newport flips the narrative on impact in a connected age.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, May 20, 2026, 7:00 PM BST",
+        "endDate": "Wed, May 20, 2026, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533794913.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, May 19, 2026, 7:00 PM BST",
+        "endDate": "Tue, May 19, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533921680.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/vusatKN7cUA"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, May 12, 2026, 7:00 PM BST",
+        "endDate": "Tue, May 12, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533921680.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/AGyFPgu9N6o"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, May 05, 2026, 7:00 PM BST",
+        "endDate": "Tue, May 05, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533921693.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/PHsnyPqhLLc"
+        }
+      },
+      {
+        "title": "Mentorship Program Launch 2026",
+        "description": "We’re excited to invite you to the official launch of the Women Coding Community (WCC) Annual Mentorship Program 2026! Whether you’re an aspiring mentee, an experienced mentor, or simply curious about how mentorship can accelerate your growth  this event is for you.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, May 01, 2026, 7:00 PM BST",
+        "endDate": "Fri, May 01, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533738848.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/M-9VPk281T4"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Apr 21, 2026, 7:00 PM BST",
+        "endDate": "Tue, Apr 21, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533484055.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/PDcxWZyDfnc"
+        }
+      },
+      {
+        "title": "Capacity Planning – The Math in System Design",
+        "description": "Do you want to design systems that handle real-world loads without breaking a sweat? Do you feel unsure about how mathematical principles can guide your architectural decisions?  This event is designed to demystify the critical role of capacity planning in system design  through real conversations with speakers who have lived experience and professional expertise.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Apr 18, 2026, 7:00 PM BST",
+        "endDate": "Sat, Apr 18, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533426712.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Amita Singh"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/PRwvSqftgsY"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Apr 14, 2026, 7:00 PM BST",
+        "endDate": "Tue, Apr 14, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533484040.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/l4aNKGuhHFk"
+        }
+      },
+      {
+        "title": "From Idea to Execution: The Clarity of Building With Purpose",
+        "description": "From Idea to Execution How to define real user problems, prioritize effectively, and lead cross-functional teams to deliver meaningful results.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Apr 01, 2026, 7:00 PM BST",
+        "endDate": "Wed, Apr 01, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533072109.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Ezinne Jennifer Aruma"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/0gzSQVSufF0"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices).",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Mar 31, 2026, 7:00 PM BST",
+        "endDate": "Tue, Mar 31, 2026, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_533196011.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/YzzIZdM5gL8"
+        }
+      },
+      {
+        "title": "March Book Club: AI Engineering part 2 and Showcase",
+        "description": "Women Coding Community Book Club!  March 2026 Book: AI Engineering by Chip Huyen (continued) With a small showcase of AI engineering projects by WCC members   If you would like to have a say in our next book club read, do join our channel progbookclub.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Mar 30, 2026, 7:00 PM BST",
+        "endDate": "Mon, Mar 30, 2026, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532888887.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell, Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!  Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Mar 24, 2026, 7:00 PM GMT",
+        "endDate": "Tue, Mar 24, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533063985.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/arEMksc0WTw"
+        }
+      },
+      {
+        "title": "2026 International Women's Day Celebration - Feast, Talks & Tech Community",
+        "description": "In partnership with Nando's Women in Engineering   Celebrate IWD with the best women in tech and incredible food! This International Women's Day, a number of London's most powerful women-in-tech communities are coming together for an unforgettable evening of inspiring talks, a delicious feast, a candid panel discussion, and genuine connection.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 19, 2026, 6:00 PM GMT",
+        "endDate": "Thu, Mar 19, 2026, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533231790.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Own your voice: Assertive Communication for Women in Tech",
+        "description": "We’re thrilled to re-launch the Women Coding Community Career Club!   We are kicking off with a powerful session led by Yasuko Ohtake, a leading technologist who will share candid insights from her career and practical strategies for visibility and influence in tech.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Mar 17, 2026, 7:00 PM GMT",
+        "endDate": "Tue, Mar 17, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532840875.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Yasuko Ohtake"
+        },
+        "hostProfile": {
+          "label": "Julia Babahina"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/t0exrhw91JQ"
+        }
+      },
+      {
+        "title": "Java Bootcamp: The Grand Finale Hack Hour",
+        "description": "The Women Coding Community (WCC) is wrapping up our Java Fullstack Bootcamp with a high-energy, hands-on Hack Hour session.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Mar 13, 2026, 6:00 PM GMT",
+        "endDate": "Fri, Mar 13, 2026, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532957895.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Vibe Coding in London: Java, AI Agents & MCP Hands-On",
+        "description": "The Women Coding Community (WCC) is celebrating International Women's Week with a high-energy, hands-on Vibe Coding in London.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Mar 13, 2026, 6:00 PM GMT",
+        "endDate": "Fri, Mar 13, 2026, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_533072108.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/x7Fz8BvZb_Q"
+        }
+      },
+      {
+        "title": "Java Bootcamp: Vibe Coding with AI Agents & MCP",
+        "description": "Ready to build a Java project  even if you've never written a line of Java before? This special edition of our Java Bootcamp series brings together everything we've been building with you, and takes it one step further.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 12, 2026, 6:30 PM GMT",
+        "endDate": "Thu, Mar 12, 2026, 7:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532941666.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/K6Vr4oMHuEI"
+        }
+      },
+      {
+        "title": "Java bootcamp - Session 5",
+        "description": "Do you want to build strong Java skills but don't know where to start? Do you feel overwhelmed juggling tutorials, documentation, and scattered resources while trying to learn Java on your own?  Our Java Bootcamp is designed to give you a clear, structured path to build practical Java skills through hands-on coding, not endless theory.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 05, 2026, 7:00 PM GMT",
+        "endDate": "Thu, Mar 05, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532629289.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Adriana Zencke Zimmermann, Sonali Goel"
+        },
+        "hostProfile": {
+          "label": "Zaynah Ahmed"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Java bootcamp - Session 4",
+        "description": "Do you want to build strong Java skills but don't know where to start? Do you feel overwhelmed juggling tutorials, documentation, and scattered resources while trying to learn Java on your own?  Our Java Bootcamp is designed to give you a clear, structured path to build practical Java skills through hands-on coding, not endless theory.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 26, 2026, 7:00 PM GMT",
+        "endDate": "Thu, Feb 26, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532629289.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Adriana Zencke Zimmermann, Sonali Goel"
+        },
+        "hostProfile": {
+          "label": "Zaynah Ahmed"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "WCC Book Club February: TBD",
+        "description": "Women Coding Community Book Club!  This month's Book: TBD  If you would like to have a say in our next book club read, do join our channel progbookclub.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Feb 23, 2026, 7:00 PM GMT",
+        "endDate": "Mon, Feb 23, 2026, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_521202733.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "WCC Book Club: AI Engineering by Chip Huyen",
+        "description": "Women Coding Community Book Club   Feb'26 month's Book: AI Engineering by Chip Huyen  \"A concise yet comprehensive exploration of the core concepts that underpin modern AI engineering.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Feb 23, 2026, 7:00 PM GMT",
+        "endDate": "Mon, Feb 23, 2026, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532454076.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Java bootcamp - Session 3",
+        "description": "Do you want to build strong Java skills but don't know where to start? Do you feel overwhelmed juggling tutorials, documentation, and scattered resources while trying to learn Java on your own?  Our Java Bootcamp is designed to give you a clear, structured path to build practical Java skills through hands-on coding, not endless theory.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 19, 2026, 7:00 PM GMT",
+        "endDate": "Thu, Feb 19, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532629289.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Adriana Zencke Zimmermann, Sonali Goel"
+        },
+        "hostProfile": {
+          "label": "Zaynah Ahmed"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/lHin4anPNTs"
+        }
+      },
+      {
+        "title": "Call for volunteers 2026",
+        "description": "A Love Letter to our Community (and an Invitation!)  At the heart of the Women Coding Community is a simple idea: that we go further when we support one another.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Feb 13, 2026, 7:00 PM GMT",
+        "endDate": "Fri, Feb 13, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532540905.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/BdQC9Zoym5c"
+        }
+      },
+      {
+        "title": "Java bootcamp - Session 2",
+        "description": "Do you want to build strong Java skills but don't know where to start? Do you feel overwhelmed juggling tutorials, documentation, and scattered resources while trying to learn Java on your own?  Our Java Bootcamp is designed to give you a clear, structured path to build practical Java skills through hands-on coding, not endless theory.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 12, 2026, 7:00 PM GMT",
+        "endDate": "Thu, Feb 12, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532629289.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Adriana Zencke Zimmermann, Sonali Goel"
+        },
+        "hostProfile": {
+          "label": "Zaynah Ahmed"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Md9wpZLUBxw"
+        }
+      },
+      {
+        "title": "Java bootcamp Launch",
+        "description": "Do you want to build strong Java skills but don't know where to start? Do you feel overwhelmed juggling tutorials, documentation, and scattered resources while trying to learn Java on your own?  Our Java Bootcamp is designed to give you a clear, structured path to build practical Java skills through hands-on coding, not endless theory.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 05, 2026, 7:00 PM GMT",
+        "endDate": "Thu, Feb 05, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532285185.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Adriana Zencke Zimmermann, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/5UJYHXLgR7s"
+        }
+      },
+      {
+        "title": "DevOps++: Turning Green IT Ambition into Daily Engineering Actions",
+        "description": "Many organizations assume that moving workloads to renewable energy or buying efficient hardware is enough to become sustainable.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Feb 04, 2026, 7:00 PM GMT",
+        "endDate": "Wed, Feb 04, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532246240.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/WJ0fRkfBzGI"
+        }
+      },
+      {
+        "title": "Fireside Chat with Meena - The Engineer Who Became a Manager",
+        "description": "Most engineering managers step into leadership roles with little preparation for what truly awaits them.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jan 28, 2026, 7:00 PM GMT",
+        "endDate": "Wed, Jan 28, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_532181606.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Meena Venkataraman"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/7uov6IjkXQU"
+        }
+      },
+      {
+        "title": "January Book Club: Radical Candor",
+        "description": "Women Coding Community Book Club!  Book: Radical Candor by Kim Scott  If you would like to have a say in our next book club read, do join our channel progbookclub.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jan 26, 2026, 7:00 PM GMT",
+        "endDate": "Mon, Jan 26, 2026, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530869172.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Build Better Flows, Reduce Bugs, Think Like a Product Person",
+        "description": "Understanding user journeys is one of the most powerful skills you can develop  whether you’re a software developer, a future Product Manager, or someone transitioning into tech.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jan 07, 2026, 7:00 PM GMT",
+        "endDate": "Wed, Jan 07, 2026, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531737016.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "November Book Club: Designing Data-Intensive Applications",
+        "description": "This book will help you:   Peer under the hood of the systems you already use, and learn how to use and operate them more effectively  Make informed decisions by identifying the strengths and weaknesses of different tools  Navigate the trade-offs around consistency, scalability, fault tolerance, and complexity  Understand the distributed systems research upon which modern databases are built  Peek behind the scenes of major online services, and learn from their architectures  - Goodreads  If you want to have a say in the next book, please join our Slack channel progbookclub! And if you would like to volunteer, do join our volunteering channel bookclubvolunteers.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Dec 15, 2025, 7:00 PM GMT",
+        "endDate": "Mon, Dec 15, 2025, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529753531.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "UPDATED Nov Book Club: Designing Data-Intensive Applications",
+        "description": "UPDATE: Date changed from 24 Nov to Dec 15  This book will help yom   Peer under the hood of the systems you already use, and learn how to use and operate them more effectively  Make informed decisions by identifying the strengths and weaknesses of different tools  Navigate the trade-offs around consistency, scalability, fault tolerance, and complexity  Understand the distributed systems research upon which modern databases are built  Peek behind the scenes of major online services, and learn from their architectures  - Goodreads  If you want to have a say in the next book, please join our Slack channel progbookclub! And if you would like to volunteer, do join our volunteering channel bookclubvolunteers.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Dec 15, 2025, 7:00 PM GMT",
+        "endDate": "Mon, Dec 15, 2025, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529753531.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "AI Learning Series - LLM evaluations & ADK agents deployment",
+        "description": "AI Learning Series- LLM evaluations  ADK agents deployment (Session-6)  Learning Objectives:   Implement LLM evaluation metrics  Create deployment pipeline  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 10, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Dec 10, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531503246.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/f-grc7d3UJE"
+        }
+      },
+      {
+        "title": "AI Learning Series - ADK agents evaluations & deployment",
+        "description": "AI Learning Series- LLM evaluations  ADK agents deployment (Session-6)  Learning Objectives:   Implement LLM evaluation metrics  Agent evaluation  Create deployment pipeline - to deploy ADK agent using google cloudRun  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 10, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Dec 10, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531707982.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/f-grc7d3UJE"
+        }
+      },
+      {
+        "title": "Year-End Celebration: Women Coding Community",
+        "description": "Year-End Celebration: Women Coding Community   It’s been nearly 2 years of building connections, empowering each other, and growing a vibrant tech community  and now it’s time to celebrate you!  To mark the end of another inspiring year together, we invite you to an exclusive in-person networking evening dedicated to the amazing women who make our coding community shine.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Dec 05, 2025, 6:30 PM GMT",
+        "endDate": "Fri, Dec 05, 2025, 7:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531406693.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Volunteer with Code Club, empower the next generation",
+        "description": "Know How To - Volunteer with Code Club, empower the next generation ( partnered with Raspberry Pi Foundation)  What the event is about ? Code Club Community Manager, Steph will provide an introduction to all things Code Club.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Dec 04, 2025, 6:00 PM GMT",
+        "endDate": "Thu, Dec 04, 2025, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531232698.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Steph Burton and Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/n5d9Bdpzj3M"
+        }
+      },
+      {
+        "title": "AI Learning Series - AI Agents - Part 2 -Multi-Agents System",
+        "description": "AI Learning Series- AI Agents - Part 2 (Multi-Agents System) (Session-5)  Learning Objectives:   Design multi-agent architectures  Implement agent-to-agent communication  Coordinate specialised agents  Handle complex workflows with multiple agents  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 03, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Dec 03, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531286738.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/fozP0hS1At8"
+        }
+      },
+      {
+        "title": "From Brainstorm to Beta: Accelerating MVPs with AI",
+        "description": "From Brainstorm to Beta: Accelerating MVPs with AI  Turning ideas into working products needs to be quicker and more efficient.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Dec 02, 2025, 7:00 PM GMT",
+        "endDate": "Tue, Dec 02, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531375812.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/KXhvNT8DBcU"
+        }
+      },
+      {
+        "title": "Christmas Coding Challenge 2025 Kickoff: Unwrap Your Skills!",
+        "description": "Christmas Coding Challenge 2025   Get ready to sharpen your coding skills this holiday season! Join us for a month-long annual Christmas Coding Challenge!  Whether you're looking to level up in Git, conquer LeetCode problems, improve your self-study habits, or tackle SQL  this challenge is for you.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 27, 2025, 7:00 PM GMT",
+        "endDate": "Thu, Nov 27, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531228891.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/EBHPuYG6Ubw"
+        }
+      },
+      {
+        "title": "AI Learning Series - AI Agents - Part 1 - Single Agents",
+        "description": "AI Learning Series- AI Agents - Part 1 (Single Agents) (Session-4)  Learning Objectives:   Understand agent concepts and architecture  Use Gemini function calling  Give agents tools (web search, APIs, databases)  Handle agent errors and retries  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 26, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Nov 26, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531286678.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/PzAYmI0NsQs"
+        }
+      },
+      {
+        "title": "Crush Your Tech Career Goals: An Exclusive Coaching Session with Industry Leads",
+        "description": "Crush Your Tech Career Goals: An Exclusive Coaching Session with Industry Leaders  Ready to level up your engineering career? Join us for a special coaching session led by two powerhouses in tech:  Rajani Rao  LinkedIn  Principal Technologist at AVEVA, Director of Women Coding Community, and champion for women in innovation.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 20, 2025, 7:00 PM GMT",
+        "endDate": "Thu, Nov 20, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530956245.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "AI Learning Series -  Introduction to RAG",
+        "description": "AI Learning Series- Introduction to RAG (Retrieval Augmented Generation) (Session-3)  Learning Objectives:   Understand embeddings and vector similarity  Set up a vector database (ChromaDB locally or Vertex AI Vector Search)  Build a simple RAG system  Implement document chunking strategies  Connect retrieval to generation  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 19, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Nov 19, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531286663.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/kzp2JTMaZVk"
+        }
+      },
+      {
+        "title": "Volunteering at WomenCodingCommunity",
+        "description": "How you can volunteer: If you share our vision of supporting and uplifting women in tech, we’d love to have you join our volunteer team!   Love connecting with people? Volunteer as an event host and interact with our amazing speakers.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Nov 16, 2025, 7:30 PM GMT",
+        "endDate": "Sun, Nov 16, 2025, 8:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530986639.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Ying Liu and Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Writing Club",
+        "description": "Welcome to Writing Club!  We are re-launching our popular Writing Club.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 13, 2025, 7:00 PM GMT",
+        "endDate": "Thu, Nov 13, 2025, 8:00 PM GMT",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530920457.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Xlt5gSj0rNg"
+        }
+      },
+      {
+        "title": "AI Learning Series - Prompt Engineering & Techniques",
+        "description": "New: AI Learning Series- Prompt Engineering  Techniques (Session-2)  What is covered ?   Master prompt engineering patterns like -  Zero-shot, Few-shot, Chain-of-Thought  Understand prompt injection  Implement content filtering  guardrails  Series Details - A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 12, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Nov 12, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_531131667.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/CvbsWFsKhoI"
+        }
+      },
+      {
+        "title": "AI Learning Series - AI Fundamentals, LLM APIs",
+        "description": "New: AI Learning Series- Build Real AI Apps While Building WCC We're excited to announce a brand new learning series starting November 5th: AI Engineering - From Zero to Production  What is this? A hands-on, 6-week journey where you'll learn to build modern AI applications - chatbots, smart search systems, AI agents, and more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 05, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Nov 05, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530730860.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Sonika Janagill, Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Lx2tXq6bpz8"
+        }
+      },
+      {
+        "title": "Vibe Coding: The Future of Building with AI",
+        "description": "Coding is evolving  and the future belongs to those who know how to harness AI-powered tools.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Nov 04, 2025, 6:00 PM GMT",
+        "endDate": "Tue, Nov 04, 2025, 7:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530597834.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/8kW_SejjZdQ"
+        }
+      },
+      {
+        "title": "Redefining the Product Design Landscape with AI and Human Intuition",
+        "description": "The future of design isn’t human versus machine, it’s human with machine.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 30, 2025, 7:00 PM GMT",
+        "endDate": "Thu, Oct 30, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530505769.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Afolake Odubote"
+        },
+        "hostProfile": {
+          "label": "Damola Badmus Taiwo and Airat Yusuff"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/XoX-yD-YsTE"
+        }
+      },
+      {
+        "title": "October Book Club (Soft Skills Month)",
+        "description": "The date is set but the book isn't! Join us on our Slack channel progbookclub to have your say on the October book.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Oct 27, 2025, 7:00 PM GMT",
+        "endDate": "Mon, Oct 27, 2025, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529753144.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Book Club: Wild Courage",
+        "description": "A bold, empowering, and energizing guide to embracing your ambition and chasing after what you want from an executive who spent nearly two decades climbing the ranks at Google.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Oct 27, 2025, 7:00 PM GMT",
+        "endDate": "Mon, Oct 27, 2025, 8:00 PM GMT",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530324215.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "🌱 Journey into Green Coding: One Thoughtful Commit at a Time 💻",
+        "description": "Climate action is only possible when it’s accessible to everyone and software engineers have a unique role to play.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 15, 2025, 7:00 PM BST",
+        "endDate": "Wed, Oct 15, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530446921.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Thuyet (Tia) Nguyen"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/ra_y0GOegKQ"
+        }
+      },
+      {
+        "title": "Business, Career, & Motherhood",
+        "description": "Juggling a career with the beautiful chaos of motherhood is one of the biggest challenges many women face.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 08, 2025, 5:00 PM BST",
+        "endDate": "Wed, Oct 08, 2025, 6:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529442542.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Microsoft Certifications: An Overview",
+        "description": "Speaker: Jane Pitt  LinkedIn Jane Pitt began her career as a script writer for a television production company, but her love of technology and problem-solving drove her to change career path and pivot into tech.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 01, 2025, 7:00 PM BST",
+        "endDate": "Wed, Oct 01, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_530209901.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Jane Pitt"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/An1lZvvjd40"
+        }
+      },
+      {
+        "title": "Prompt Engineering Book Club & Networking Challenge Highlights",
+        "description": "\"This book will teach you the art and science of prompt engineering-the key to unlocking the true potential of LLMs.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Sep 29, 2025, 7:00 PM BST",
+        "endDate": "Mon, Sep 29, 2025, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529654439.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Mentorship Check-In: Share, Reflect, Grow",
+        "description": "Mentorship Check-In: Share, Reflect, Grow An open session to reconnect and recharge with the Women Coding Community   Date: 25 September 2025  Time: 7:00 PM BST   How’s your mentorship journey going so far? Let’s check in! Join us for a walk-in-style session designed with special focus on mentees in the Women Coding Community Mentorship Programme.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Sep 25, 2025, 7:00 PM BST",
+        "endDate": "Thu, Sep 25, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529945335.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Idayat Sanni and Airat Yusuff"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/gG8cCXS_Xzk"
+        }
+      },
+      {
+        "title": "Designing an S3-Like Object Storage System",
+        "description": "Curious how Amazon S3 and similar systems store billions of objects reliably and efficiently? Join us for a deep dive into the world of object-oriented storage, where we’ll break down the architecture, trade-offs, and design patterns behind scalable storage systems.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Sep 07, 2025, 6:00 PM BST",
+        "endDate": "Sun, Sep 07, 2025, 7:30 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_529899892.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu"
+        },
+        "hostProfile": {
+          "label": "Rajani Rao"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/ySZ2Q9b-5ZQ"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Advanced Level Week 1",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Aug 30, 2025, 10:00 AM BST",
+        "endDate": "Sat, Aug 30, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529178486.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "🚀 Level Up Your CV: Refresh. Revamp. Rise.",
+        "description": "Transform your resume, get expert feedback, and boost your confidence — all in one power-packed online session! Your CV is your ticket to new opportunities — but is it truly showing the best of you? Whether you’re chasing your first tech role, aiming for a promotion, or ready for a career leap, this online CV Clinic will help you turn your resume into a job-winning story.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Aug 27, 2025, 7:00 PM BST",
+        "endDate": "Wed, Aug 27, 2025, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_529570185.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Gcc9QYt2o1I"
+        }
+      },
+      {
+        "title": "System Design : Distributed Message Queue (Part 2)",
+        "description": "In our last session, we began designing a Distributed Message Queue but ran out of time before covering some critical aspects.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Aug 24, 2025, 6:00 PM BST",
+        "endDate": "Sun, Aug 24, 2025, 7:30 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_529693041.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu"
+        },
+        "hostProfile": {
+          "label": "Rajani Rao"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/EMxh_yNGR58"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Hard Level Week 4",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Aug 23, 2025, 10:00 AM BST",
+        "endDate": "Sat, Aug 23, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529178437.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/fyUyanUynl0"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Hard Level Week 3",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Aug 16, 2025, 10:00 AM BST",
+        "endDate": "Sat, Aug 16, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529178437.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/1xlpMubyz0I"
+        }
+      },
+      {
+        "title": "System Design : Building a Distributed Message Queue",
+        "description": "Message queues are the backbone of modern distributed systems — enabling decoupling, scalability, and fault tolerance across microservices and large-scale platforms. In this session, we’ll explore how to design a Distributed Message Queue from the ground up. Whether you’re prepping for system design interviews or building production-grade infrastructure, this talk will give you a solid foundation.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Aug 10, 2025, 6:00 PM BST",
+        "endDate": "Sun, Aug 10, 2025, 7:30 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_529421076.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu"
+        },
+        "hostProfile": {
+          "label": "Rajani Rao"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/FqZBKvHfrtk"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Hard Level Week 2",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Aug 09, 2025, 10:00 AM BST",
+        "endDate": "Sat, Aug 09, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529178437.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/oeUtIHZtXvo"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Hard Level Week 1",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Aug 02, 2025, 10:00 AM BST",
+        "endDate": "Sat, Aug 02, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529178437.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/YupUufr5Nng"
+        }
+      },
+      {
+        "title": "🎤 Redefining Influence for Women in Tech",
+        "description": "Master the Science of Persuasion to Amplify Your Impact   Are you ready to transform how you show up in rooms that matter? In tech, competence alone doesn’t drive influence - presence does.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jul 31, 2025, 7:00 PM BST",
+        "endDate": "Thu, Jul 31, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528936147.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Rajani Rao, Principal Engineer, Principal Technologist & Women Coding Community Co-Founder"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/TbNBrv8Bjes"
+        }
+      },
+      {
+        "title": "Prepare Ahead for a Successful Application: An AWS Community Builders Workshop",
+        "description": "Prepare Ahead for a Successful Application: An AWS Community Builders Workshop The AWS Community Builders program is a very popular and highly competitive initiative providing resources, mentorship, and networking opportunities to anyone passionate about AWS services.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jul 29, 2025, 7:00 PM BST",
+        "endDate": "Tue, Jul 29, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528874676.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Airat Yusuff"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty and Nicole Muswati"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Zzrt67Ukk80"
+        }
+      },
+      {
+        "title": "Book Club: Never Eat Alone",
+        "description": "About the Book \"As Keith Ferrazzi discovered early in life, what distinguishes highly successful people from everyone else is the way they use the power of relationships - so that everyone wins.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jul 28, 2025, 7:00 PM BST",
+        "endDate": "Mon, Jul 28, 2025, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528881116.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/ZUlSTu1-kvU"
+        }
+      },
+      {
+        "title": "Traffic Management Demystified: Load Balancers & Reverse Proxies Explained",
+        "description": "Traffic Management Demystified: Load Balancers Reverse Proxies Explained. Modern web systems rely on smart traffic routing to ensure availability, scalability, and performance.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jul 27, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jul 27, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_529139906.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu"
+        },
+        "hostProfile": {
+          "label": "Rajani Rao"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/52xgpMeyiD8"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Medium Level Week 4",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jul 26, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jul 26, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528786528.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/TY7XLM7jxfA"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Medium Level Week 3",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jul 19, 2025, 11:00 AM BST",
+        "endDate": "Sat, Jul 19, 2025, 1:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_529060051.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/mrJKnXSiKXM"
+        }
+      },
+      {
+        "title": "Data Careers Evening with Michelin: Mock Interviews & HR Tips",
+        "description": "The Women Coding Community is excited to partner with the Michelin Data Team for a special evening of career insights, networking, and professional development in the data field. This unique event will feature two standout sessions: A career-focused talk by Michelin’s HR Director, offering practical advice on navigating today’s job market, especially for women in data and tech.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jul 16, 2025, 3:00 PM BST",
+        "endDate": "Wed, Jul 16, 2025, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528784618.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Scaling Smart: Deep Dive into Consistent Hashing (Continued) & Advanced Indexing",
+        "description": "In this technical session, we’ll continue our deep dive into Consistent Hashing, exploring advanced strategies and practical design patterns used in distributed systems to achieve scalability and resilience. We'll also explore the wide landscape of Indexing strategies that power efficient data access — from foundational approaches to specialized techniques used in high-performance systems.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jul 13, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jul 13, 2025, 7:30 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528888922.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu"
+        },
+        "hostProfile": {
+          "label": "Rajashree Munoli"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/KZ65VZmaqBY"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Medium Level Week 2",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jul 12, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jul 12, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528786509.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/iaJ6D3HWV0M"
+        }
+      },
+      {
+        "title": "Mentorship Check-In | How is Your Journey Going? (WCC Mentorship Programme 2025)",
+        "description": "How is your mentorship journey going so far? Let's check in!  Join the Women Coding Community Mentorship Programme Team for a reflective and energizing Mentorship Check-In  designed to reconnect, share progress, and strengthen our community halfway through the 2025 program.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jul 08, 2025, 8:00 PM BST",
+        "endDate": "Tue, Jul 08, 2025, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528419379.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Idayat Sanni and Rajashree Munoli"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/-eM3XtLNC0k"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp: Medium Level Week 1",
+        "description": "Join our term for a Mid Level Program! You can earn certificate by signing up right now and solve tasks with us in the next 4 weeks! Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jul 05, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jul 05, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528786464.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/iVzpP3KQJIg"
+        }
+      },
+      {
+        "title": "Book Club: Fundamentals of Data Engineering",
+        "description": "About the Book \"Data engineering has grown rapidly in the past decade, leaving many software engineers, data scientists, and analysts looking for a comprehensive view of this practice.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Jun 30, 2025, 7:00 PM BST",
+        "endDate": "Mon, Jun 30, 2025, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528368129.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Lasha Dolenjashvili"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/WeRgeYcpbM8"
+        }
+      },
+      {
+        "title": "Smart Data Distribution: Partitioning, Hashing & Indexing at Scale",
+        "description": "System Design Deep Dive - Smart Data Distribution: Partitioning, Hashing & Indexing at Scale Join us for a deep dive into the core building blocks of scalable systems: data partitioning, consistent hashing, and indexing. Whether you're designing distributed databases, caching systems, or high-performance services, understanding how data is stored, routed, and retrieved efficiently is essential.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jun 29, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jun 29, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528754562.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/DAYCopvaeXU"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp Week 4",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jun 28, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jun 28, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528239944.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Xrrr-SdmUIE"
+        }
+      },
+      {
+        "title": "Availability, Consistency & the CAP Theorem",
+        "description": "Designing resilient distributed systems starts with mastering the core trade-offs between Consistency, Availability, and Partition Tolerance. In this hands-on session, we’ll break down the CAP Theorem, explore real-world CP vs AP system designs, and dive into consistency and availability patterns every engineer should understand.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jun 22, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jun 22, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528600805.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/b2Xk1chaZl8"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp Week 3",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously?  Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jun 21, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jun 21, 2025, 11:00 AM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528239944.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/3F1UwU8PY5k"
+        }
+      },
+      {
+        "title": "Defining System Requirements — A System Design Deep Dive (Part 2 of 2)",
+        "description": "Designing robust, scalable systems starts with one essential step: defining system requirements.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jun 15, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jun 15, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_528502326.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu, Liliiia Rafikova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/X3AuxJDZnuw"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp Week 2",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jun 14, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jun 14, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528239944.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/WK1rP49HgrA"
+        }
+      },
+      {
+        "title": "Advanced TDD Practices & Real-world Application",
+        "description": "Test Driven Development (TDD) study group\nOur focus will be on practical implementation using JavaScript/TypeScript, with React for frontend and Node.js for backend development.\nThis session is on Advanced TDD Practices & Real-world Application.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Jun 13, 2025, 9:00 PM BST",
+        "endDate": "Fri, Jun 13, 2025, 10:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528009687.webp",
+            "alt": "Event cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Wilson Adenuga"
+        },
+        "hostProfile": {
+          "label": "Nevena Verbič and Turdugul (Gul) Okonbaeva"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/4u_IzhN5mow"
+        }
+      },
+      {
+        "title": "🔥 Learn LLM Engineering Together (5th session) with Women Coding Community  🔥",
+        "description": "12 week | 6 topics | 50+ hours of learning | 1 final project Women Coding Community invites you to the fifth session of our Study Group for the “Large Language Model Engineering Essentials” Cohort by Nebius AI. We’re learning and growing together as a community! What’s in store? This study group is designed to support you wherever you are in the \"Large Language Model Engineering Essentials\" program.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jun 10, 2025, 6:00 PM BST",
+        "endDate": "Tue, Jun 10, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528369245.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/t0HqQ8_90II"
+        }
+      },
+      {
+        "title": "Defining System Requirements — A System Design Deep Dive (Part 1 of 2)",
+        "description": "Whether you're preparing for system design interviews or architecting production-grade systems, being able to clearly define what your system must do — and under what constraints — is what separates good engineers from great ones.\nThis two-part series will guide you through both foundational and advanced aspects of defining system requirements in real-world scenarios.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jun 08, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jun 08, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528322451.webp",
+            "alt": "Event cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Shailaja Koppu and Lilia Rafikova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/jtu6WuEYeog"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp Week 1",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, Jun 07, 2025, 10:00 AM BST",
+        "endDate": "Sat, Jun 07, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528239944.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/vRWXyLCppGA"
+        }
+      },
+      {
+        "title": "Backend TDD with Node.js",
+        "description": "Test Driven Development (TDD) study group\nOur focus will be on practical implementation using JavaScript/TypeScript, with React for frontend and Node.js for backend development.\nThis session is on Backend TDD with Node.js.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, Jun 06, 2025, 9:00 PM BST",
+        "endDate": "Fri, Jun 06, 2025, 10:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528009496.webp",
+            "alt": "Backend TDD with Node.js cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Wilson Adenuga"
+        },
+        "hostProfile": {
+          "label": "Nevena Verbič and Turdugul (Gul) Okonbaeva"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/WOhqua9qEHI"
+        }
+      },
+      {
+        "title": "System Design Study Group Launch",
+        "description": "Ready to ace System Design Interviews? The Women Coding Community invites you to an empowering weekly System Design Study Group! This is your chance to master scalable system design, crack interviews at top tech companies, and grow alongside a like-minded, supportive group of women in tech. Spots are limited! RSVP NOW!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sun, Jun 01, 2025, 6:00 PM BST",
+        "endDate": "Sun, Jun 01, 2025, 7:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528150904.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Owwx1FroCGg"
+        }
+      },
+      {
+        "title": "LeetCode Summer Bootcamp Launch",
+        "description": "Do you always feel frustrated by upcoming coding interviews? Do you feel overwhelmed by opening books and platforms to practice coding questions while trying to look at too many topics simultaneously? Our intensive Summer Coding Bootcamp: From Zero to Hero! is designed to equip you with the essential knowledge and problem-solving techniques to confidently tackle even the most challenging coding interviews.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Sat, May 31, 2025, 10:00 AM BST",
+        "endDate": "Sat, May 31, 2025, 12:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527313014.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova, Lilia Rafikova and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/RQbwQHGwrv8"
+        }
+      },
+      {
+        "title": "Frontend TDD with React",
+        "description": "Test Driven Development (TDD) study group\nOur focus will be on practical implementation using JavaScript/TypeScript, with React for frontend and Node.js for backend development.\nThis session is on Frontend TDD with React.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, May 30, 2025, 9:00 PM BST",
+        "endDate": "Fri, May 30, 2025, 10:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_528009404.webp",
+            "alt": "Frontend TDD with React cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Wilson Adenuga"
+        },
+        "hostProfile": {
+          "label": "Nevena Verbič and Turdugul (Gul) Okonbaeva"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/S_7AWWUGQPg"
+        }
+      },
+      {
+        "title": "Crush Your Tech Career Goals + Celebrate 1 Year with WCC!",
+        "description": "We're Turning 1 – Come Celebrate With Us! It’s been an amazing year of growth, empowerment, and building a strong tech community — and we’re just getting started!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, May 29, 2025, 6:00 PM BST",
+        "endDate": "Thu, May 29, 2025, 8:30 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527865075.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/BEC0g0KJ0eQ"
+        }
+      },
+      {
+        "title": "How to create app designs users can’t stop sharing",
+        "description": "Find out what makes certain app features go viral while others fall flat. Learn how Strava and Spotify Wrapped use personal data storytelling, strategic visual cues, and interactive elements to trigger real emotions and drive viral sharing. This session cuts through generic advice to deliver actionable insights for creating app experiences that spark organic growth.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, May 26, 2025, 7:00 PM BST",
+        "endDate": "Mon, May 26, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527706644.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Arina Lopatina"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "TDD Fundamentals & JavaScript Testing Tools",
+        "description": "Test Driven Development (TDD) study group\nOur focus will be on practical implementation using JavaScript/TypeScript, with React for frontend and Node.js for backend development.\nThis session is on TDD Fundamentals & JavaScript Testing Tools.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Fri, May 23, 2025, 9:00 PM BST",
+        "endDate": "Fri, May 23, 2025, 10:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527957789.webp",
+            "alt": "Frontend TDD with React cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Wilson Adenuga"
+        },
+        "hostProfile": {
+          "label": "Nevena Verbič and Turdugul (Gul) Okonbaeva"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/yEa5crrb_zA"
+        }
+      },
+      {
+        "title": "Recruiter Secrets: Get Noticed, Get Hired, and Build Lasting Career Connections",
+        "description": "Ever wondered what recruiters really look for in candidates? Want to stop getting ghosted and start getting headhunted? Join us for an exclusive insider session with Katelin, a seasoned recruiter who will share real-world insights from the hiring frontline. Whether you're actively job-hunting or planning your next career move, this session will empower you with practical strategies to stand out and stay connected.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, May 22, 2025, 7:00 PM BST",
+        "endDate": "Thu, May 22, 2025, 8:00 PM BST",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527951356.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Katelin Lovell"
+        },
+        "hostProfile": {
+          "label": "Julia Babahina"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/uRww4AzgzqE"
+        }
+      },
+      {
+        "title": "Book Club: Atomic Habits",
+        "description": "\"No matter your goals, Atomic Habits offers a proven framework for improving—every day.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, May 12, 2025, 7:00 PM BST",
+        "endDate": "Mon, May 12, 2025, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527149171.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "🔥 Learn LLM Engineering Together with Women Coding Community! 🔥",
+        "description": "12 weeks | 6 topics | 50+ hours of learning | 1 final project Women Coding Community is excited to invite you to join our upcoming Study Group for the “Large Language Model Engineering Essentials” Cohort — originally organised by Nebius AI. We’re joining their program together so we can learn, share, and stay motivated as a community! Check out their online course.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, May 07, 2025, 6:00 PM BST",
+        "endDate": "Wed, May 07, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_527405587.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/3sboKs0BPuo"
+        }
+      },
+      {
+        "title": "SQL Challenge Completion - Celebration Event",
+        "description": "6-weeks SQL Challenge Completion:\nThis event is a celebration of achievement for all the incredible participants who successfully completed the SQL Data Challenge!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Apr 29, 2025, 7:00 PM BST",
+        "endDate": "Tue, Apr 29, 2025, 8:00 PM BST",
+        "topics": "Others",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_527162501.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Busra Ecem Sakar"
+        },
+        "hostProfile": {
+          "label": "Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/SpVxuRJ3Qew"
+        }
+      },
+      {
+        "title": "From Contacts to Careers: the Power of Networking in Tech",
+        "description": "Invitation: Women Coding Community Career Club Event:\nYour network is your net worth. - Porter Gale, a marketing expert and author of the book \"Your Network Is Your Net Worth\".",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Apr 17, 2025, 7:00 PM BST",
+        "endDate": "Thu, Apr 17, 2025, 8:00 PM BST",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_526899484.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Julia Babahina"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "WIR x WCC: Finding your voice in Tech",
+        "description": "Join us for an evening of connection, conversation, and career growth at Finding Your Voice in Tech - a monthly meetup co-hosted by Women in Rust and Women Coding Community, \ndesigned to support and empower women at every stage of their tech journey.",
+        "eventType": "IN_PERSON",
+        "startDate": "Tue, Apr 15, 2025, 6:00 PM BST",
+        "endDate": "Tue, Apr 15, 2025, 7:00 PM BST",
+        "topics": "Others",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_526836136.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "WCC Annual Mentorship Program Launch",
+        "description": "We’re excited to invite you to the official launch of the Women Coding Community (WCC) Annual Mentorship Program 2025!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Apr 08, 2025, 7:00 PM BST",
+        "endDate": "Tue, Apr 08, 2025, 8:00 PM BST",
+        "topics": "Others",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_527163697.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/MPSJ_z2hUtI"
+        }
+      },
+      {
+        "title": "Writing Club: Learning about technical writing and why it matters",
+        "description": "Dear Community, the upcoming Writing Club session is one of the most exciting ones to date! Join us to learn about technical writing! Technical writing is a crucial skill in the tech industry, bridging the gap between complex information and clear, accessible communication.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Apr 03, 2025, 7:00 PM BST",
+        "endDate": "Thu, Apr 03, 2025, 8:00 PM BST",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_526744962.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Julia Babahina and Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/S4uM3oP5qn8"
+        }
+      },
+      {
+        "title": "Designing for Everyone: How Accessibility makes you a better developer",
+        "description": "Accessibility isn’t just about making the web usable for people with disabilities—it actually makes everything better. Better code, better design, better experiences for everyone. In this talk, I’ll dive into why accessibility should be a core part of the development from the start and how small, simple changes can have a huge impact.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Apr 02, 2025, 7:00 PM BST",
+        "endDate": "Wed, Apr 02, 2025, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_526742500.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Vj2NLCjZLT0"
+        }
+      },
+      {
+        "title": "Book Club: Designing Machine Learning Systems (Part 2)",
+        "description": "Part 2 of this bookclub: discussion of chapters 7-11 in the book. You can join even if you couldn’t make it to part 1.  This book will help you tackle scenarios such as:\nEngineering data and choosing the right metrics to solve a business problem and much more.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Mar 24, 2025, 8:00 PM UTC",
+        "endDate": "Mon, Mar 24, 2025, 9:00 PM UTC",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_526609629.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Prabha Venkatesh"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/TTFt8UythfY"
+        }
+      },
+      {
+        "title": "Career Journey in Information Security",
+        "description": "The Women Coding Community’s Career Club is excited to host a session on Career Journey in Information Security—a field that’s critical to everything we do in tech. From securing systems to protecting user data, cybersecurity is more important than ever, yet women remain underrepresented.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 20, 2025, 8:00 PM UTC",
+        "endDate": "Thu, Mar 20, 2025, 9:00 PM UTC",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_526488325.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Annelie van Milink"
+        },
+        "hostProfile": {
+          "label": "Julia Babahina"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/YgjwSWzcpmU"
+        }
+      },
+      {
+        "title": "Coding Club Python : Data with Pandas - Session 4",
+        "description": "Unlock the power of data analysis with Pandas, one of Python's most versatile libraries! This study group is designed for beginners and intermediate Python users who want to deepen their data skills. Together, we'll tackle the \"Gateway to Pandas\" course from JetBrains Academy in 4 interactive and practical sessions.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 13, 2025, 8:00 PM UTC",
+        "endDate": "Thu, Mar 13, 2025, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_525811849.webp",
+            "alt": "Coding Club Python : Data with Pandas - Session 4 cover photo",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/2p9DzRjLiak"
+        }
+      },
+      {
+        "title": "Celebrating International Women's Day",
+        "description": "Join Women Coding Community, Women in Rust and SurrealDB as we celebrate the progress and achievements of women in technology and innovation!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Mar 11, 2025, 6:00 PM UTC",
+        "endDate": "Tue, Mar 11, 2025, 7:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_526576666.webp",
+            "alt": "event cover",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Book Club: Designing Machine Learning Systems",
+        "description": "About the Book \"This book will help you tackle scenarios such as: * Engineering data and choosing the right metrics to solve a business problem * Automating the process for continually developing, evaluating, deploying, and updating models * Developing a monitoring system to quickly detect and address issues your models might encounter in production * Architecting an ML platform that serves across use cases * Developing responsible ML systems\" https://www.goodreads.com/book/show/60715378-designing-machine-learning-systems",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Mar 06, 2025, 7:00 PM UTC",
+        "endDate": "Thu, Mar 06, 2025, 8:00 PM UTC",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_525776006.webp",
+            "alt": "Book Club: Designing Machine Learning Systems cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "and Prabha Venkatesh |"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/m2ZUSTyOuPA"
+        }
+      },
+      {
+        "title": "Women's Day Special SQL Challenge Launch Event",
+        "description": "Join the Ultimate 6-Week SQL Challenge and Master Your Skills! Are you ready to level up your SQL skills and prepare for technical interviews? Join our 6-week SQL Challenge, this is the launch event where you will get to know everything about the 6-weeks challenge, how to register and how to progress. What’s in it for you?",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Mar 04, 2025, 7:00 PM GMT",
+        "endDate": "Tue, Mar 04, 2025, 7:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_526415227.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Busra Ecem Sakar"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/xTQ6cCQr8-0"
+        }
+      },
+      {
+        "title": "Coding Club Python : Data with Pandas - Session 3",
+        "description": "Unlock the power of data analysis with Pandas, one of Python's most versatile libraries! This study group is designed for beginners and intermediate Python users who want to deepen their data skills. Together, we'll tackle the \"Gateway to Pandas\" course from JetBrains Academy in 4 interactive and practical sessions.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 27, 2025, 8:00 PM UTC",
+        "endDate": "Thu, Feb 27, 2025, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_525811785.webp",
+            "alt": "Coding Club Python : Data with Pandas - Session 3 cover photo",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/6Xt7SnLONGY"
+        }
+      },
+      {
+        "title": "Breaking barriers: How to enter and excel in consulting career",
+        "description": "As part of the Career Club of the Women Coding Community, we are excited to bring you a panel discussion on a popular topic—how to enter and excel in a consulting career.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 20, 2025, 7:00 PM UTC",
+        "endDate": "Thu, Feb 20, 2025, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_525965894.webp",
+            "alt": "Breaking barriers: How to enter and excel in consulting career  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Z6zDOclWjpo"
+        }
+      },
+      {
+        "title": "Coding Club Python : Data with Pandas - Session 2",
+        "description": "Unlock the power of data analysis with Pandas, one of Python's most versatile libraries! This study group is designed for beginners and intermediate Python users who want to deepen their data skills. Together, we'll tackle the \"Gateway to Pandas\" course from JetBrains Academy in 4 interactive and practical sessions.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 13, 2025, 8:00 PM UTC",
+        "endDate": "Thu, Feb 13, 2025, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_526003714.webp",
+            "alt": "Coding Club Python : Data with Pandas - Session 2 cover photo",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/IUZ4T_Ev5Xg"
+        }
+      },
+      {
+        "title": "Writing Club: Empowering Women through Writing",
+        "description": "We are excited to host the first session of the Writing Club as part of the Women Coding Community in 2025!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Feb 06, 2025, 7:00 PM UTC",
+        "endDate": "Thu, Feb 06, 2025, 8:00 PM UTC",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_525734970.webp",
+            "alt": "Writing Club: Empowering Women through Writing  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Julia Babahina"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/IfReTD_CRko"
+        }
+      },
+      {
+        "title": "Coding Club Python : Data with Pandas - Session 1",
+        "description": "Unlock the power of data analysis with Pandas, one of Python's most versatile libraries! This study group is designed for beginners and intermediate Python users who want to deepen their data skills. Together, we'll tackle the \"Gateway to Pandas\" course from JetBrains Academy in 4 interactive and practical sessions. Join us to learn, collaborate, and apply your knowledge to real-world data challenges.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jan 30, 2025, 8:00 PM GMT",
+        "endDate": "Thu, Jan 30, 2025, 9:00 PM GMT",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_525811382.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/TDOK4cWogYQ"
+        }
+      },
+      {
+        "title": "From Algorithms to Action: The Technology Driving Amazon’s Supply Chain",
+        "description": "Ever wonder how Amazon manages its supply chain? Join us to uncover the technology and innovation behind the scenes in our tech talk, \"From Algorithms to Action: The Technology Driving Supply Chain\" presented by three expert speakers from Amazon's Supply Chain team. Following this, gain invaluable insights from two career-focused talks designed to empower your professional journey.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jan 29, 2025, 6:00 PM GMT",
+        "endDate": "Wed, Jan 29, 2025, 8:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_525406809.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Celebrating Success : 2024 Achievements",
+        "description": "Join us for a grand celebration of the incredible achievements of 2024! We’ll award mentors and mentees with certificates for their hard work, reflect on the success of our Mentorship Programme, applaud volunteers for their contributions to the various events, and celebrate the creativity from our Xmas Coding Challenge.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jan 28, 2025, 7:00 PM GMT",
+        "endDate": "Tue, Jan 28, 2025, 9:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_525799520.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/4cbyoWaPlKs"
+        }
+      },
+      {
+        "title": "Design Patterns Course Completion",
+        "description": "Join us for the grand finale of our Design Patterns Course! Let's celebrate the completion of this incredible learning journey together. Welcome and Opening Remarks: Reflect on our journey and kick off the celebration. Course Highlights & Recap: Relive the key moments and achievements of the course. Recognitions & Awards: Celebrate the standout contributions and milestones of our participants.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jan 15, 2025, 7:00 PM GMT",
+        "endDate": "Wed, Jan 15, 2025, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_525296497.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Rajani Rao"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/vK2cSBIUmIo"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices). Course Highlights",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 18, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Dec 18, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524635815.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/wCf5t9PI_B8"
+        }
+      },
+      {
+        "title": "The Role of Statistics in Machine Learning",
+        "description": "From identifying fraud to forecasting consumer behaviour, machine learning has changed the way we tackle challenging issues. However, at the core of every successful machine learning model lies a set of essential statistical concepts. This session will explore the importance of having a solid understanding of statistics before diving into machine learning.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Dec 16, 2024, 7:00 PM GMT",
+        "endDate": "Mon, Dec 16, 2024, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524985074.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Busra Ecem Sakar"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/6x7gKqUiG7Y"
+        }
+      },
+      {
+        "title": "Writing Club - applying the Pyramid Principle in your writing",
+        "description": "We are excited to continue with our Writing Club sessions as a part of Women Coding Community!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Dec 12, 2024, 6:00 PM UTC",
+        "endDate": "Thu, Dec 12, 2024, 7:00 PM UTC",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523738121.webp",
+            "alt": "Writing Club - applying the Pyramid Principle in your writing  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Julia Babahina"
+        },
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Wx_H933rQqA"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices). Course Highlights",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 11, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Dec 11, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524635689.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/yA5qCobbRdU"
+        }
+      },
+      {
+        "title": "Coding Club Python : Mastering NumPy - Session 2",
+        "description": "In the second session of the Mastering NumPy - A 2-Session Course we delve deeper into the advanced features of NumPy. This session is designed to enhance your skills and enable you to perform complex data manipulations with ease. What You'll Learn in Session 2: Compare and Search - Learn to perform logical operations on arrays and efficiently locate specific values, making data retrieval easy.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Dec 05, 2024, 7:00 PM GMT",
+        "endDate": "Thu, Dec 05, 2024, 8:30 PM GMT",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524812900.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices). Course Highlights",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Dec 04, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Dec 04, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524635622.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Txt2cEx5BaI"
+        }
+      },
+      {
+        "title": "Responsible AI: the impact of AI on the environment",
+        "description": "Join us for a presentation on responsible AI and clean technology.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Dec 02, 2024, 7:00 PM UTC",
+        "endDate": "Mon, Dec 02, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524238016.webp",
+            "alt": "Responsible AI: the impact of AI on the environment  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Alicia Remont Ospina"
+        },
+        "hostProfile": {
+          "label": "Julia Babahina"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/QXNg7wBPKk8"
+        }
+      },
+      {
+        "title": "Coding Club Python : Mastering NumPy - Session 1",
+        "description": "Mastering NumPy - A 2-Session Course Dive into the world of data manipulation and scientific computing with our 2-session course on NumPy, the cornerstone of Python data analysis. We'll take you step-by-step through the basics and advanced features of NumPy, enabling you to efficiently handle large datasets.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 28, 2024, 7:00 PM GMT",
+        "endDate": "Thu, Nov 28, 2024, 8:30 PM GMT",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524812063.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices). Course Highlights",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 27, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Nov 27, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524635472.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/OHdgY5OwviU"
+        }
+      },
+      {
+        "title": "Christmas Coding Challenge Kickoff: Unwrap Your Skills!",
+        "description": "🎄 Christmas Coding Challenge 🎄",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 25, 2024, 7:00 PM UTC",
+        "endDate": "Mon, Nov 25, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524685960.webp",
+            "alt": "Christmas Coding Challenge Kickoff: Unwrap Your Skills! cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Nonna Shakhova"
+        },
+        "hostProfile": {
+          "label": "Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! Design Patterns Course In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices). Course Highlights",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 20, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Nov 20, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_524635446.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/J_VO0r1OI7k"
+        }
+      },
+      {
+        "title": "Cloud Career Journeys: Platform Engineering",
+        "description": "Join Women Coding Community for another session in our exciting series on exploring cloud careers featuring expert speakers who are excelling in various cloud-based roles. This session is on Platform Engineering and you will gain a general overview and valuable insights into the role, including practical tips, expert advice, and key resources for those looking to transition.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Nov 19, 2024, 7:00 PM GMT",
+        "endDate": "Tue, Nov 19, 2024, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523775266.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Ngone NDIAYE"
+        },
+        "hostProfile": {
+          "label": "Airat Yusuff"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/zygaCZzttmM"
+        }
+      },
+      {
+        "title": "Workshop: Machine Learning with Kedro",
+        "description": "Kedro is an open-source Python framework designed to help data scientists and engineers create reproducible, maintainable, and modular data pipelines. By incorporating software engineering best practices, Kedro enables the development of production-ready code from the start.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 18, 2024, 7:00 PM GMT",
+        "endDate": "Mon, Nov 18, 2024, 8:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524121241.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Merel Theisen"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/iE8BsUNf05A"
+        }
+      },
+      {
+        "title": "Breaking Barriers and Finding Opportunities",
+        "description": "Join the Women Coding Community for an insightful and empowering panel discussion on the Breaking Barriers and Finding Opportunities, where our panelists share insights on overcoming challenges and seizing opportunities in the tech industry. Whether you’re considering a career in tech or seeking direction, this discussion will motivate and inspire your journey forward.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 14, 2024, 7:00 PM GMT",
+        "endDate": "Thu, Nov 14, 2024, 8:30 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524306159.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/pz8wAW4sjvY"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices).",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 13, 2024, 7:00 PM GMT",
+        "endDate": "Wed, Nov 13, 2024, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524635249.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova and Sonali Goel, Leslie Reyes Puente"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/eeMNWrHeZ1Q"
+        }
+      },
+      {
+        "title": "SurrealDB and the WCC Platform: Practical Application in Real-World Projects",
+        "description": "We will take the concepts learned in the previous talk and apply them to the Women Coding Community (WCC) platform. We’ll explore how SurrealDB’s features can be used to meet some of the platform’s needs, such as facilitating basic database functions as well as vector search for matching mentors and mentees.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 11, 2024, 8:00 PM UTC",
+        "endDate": "Mon, Nov 11, 2024, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_523883991.webp",
+            "alt": "Speakers Image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Caroline Morton and Alexander Fridriksson"
+        },
+        "hostProfile": {
+          "label": "Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/VMrnNiiM5No"
+        }
+      },
+      {
+        "title": "Coding Club with Women Coding Community",
+        "description": "We are excited to announce our next Coding Club session as a part of Women Coding Community! In subsequent sessions, we will delve into solving basic algorithmic problems, using \"Grokking Algorithms\" as our reference book, and thoroughly cover the fundamentals of the language.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Nov 07, 2024, 7:00 PM GMT",
+        "endDate": "Thu, Nov 07, 2024, 9:00 PM GMT",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523338369.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Nonna Shakhova, Cloud Data Engineer at Kindred Group & Women Techmakers Ambassador at GDG and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/m5wPHi5U9Ms"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices).",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Nov 06, 2024, 7:00 PM UTC",
+        "endDate": "Wed, Nov 06, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_524252043.webp",
+            "alt": "Speakers Image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Fczao5JoK4k"
+        }
+      },
+      {
+        "title": "Hands-On with SurrealDB: Exploring Key Features in Practice",
+        "description": "This session will provide a practical exploration of some of SurrealDB’s key out-of-the-box features. We’ll focus on fundamental operations such as CRUD (Create, Read, Update, Delete), schema definition, and SurrealDB’s unique \"Get functions.\" Additionally, we’ll take a look at the Surreal Store demo dataset to see how these features can be applied in real-world scenarios.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Nov 04, 2024, 8:00 PM UTC",
+        "endDate": "Mon, Nov 04, 2024, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_523883965.webp",
+            "alt": "Speakers Image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Caroline Morton and Alexander Fridriksson"
+        },
+        "hostProfile": {
+          "label": "Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/G_WRmyuvGw4"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices).",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 30, 2024, 7:00 PM GMT",
+        "endDate": "Wed, Oct 30, 2024, 8:00 PM GMT",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524115669.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova and Sonali Goel, Leslie Reyes Puente"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/P5-1O6ps6O0"
+        }
+      },
+      {
+        "title": "Cloud Career Journeys: DevOps Engineering",
+        "description": "Join Women Coding Community for the launch of an exciting series on exploring cloud careers! The series will feature expert speakers who are excelling in various cloud-based roles.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Oct 29, 2024, 7:00 PM UTC",
+        "endDate": "Tue, Oct 29, 2024, 8:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523775242.webp",
+            "alt": "Cloud Career Journeys: DevOps Engineering cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Oyinkansola Aremu"
+        },
+        "hostProfile": {
+          "label": "Airat Yusuff"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/k9wrHeXp8IU"
+        }
+      },
+      {
+        "title": "Introduction to SurrealDB: A Modern Database for the Future",
+        "description": "Getting Started with SurrealDB is a 3-part online workshops series hosted by Women Coding Community in collaboration with SurrealDB. During these hands-on workshops, Caroline Morton - software engineer and senior research fellow at SurrealDB - will demonstrate SurrealDB's functionality and use cases, both as a traditional relational database, as well as highlighting the additional features and benefits of a multi-model database.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Oct 28, 2024, 8:00 PM UTC",
+        "endDate": "Mon, Oct 28, 2024, 9:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/600_523829685.webp",
+            "alt": "Introduction to SurrealDB: A Modern Database for the Future",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Caroline Morton"
+        },
+        "hostProfile": {
+          "label": "Adriana Zencke"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/yoFJpc4hDYk"
+        }
+      },
+      {
+        "title": "Book Club: Mindset",
+        "description": "\"After decades of research, world-renowned Stanford University psychologist Carol S. Dweck, Ph.D., discovered a simple but groundbreaking idea: the power of mindset. In this brilliant book, she shows how success in school, work, sports, the arts, and almost every area of human endeavor can be dramatically influenced by how we think about our talents and abilities. People with a fixed mindset — those who believe that abilities are fixed — are less likely to flourish than those with a growth mindset — those who believe that abilities can be developed. Mindset reveals how great parents, teachers, managers, and athletes can put this idea to use to foster outstanding accomplishment.\"",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 24, 2024, 6:00 PM UTC",
+        "endDate": "Thu, Oct 24, 2024, 7:00 PM UTC",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523319415.webp",
+            "alt": "Book Club: Mindset cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns! In this series of events, we will explore popular design patterns and their implementations in Python and Java, using \"Head First Design Patterns\" as our reference book. After covering the key concepts, we will examine how the patterns have evolved to support modern architectures (distributed systems and microservices).",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 23, 2024, 7:00 PM BST",
+        "endDate": "Wed, Oct 23, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_524114859.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova and Sonali Goel, Leslie Reyes Puente"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/WgInJgRMu70"
+        }
+      },
+      {
+        "title": "Career Club with Women Coding Community - Tailoring Career Quarterly",
+        "description": "We are thrilled to continue a Career Club with Women Coding Community - a community channel, where we come together to discuss career-related topics including career development and progression.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 17, 2024, 7:00 PM BST",
+        "endDate": "Thu, Oct 17, 2024, 9:00 PM BST",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523807426.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Irina Kamalova"
+        },
+        "hostProfile": {
+          "label": "Julia Babahina"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/z8XoGZkmnfk"
+        }
+      },
+      {
+        "title": "Design Patterns Course",
+        "description": "Join Women Coding Community for our next session on design patterns!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 16, 2024, 6:00 PM UTC",
+        "endDate": "Wed, Oct 16, 2024, 7:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523593097.webp",
+            "alt": "Design Patterns Course cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Irina Kamalova and Leslie Reyes Puente"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Cv5JGIwAtNo"
+        }
+      },
+      {
+        "title": "The Power of Negotiation: Women Claiming Their Worth in Tech",
+        "description": "Join the Women Coding Community for an insightful and empowering session on the Power of Negotiation. In this career talk, you will learn practical strategies to advocate for yourself effectively, ensuring that you can confidently negotiate fair compensation and professional opportunities. Whether you're preparing for your first job or aiming to advance in your career, this session will offer valuable advice on building negotiation skills that lead to success. Don’t miss this opportunity to invest in your future!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Oct 08, 2024, 6:00 PM UTC",
+        "endDate": "Tue, Oct 08, 2024, 7:00 PM UTC",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523216105.webp",
+            "alt": "The Power of Negotiation: Women Claiming Their Worth in Tech cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Kirsty Harland"
+        },
+        "hostProfile": {
+          "label": "Madhura Chaganty"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/oucZu4y_30o"
+        }
+      },
+      {
+        "title": "Coding Club with Women Coding Community",
+        "description": "We are excited to announce our next Coding Club session as a part of Women Coding Community!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Oct 03, 2024, 6:00 PM UTC",
+        "endDate": "Thu, Oct 03, 2024, 7:00 PM UTC",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/event_523338369.webp",
+            "alt": "Coding Club with Women Coding Community  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Nonna Shakhova and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/NEwGXMVKwJE"
+        }
+      },
+      {
+        "title": "The Power of NLP: Transforming Text into Actionable Intelligence",
+        "description": "Natural Language Processing (NLP) is revolutionizing the way we interact with and derive insights from textual data. By harnessing the power of NLP, organizations can transform vast amounts of unstructured text into actionable intelligence, enabling smarter decision-making and more efficient operations.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Oct 02, 2024, 6:00 PM UTC",
+        "endDate": "Wed, Oct 02, 2024, 7:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event_522793019.webp",
+            "alt": "The Power of NLP: Transforming Text into Actionable Intelligence cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Busra Ecem Sakar"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/cytX9bNU-Oc"
+        }
+      },
+      {
+        "title": "Book Club: Mindset",
+        "description": "\"After decades of research, world-renowned Stanford University psychologist Carol S. Dweck, Ph.D., discovered a simple but groundbreaking idea: the power of mindset. In this brilliant book, she shows how success in school, work, sports, the arts, and almost every area of human endeavor can be dramatically influenced by how we think about our talents and abilities.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Sep 26, 2024, 7:00 PM BST",
+        "endDate": "Thu, Sep 26, 2024, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523319415.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Career Club with Women Coding Community - Building a Career Development Plan",
+        "description": "We are thrilled to announce that Women Coding Community is starting a Career Club - a community channel, where we are going to come together to discuss career-related topics including career development and progression.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Sep 24, 2024, 7:00 PM BST",
+        "endDate": "Tue, Sep 24, 2024, 8:00 PM BST",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523436145.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Julia Babahina, Co-Founder / Director of Women Coding Community and a Lead Risk Management Specialist at Swift"
+        },
+        "hostProfile": {
+          "label": "Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/h1oXdryuPsE"
+        }
+      },
+      {
+        "title": "Testing NextJS applications",
+        "description": "Join Women Coding Community for the upcoming Tech Talk! This event will provide an overview of testing strategies for NextJS/React application and giving useful insights and hands-on examples to get a better understanding of the topic.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Mon, Sep 23, 2024, 8:00 PM BST",
+        "endDate": "Mon, Sep 23, 2024, 10:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_523285218.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Stephanie Senoner, Engineering Manager at Zopa"
+        },
+        "hostProfile": {
+          "label": "Adriana Zencke Zimmermann and Julia Babahina, Lead Risk Management Specialist at Swift"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/gO3eytcsmLs"
+        }
+      },
+      {
+        "title": "TDD/Unit Testing using Node.js and Jest",
+        "description": "Join us for an interactive session on Test-Driven Development (TDD) and Unit Testing using Node.js and Jest. Learn the fundamentals of TDD, how to write effective unit tests, and best practices for ensuring code quality in your JavaScript applications. Whether you're new to testing or looking to sharpen your skills, this meetup will provide practical insights and examples to help you build robust and reliable Node.js applications.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Sep 18, 2024, 6:00 PM UTC",
+        "endDate": "Wed, Sep 18, 2024, 7:00 PM UTC",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event_522971307.webp",
+            "alt": "TDD/Unit Testing using Node.js and Jest cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Rasim Sen"
+        },
+        "hostProfile": {
+          "label": "Silke Nodwell"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Writing Club with Women Coding Community - Learn about Infographics!",
+        "description": "We are excited to continue with our Writing Club sessions as a part of Women Coding Community! Join our September session to learn about infographics and how to use them to enhance your writing!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Sep 12, 2024, 7:00 PM BST",
+        "endDate": "Thu, Sep 12, 2024, 8:00 PM BST",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-writing-club.jpeg",
+            "alt": "cover photo",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Rajani Rao, Co-Founder/Director at WCC"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Building REST services with SpringBoot",
+        "description": "This online event will guide developers through the process of building RESTful APIs using Spring Boot and Java, focusing on essential techniques and best practices for scalable service development.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Sep 10, 2024, 8:00 PM BST",
+        "endDate": "Tue, Sep 10, 2024, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event_522905242.webp",
+            "alt": "Building REST services with SpringBoot cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Adriana Zencke, Co-Founder/Director at WCC"
+        },
+        "hostProfile": {
+          "label": "Sonali Goel"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/b5RVy6uhLIo"
+        }
+      },
+      {
+        "title": "Coding Club with Women Coding Community",
+        "description": "We are excited to announce our next Coding Club session as a part of Women Coding Community!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Sep 05, 2024, 6:00 PM UTC",
+        "endDate": "Thu, Sep 05, 2024, 7:00 PM UTC",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-coding-club-3.jpg",
+            "alt": "Coding Club with Women Coding Community  cover photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Liliia Rafikova"
+        },
+        "hostProfile": {
+          "label": "Nonna Shakhova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/qXeMokLWhtY"
+        }
+      },
+      {
+        "title": "Volunteer with Women Coding Community",
+        "description": "Are you passionate about coding and eager to support women in tech? We invite you to join our upcoming online event to learn more about volunteering opportunities with Women Coding Community!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Sep 04, 2024, 7:00 PM BST",
+        "endDate": "Wed, Sep 04, 2024, 8:00 PM BST",
+        "topics": "Others",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-volunteer-20240904.png",
+            "alt": "square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Sonali Goel Senior/Lead Engineer at Yoox-Net-a-porter"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Book Club: Head First Design Patterns - continued!",
+        "description": "In last month's bookclub, we discussed the SOLID principles of object-oriented design, as well as the Strategy and the Observer Pattern. Join us for a discussion of the remaining patterns and principles outlined in Head First Design Patterns!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Aug 29, 2024, 7:00 PM BST",
+        "endDate": "Thu, Aug 29, 2024, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_522939808.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Living on the Edge: Understanding Edge Computing on AWS",
+        "description": "In this final talk of the series on Serverless Computing, we will focus on Edge Computing, understanding AWS Lambda@Edge and Amazon CloudFront Functions. You will learn how to choose between these tools, best practices for their use, and optimal scenarios for leveraging Edge Computing.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Aug 21, 2024, 7:00 PM BST",
+        "endDate": "Wed, Aug 21, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-20240821.png",
+            "alt": "Liliia profile image",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Liliia Rafikova, Software Engineer"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/eRbgZQXs40Y"
+        }
+      },
+      {
+        "title": "Kedro: An open-source project for building maintainable data science pipelines",
+        "description": "Kedro is an open-source Python framework to create reproducible, maintainable, and modular data science code. It uses software engineering best practices to help you build production-ready data science pipelines.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Aug 13, 2024, 7:00 PM BST",
+        "endDate": "Tue, Aug 13, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-20240813.png",
+            "alt": "Merel Theisen profile photo",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Merel Theisen, Principal Software Engineer"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Coding Club with Women Coding Community",
+        "description": "We are excited to announce our first Coding Club session as a part of Women Coding Community! In subsequent sessions, we will delve into solving basic algorithmic problems, using \"Grokking Algorithms\" as our reference book, and thoroughly cover the fundamentals of the language.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Aug 01, 2024, 7:00 PM BST",
+        "endDate": "Thu, Aug 01, 2024, 9:00 PM BST",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_522648706.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Nonna Shakhova, Cloud Data Engineer at Kindred Group & Women Techmakers Ambassador at GDG"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/4TQxk_CKV10"
+        }
+      },
+      {
+        "title": "Leveraging FaaS: Hands-on Workshop with AWS Lambda Using NodeJS",
+        "description": "Discover the power of serverless computing with Serverless, AWS, Node.js, Lambda, and API Gateway!\nThis hands-on event is perfect for developers and cloud enthusiasts looking to dive into trendy, cloud-agnostic approaches using Function-as-a-Service (FaaS). Gain practical experience and learn how to build scalable, efficient applications without managing servers.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jul 31, 2024, 7:00 PM BST",
+        "endDate": "Wed, Jul 31, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-170731.jpeg",
+            "alt": "square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Rasim Sen, Fullstack Developer/Cloud Architect"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/5f3SOBFwytk"
+        }
+      },
+      {
+        "title": "Book Club: Head First Design Patterns",
+        "description": "\"What’s so special about design patterns? At any given moment, someone struggles with the same software design problems you have. And, chances are, someone else has already solved your problem. This edition of Head First Design Patterns—now updated for Java 8—shows you the tried-and-true, road-tested patterns used by developers to create functional, elegant, reusable, and flexible software.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jul 25, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jul 25, 2024, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_522248014.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Building Confidence in the Workplace",
+        "description": "Join Women Coding Community for the great discussion which will provide practical strategies and tips to help you develop and enhance your confidence in the workplace. The aim of the talk is to empower you to feel confident in your abilities, improve your performance and achieve success in your professional and business life!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Tue, Jul 23, 2024, 7:00 PM BST",
+        "endDate": "Tue, Jul 23, 2024, 8:00 PM BST",
+        "topics": "Career Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-career-talk-130724.jpeg",
+            "alt": "Speaker of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Nadia Edwards-Dashti, Co-Founder of Harrington Starr Group"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/lbO_icgJGME"
+        }
+      },
+      {
+        "title": "Speaking Club",
+        "description": "Join Women Coding Community for a life-time opportunity of watching our leaders of community practicing their talks!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jul 18, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jul 18, 2024, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_521814886.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Getting started with FaaS: An introduction to AWS Lambda",
+        "description": "Join Women Coding Community for an introductory session on serverless computing, with main focus on AWS Lambda for Function As A Service (FaaS).\nDon't miss this opportunity to dive into the world of serverless architecture and elevate your tech skills!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jul 17, 2024, 7:00 PM BST",
+        "endDate": "Wed, Jul 17, 2024, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-170724.jpeg",
+            "alt": "Speaker of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Madhura Chaganty, Engineering Manager"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/jD-53z8rn0A"
         },
         "eventResources": [
           {
             "link": {
               "label": "Slides",
-              "uri": "https://googledrive/event1"
-            }
-          },
-          {
-            "link": {
-              "label": "Recording",
-              "uri": "https://meetup.com/event1"
+              "uri": "https://womencodingcommunity.com/assets/resources/events/tech-talk-170724.pdf"
             }
           }
         ]
+      },
+      {
+        "title": "Writing Club with Women Coding Community",
+        "description": "We are excited to continue with our Writing Club sessions as a part of Women Coding Community! Join our July session!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jul 11, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jul 11, 2024, 8:00 PM BST",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-writing-club.jpeg",
+            "alt": "Square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Julia Babahina and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Coding Club with Women Coding Community",
+        "description": "We are excited to announce our first Coding Club session as a part of Women Coding Community! The first session will cover the following topics: The origins of Python and Recommendations on which version of Python to install.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jul 04, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jul 04, 2024, 8:00 PM BST",
+        "topics": "Coding Club Python",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-coding-club.jpg",
+            "alt": "Square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Nonna Shakhova and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/mWoumV2G7H0"
+        }
+      },
+      {
+        "title": "Polars: A Powerful Alternative To Pandas",
+        "description": "Pandas has long been the go-to library for data manipulation and analysis in Python, but Polars has emerged as a powerful alternative.\nIn this session we will discuss the strengths and weaknesses of both libraries, providing a detailed comparative analysis.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jul 03, 2024, 7:00 PM BST",
+        "endDate": "Wed, Jul 03, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-030724.jpg",
+            "alt": "Square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Lasha Dolenjashvili, Data Solutions Architect"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Book Club: The Pragmatic Programmer (continued!)",
+        "description": "In last month's bookclub, we had a lively discussion of the first few chapters of the Pragmatic Programmer, including the DRY (Don't Repeat Yourself) principle. Join us for a discussion of the second part of this essential guide to writing clear and maintainable code.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jun 27, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jun 27, 2024, 8:30 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_521764012.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "🌟 Launch Event: Unlocking IT Careers with Women Coding Community! 🌟",
+        "description": "The Women Coding Community is thrilled to invite you to a special day dedicated to honoring the achievements and contributions of women in engineering! This event promises to be an inspiring and empowering experience for all. Lightning Talks: Dive into captivating presentations delivered by accomplished women leaders in engineering. Gain insights into their journeys, successes, and innovative projects.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jun 19, 2024, 6:30 PM BST",
+        "endDate": "Wed, Jun 19, 2024, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_521516935.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Writing Club with Women Coding Community",
+        "description": "We are excited to announce our first Writing Club session as a part of Women Coding Community! Whether you are a professional writer, enthusiast or just trying it out we aim at providing you with a platform for growth and improvement in your writing skills.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jun 13, 2024, 8:00 PM CEST",
+        "endDate": "Thu, Jun 13, 2024, 9:00 PM CEST",
+        "topics": "Writing Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-writing-club.jpeg",
+            "alt": "Square poster of event",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Julia Babahina and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Getting Started with IaC - An Intro to Terraform",
+        "description": "Join Women Coding Community for an introductory session on Infrastructure-as-code (IaC) and Terraform with speaker Sonali Goel, Senior/Lead Engineer at Yoox-Net-a-porter. Whether you're a seasoned developer, a systems administrator, or just curious about cloud infrastructure, this talk is designed to equip you with the knowledge to start using Terraform effectively.",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, Jun 06, 2024, 7:00 PM BST",
+        "endDate": "Thu, Jun 06, 2024, 8:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-tech-talk-060624.jpeg",
+            "alt": "Speaker of event",
+            "type": "desktop"
+          }
+        ],
+        "speakerProfile": {
+          "label": "Sonali Goel, Senior/Lead Engineer"
+        },
+        "eventLink": {
+          "label": "Watch recording",
+          "uri": "https://youtu.be/Kc5hIYvqiUg"
+        },
+        "eventResources": [
+          {
+            "link": {
+              "label": "Slides",
+              "uri": "https://womencodingcommunity.com/assets/resources/events/tech-talk-060624.pdf"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Speaking Club",
+        "description": "Join Women Coding Community for a life-time opportunity of watching our leaders of community practicing their talks!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Wed, Jun 05, 2024, 7:00 PM BST",
+        "endDate": "Wed, Jun 05, 2024, 9:00 PM BST",
+        "topics": "Tech Talk",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/past/highres_521321615.jpeg",
+            "alt": "WCC event image",
+            "type": "desktop"
+          }
+        ],
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
+      },
+      {
+        "title": "Book Club: The Pragmatic Programmer",
+        "description": "Join us for a discussion of this essential guide to writing clear and maintainable code. We recommend that our attendees read the book before the event, however you are welcome to join us, even if you have only read the first chapter. The more, the merrier!",
+        "eventType": "ONLINE_MEETUP",
+        "startDate": "Thu, May 30, 2024, 7:00 PM BST",
+        "endDate": "Thu, May 30, 2024, 8:00 PM BST",
+        "topics": "Book Club",
+        "images": [
+          {
+            "path": "https://womencodingcommunity.com/assets/images/events/event-book-club-053024.jpeg",
+            "alt": "The Pragmatic Programmer book cover",
+            "type": "desktop"
+          }
+        ],
+        "hostProfile": {
+          "label": "Silke Nodwell and Irina Kamalova"
+        },
+        "eventLink": {
+          "label": "View events on Luma",
+          "uri": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+        }
       }
     ]
   }
 }
-

@@ -30,3 +30,22 @@ export async function getMentorById(
 ): Promise<MentorItem | null> {
   return apiFetch<MentorItem>(`${MENTORS_PATH}/${mentorId}`, { token });
 }
+
+export async function approveMentor(mentorId: number | string, token: string): Promise<MentorItem> {
+  return apiFetch<MentorItem>(`${MENTORS_PATH}/${mentorId}/accept`, {
+    method: 'PATCH',
+    token,
+  });
+}
+
+export async function rejectMentor(
+  mentorId: number | string,
+  reason: string,
+  token: string
+): Promise<MentorItem> {
+  return apiFetch<MentorItem>(`${MENTORS_PATH}/${mentorId}/reject`, {
+    method: 'PATCH',
+    body: { reason },
+    token,
+  });
+}

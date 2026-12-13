@@ -71,7 +71,6 @@ public class MentorshipService {
     final var existingMember = memberRepository.findByEmail(mentor.getEmail());
 
     final var memberTypeMentor = MemberType.MENTOR;
-    mentor.setMemberTypes(List.of(memberTypeMentor));
 
     if (existingMember.isPresent()) {
       final Member member = existingMember.get();
@@ -108,7 +107,6 @@ public class MentorshipService {
               .acceptMale(mentor.getAcceptMale())
               .acceptPromotion(mentor.getAcceptPromotion())
               .meetingLink(mentor.getMeetingLink())
-              .memberTypes(mentor.getMemberTypes())
               .build();
 
       return mentorRepository.create(mentorWithExistingId);
@@ -120,6 +118,8 @@ public class MentorshipService {
         throw new DuplicatedMemberException(mentorExists.get().getEmail());
       }
     }
+
+    mentor.setMemberTypes(List.of(memberTypeMentor));
 
     validateMentorCommitment(mentor);
     final var mentorCreated = mentorRepository.create(mentor);
@@ -300,7 +300,9 @@ public class MentorshipService {
    */
   public MentorDto getMentorById(final Long mentorId) {
     final Mentor mentor =
-        mentorRepository.findById(mentorId).orElseThrow(() -> new MemberNotFoundException(mentorId));
+        mentorRepository
+            .findById(mentorId)
+            .orElseThrow(() -> new MemberNotFoundException(mentorId));
     return enrichWithProfilePicture(mentor.toDto());
   }
 

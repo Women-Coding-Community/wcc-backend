@@ -1,0 +1,41 @@
+meta {
+  name: Admin Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "password": "{{adminPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    const token = res.getBody().token;
+
+    if (!token) {
+      throw new Error("Login response did not contain a token");
+    }
+
+    bru.setVar("authToken", token);
+  }
+}
+
+tests {
+  test("Admin login succeeds", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().token).to.be.a("string").and.not.empty;
+  });
+}
