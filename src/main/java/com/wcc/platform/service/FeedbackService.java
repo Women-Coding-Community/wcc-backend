@@ -60,7 +60,7 @@ public class FeedbackService {
 
     updatedFeedback.setId(feedbackId);
     updatedFeedback.setIsApproved(false);
-    updatedFeedback.setIsAnonymous(existing.getIsAnonymous());
+    updatedFeedback.setIsAnonymous(feedbackDto.getIsAnonymous());
 
     if (updatedFeedback.getRevieweeId() != null) {
       validateRevieweeExists(updatedFeedback.getRevieweeId());

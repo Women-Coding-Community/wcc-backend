@@ -3,6 +3,7 @@ package com.wcc.platform.repository;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import java.time.Month;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
@@ -51,4 +52,23 @@ public interface MentorshipCycleRepository extends CrudRepository<MentorshipCycl
    * @return list of all cycles
    */
   List<MentorshipCycleEntity> getAll();
+
+  /**
+   * Find the most recent cycle, regardless of status.
+   *
+   * @return Optional containing the last cycle
+   */
+  Optional<MentorshipCycleEntity> findLastCompletedCycle();
+
+  /**
+   * Update only the status of a mentorship cycle.
+   *
+   * @param cycleId the cycle ID
+   * @param status the new status
+   * @return the updated cycle entity
+   */
+  MentorshipCycleEntity updateStatus(Long cycleId, CycleStatus status);
+
+  Optional<MentorshipCycleEntity> findByYearAndTypeAndMonth(
+      Year year, MentorshipType type, Month month);
 }

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 
-import { useForm } from 'react-hook-form';
+import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { API_BASE, API_KEY, apiFetch } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { getStoredToken } from '@/lib/auth';
 import { EditMentorFormData, editMentorSchema } from './schema';
 import ProfilePictureSection from './ProfilePictureSection';
@@ -12,8 +12,11 @@ import PersonalInfoSection from './PersonalInfoSection';
 import BioSection from './BioSection';
 import SkillsSection from './SkillsSection';
 import MentorshipAvailabilitySection from './MentorshipAvailabilitySection';
-import ResourcesSection from './ResourcesSection';
-import { getMentorById } from '@/services/mentorService';
+import {
+  getMentorById,
+  getMentorProfilePicture,
+  uploadMentorProfilePicture,
+} from '@/services/mentorService';
 import { MentorItem } from '@/types/mentor';
 
 const MONTHS = [
@@ -70,8 +73,11 @@ function buildDefaultValues(mentor: MentorItem): EditMentorFormData {
     })),
     mentorshipFocus: mentor.skills?.mentorshipFocus ?? [],
     mentorshipType: deriveMentorshipType(mentor.menteeSection),
+    longTermNumMentee: mentor.menteeSection?.longTerm?.numMentee ?? 1,
+    longTermHours: mentor.menteeSection?.longTerm?.hours ?? 2,
     idealMentee: mentor.menteeSection?.idealMentee ?? '',
     additionalInfo: mentor.menteeSection?.additional ?? '',
+    calendlyLink: mentor.calendlyLink ?? '',
     monthAvailability: MONTHS.map((month) => ({
       month,
       hours: adHocMap.get(month) ?? 0,
@@ -96,11 +102,14 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | undefined>(undefined);
   const [profilePictureUploading, setProfilePictureUploading] = useState(false);
+  const [adHocWarning, setAdHocWarning] = useState<string | null>(null);
+  const operationInProgress = useRef(false);
 
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<EditMentorFormData>({
     resolver: zodResolver(editMentorSchema),
@@ -114,22 +123,16 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
     setFetchLoading(true);
     setFetchError(null);
 
-    Promise.all([
-      getMentorById(mentorId, token),
-      apiFetch<{ resource: { driveFileLink: string } }>(
-        `/api/platform/v1/resources/member-profile-picture/${mentorId}`,
-        { token }
-      ).catch(() => null),
-    ])
-      .then(([fetchedMentor, pictureData]) => {
+    Promise.all([getMentorById(mentorId, token), getMentorProfilePicture(mentorId, token)])
+      .then(([fetchedMentor, pictureUrl]) => {
         if (!fetchedMentor) {
           setFetchError(`Mentor with ID ${mentorId} not found`);
           return;
         }
         setMentor(fetchedMentor);
         reset(buildDefaultValues(fetchedMentor));
-        if (pictureData?.resource?.driveFileLink) {
-          setProfilePictureUrl(pictureData.resource.driveFileLink);
+        if (pictureUrl) {
+          setProfilePictureUrl(pictureUrl);
         }
       })
       .catch((e: unknown) => {
@@ -139,19 +142,20 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   }, [mentorId, reset]);
 
   const transformFormData = (data: EditMentorFormData) => ({
-    fullName: data.fullName,
-    position: data.position,
-    email: data.email,
-    slackDisplayName: data.slackDisplayName,
+    fullName: data.fullName.trim(),
+    position: data.position.trim(),
+    email: data.email.trim(),
+    slackDisplayName: data.slackDisplayName.trim(),
     country: {
       countryCode: data.country?.countryCode,
       countryName: data.country?.countryName,
     },
-    city: data.city,
-    companyName: data.companyName,
+    city: data.city.trim(),
+    companyName: (data.companyName ?? '').trim(),
     memberTypes: ['MENTOR'],
     network: data.network,
-    bio: data.bio,
+    bio: data.bio.trim(),
+    calendlyLink: (data.calendlyLink ?? '').trim(),
     spokenLanguages: data.spokenLanguages,
     skills: {
       yearsExperience: Number(data.yearsExperience),
@@ -160,12 +164,14 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       mentorshipFocus: data.mentorshipFocus,
     },
     menteeSection: {
-      idealMentee: data.idealMentee,
-      additional: data.additionalInfo,
-      longTerm: data.mentorshipType.includes('LONG_TERM') ? { numMentee: 1, hours: 2 } : null,
+      idealMentee: data.idealMentee.trim(),
+      additional: (data.additionalInfo ?? '').trim(),
+      longTerm: data.mentorshipType.includes('LONG_TERM')
+        ? { numMentee: data.longTermNumMentee, hours: data.longTermHours }
+        : null,
       adHoc: data.mentorshipType.includes('AD_HOC')
         ? data.monthAvailability
-            .filter((m) => m.enabled)
+            .filter((m) => m.enabled && m.hours > 0)
             .map((m) => ({ month: m.month, hours: m.hours }))
         : [],
     },
@@ -179,50 +185,53 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   });
 
   const handleProfilePictureUpload = async (file: File) => {
+    if (operationInProgress.current) return;
+
     const token = getStoredToken();
     if (!token) {
       setApiError('Authentication token not found. Please login again.');
       return;
     }
 
+    operationInProgress.current = true;
+    const previousUrl = profilePictureUrl;
+    const previewUrl = URL.createObjectURL(file);
+    setProfilePictureUrl(previewUrl);
+
     setProfilePictureUploading(true);
     setApiError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await fetch(
-        `${API_BASE}/api/platform/v1/resources/member-profile-picture?memberId=${mentorId}`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            ...(API_KEY ? { 'X-API-KEY': API_KEY } : {}),
-          },
-          body: formData,
-          credentials: 'include',
-        }
-      );
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.message ?? `${res.status} ${res.statusText}`);
-      }
-
-      const data = await res.json();
-      setProfilePictureUrl(data.resource.driveFileLink);
+      const link = await uploadMentorProfilePicture(mentorId, file, token);
+      setProfilePictureUrl(link || previousUrl);
     } catch (e: unknown) {
+      setProfilePictureUrl(previousUrl);
       setApiError(e instanceof Error ? e.message : 'Failed to upload profile picture');
     } finally {
+      URL.revokeObjectURL(previewUrl);
       setProfilePictureUploading(false);
+      operationInProgress.current = false;
     }
   };
 
   const onSubmit = async (data: EditMentorFormData) => {
+    if (operationInProgress.current) return;
+
+    operationInProgress.current = true;
     setLoading(true);
     setApiError(null);
     setSuccessMessage(null);
+    setAdHocWarning(null);
+
+    const hasAdHoc = data.mentorshipType.includes('AD_HOC');
+    const hasEnabledMonth = data.monthAvailability.some((m) => m.enabled && m.hours > 0);
+
+    if (hasAdHoc && !hasEnabledMonth) {
+      setAdHocWarning('Please mark at least one month as available before saving.');
+      setLoading(false);
+      operationInProgress.current = false;
+      return;
+    }
 
     try {
       const token = getStoredToken();
@@ -243,8 +252,22 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       setApiError(e instanceof Error ? e.message : 'Failed to update profile');
     } finally {
       setLoading(false);
+      operationInProgress.current = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  };
+
+  const onInvalid = (formErrors: FieldErrors<EditMentorFormData>) => {
+    setSuccessMessage(null);
+    const messages = Object.values(formErrors)
+      .map((error) => (typeof error?.message === 'string' ? error.message : null))
+      .filter((message): message is string => !!message);
+    setApiError(
+      messages.length > 0
+        ? `Please fix the following before saving: ${messages.join('; ')}`
+        : 'Please fix the highlighted fields before saving.'
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const SaveButton = ({ fullWidth = false }: { fullWidth?: boolean }) => (
@@ -252,7 +275,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
       type="submit"
       variant="contained"
       color="primary"
-      disabled={loading || fetchLoading}
+      disabled={loading || fetchLoading || profilePictureUploading}
       startIcon={loading ? <CircularProgress size={20} /> : <SaveIcon />}
       size="large"
       fullWidth={fullWidth}
@@ -279,7 +302,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
       <Paper sx={{ p: 3, mb: 3 }}>
         <Box
           sx={{
@@ -317,12 +340,17 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
           imageUrl={profilePictureUrl}
           onPictureChange={handleProfilePictureUpload}
           uploading={profilePictureUploading}
+          saving={loading}
         />
         <PersonalInfoSection control={control} errors={errors} />
         <BioSection control={control} errors={errors} />
         <SkillsSection control={control} errors={errors} />
-        <MentorshipAvailabilitySection control={control} errors={errors} />
-        <ResourcesSection control={control} />
+        <MentorshipAvailabilitySection
+          control={control}
+          errors={errors}
+          setValue={setValue}
+          adHocError={adHocWarning}
+        />
       </Stack>
 
       <Box sx={{ mt: 3 }}>

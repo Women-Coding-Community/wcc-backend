@@ -50,7 +50,7 @@ public class SetupEventFactories {
         .title("title")
         .description("description")
         .speakerProfile(new LabelLink(null, "speaker", "http://speaker-profile-link"))
-        .eventLink(new LabelLink(null, "Meetup", "http://meetup/link"))
+        .eventLink(new LabelLink(null, "Watch recording", "https://youtu.be/recording"))
         .startDate(ZonedDateTime.of(2024, 5, 30, 20, 0, 0, 0, ZoneId.of("Europe/Paris")))
         .build();
   }

@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS feedback
             OR (feedback_type_id IN (2, 3))                -- COMMUNITY_GENERAL or MENTORSHIP_PROGRAM
         ),
 
+    CONSTRAINT feedback_mentor_review_cycle_constraint CHECK (
+        feedback_type_id != 1 OR mentorship_cycle_id IS NOT NULL
+        ),
+
     CONSTRAINT feedback_mentorship_program_constraint CHECK (
         feedback_type_id != 3 OR mentorship_cycle_id IS NOT NULL
         )

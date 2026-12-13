@@ -1,5 +1,6 @@
 package com.wcc.platform.domain.platform.mentorship;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.wcc.platform.domain.cms.attributes.Country;
 import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.PronounCategory;
@@ -9,6 +10,7 @@ import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.type.MemberType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
 import java.util.List;
@@ -18,22 +20,37 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.validation.annotation.Validated;
 
+/** Represents the mentee of the community. */
 @Getter
 @NoArgsConstructor
 @ToString(callSuper = true)
+@Validated
 @SuppressWarnings({"PMD.ExcessiveParameterList", "PMD.ImmutableField"})
 public class Mentee extends Member {
 
+  /**
+   * Approval status of the mentee. Read-only over the API: clients cannot set or change it through
+   * the registration payload; it is managed server-side (defaults to PENDING on creation and is
+   * only changed via the admin approval flow).
+   */
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   private ProfileStatus profileStatus;
-  private @NotNull Skills skills;
+
+  @NotNull(message = "Skills must be provided")
+  private Skills skills;
+
   private @NotBlank String bio;
+
+  @NotEmpty(message = "At least one spoken language must be provided")
   private List<String> spokenLanguages;
 
   @NotNull
   @Min(1)
   private Integer availableHsMonth;
 
+  /** Mentee Builder. */
   @Builder(builderMethodName = "menteeBuilder")
   public Mentee(
       final Long id,

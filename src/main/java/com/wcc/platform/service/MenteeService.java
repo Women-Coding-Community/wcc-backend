@@ -8,6 +8,7 @@ import com.wcc.platform.domain.platform.mentorship.Mentee;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
 import com.wcc.platform.domain.platform.mentorship.MenteeRegistration;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.repository.MemberRepository;
@@ -34,6 +35,7 @@ public class MenteeService {
   private final MemberRepository memberRepository;
   private final MentorRepository mentorRepository;
   private final UserProvisionService userProvisionService;
+  private final MentorshipService mentorshipService;
 
   /**
    * Return all active mentees (status_id = 1).
@@ -146,7 +148,9 @@ public class MenteeService {
   }
 
   private Mentee handleMenteeWithId(final Mentee mentee) {
-    if (menteeRepository.findById(mentee.getId()).isPresent()) {
+    final var existingMentee = menteeRepository.findById(mentee.getId());
+    if (existingMentee.isPresent()) {
+      mentee.setMemberTypes(mergeMemberTypes(existingMentee.get().getMemberTypes()));
       return menteeRepository.update(mentee.getId(), mentee);
     }
 
@@ -207,7 +211,22 @@ public class MenteeService {
     final var applications = menteeRegistration.toApplications(cycle, menteeId);
     applications.forEach(registrationsRepo::create);
 
+    if (cycle.getMentorshipType() == MentorshipType.AD_HOC) {
+      applications.forEach(app -> notifyMentorForAdHocApplication(app, cycle));
+    }
+
     return menteeRepository.findById(menteeId).orElseThrow();
+  }
+
+  private void notifyMentorForAdHocApplication(
+      final MenteeApplication application, final MentorshipCycleEntity cycle) {
+    mentorRepository
+        .findById(application.getMentorId())
+        .ifPresent(
+            mentor ->
+                mentorshipService
+                    .getNotificationService()
+                    .sendNewMenteesNotification(mentor, cycle));
   }
 
   /**
@@ -281,7 +300,7 @@ public class MenteeService {
   }
 
   /**
-   * Get all mentees having applications pending for manual match for cycle
+   * Get all mentees having applications pending for manual match for cycle.
    *
    * @return list of mentees
    */

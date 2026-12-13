@@ -4,6 +4,7 @@ import static com.wcc.platform.repository.postgres.constants.MentorConstants.COL
 
 import com.wcc.platform.domain.exceptions.MentorNotFoundException;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
+import com.wcc.platform.domain.platform.mentorship.MatchStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentor;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
@@ -12,8 +13,11 @@ import com.wcc.platform.repository.postgres.component.MentorMapper;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +47,8 @@ public class PostgresMentorRepository implements MentorRepository {
           + "is_available = ?, "
           + "calendly_link = ?, "
           + "accept_male_mentee = ?, "
-          + "accept_promote_social_media = ? "
+          + "accept_promote_social_media = ?, "
+          + "meeting_link = ? "
           + "WHERE mentor_id = ?";
   private static final String SQL_SET_MENTOR_STATUS =
       "UPDATE mentors SET profile_status = ? WHERE mentor_id = ?";
@@ -52,16 +57,28 @@ public class PostgresMentorRepository implements MentorRepository {
   private static final String SQL_INSERT_MENTOR =
       "INSERT INTO mentors (mentor_id, profile_status, bio, years_experience, "
           + " spoken_languages, is_available, calendly_link, "
-          + " accept_male_mentee, accept_promote_social_media) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+          + " accept_male_mentee, accept_promote_social_media, meeting_link) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
   private static final String SQL_GET_BY_ID = "SELECT * FROM mentors WHERE mentor_id = ?";
   private static final String SQL_DELETE_BY_ID = "DELETE FROM mentors WHERE mentor_id = ?";
   private static final String SQL_GET_BY_EMAIL =
       "SELECT mentors.* FROM mentors LEFT JOIN members ON mentors.mentor_id = members.id "
           + "WHERE members.email = ?";
   private static final String SQL_GET_ALL = "SELECT * FROM mentors";
+  private static final String SQL_GET_BY_STATUS = "SELECT * FROM mentors WHERE profile_status = ?";
   private static final String SQL_FIND_ID_BY_EMAIL =
       "SELECT mentors.mentor_id FROM mentors LEFT JOIN members ON mentors.mentor_id = members.id"
           + " WHERE members.email = ?";
+  private static final String SQL_MENTOR_CAPACITY =
+      "SELECT m.* FROM mentors m "
+          + "JOIN mentor_mentee_section mms ON m.mentor_id = mms.mentor_id "
+          + "LEFT JOIN mentorship_matches mm ON m.mentor_id = mm.mentor_id "
+          + "AND mm.cycle_id = ? AND mm.match_status = '"
+          + MatchStatus.ACTIVE.getValue()
+          + "' WHERE m.profile_status = "
+          + ProfileStatus.ACTIVE.getStatusId()
+          + " AND mms.long_term_num_mentee IS NOT NULL "
+          + "GROUP BY m.mentor_id, mms.long_term_num_mentee "
+          + "HAVING COUNT(mm.match_id) < mms.long_term_num_mentee";
 
   private final JdbcTemplate jdbc;
   private final MentorMapper mentorMapper;
@@ -79,7 +96,7 @@ public class PostgresMentorRepository implements MentorRepository {
           }
           return Optional.empty();
         },
-        email);
+        email.toLowerCase(Locale.ENGLISH));
   }
 
   @Override
@@ -97,11 +114,28 @@ public class PostgresMentorRepository implements MentorRepository {
           }
           return null;
         },
-        email);
+        email.toLowerCase(Locale.ENGLISH));
+  }
+
+  @Override
+  @Cacheable(value = "mentorsStatus", key = "#status.getStatusId()")
+  public List<Mentor> findAvailableMentors(final ProfileStatus status) {
+    return jdbc.query(
+        SQL_GET_BY_STATUS, (rs, rowNum) -> mentorMapper.mapRowToMentor(rs), status.getStatusId());
+  }
+
+  @Override
+  @Cacheable(value = "mentorsAvailable", key = "#cycleId")
+  public List<Mentor> findMentorsWithAvailabilityForCycle(final Long cycleId) {
+    return jdbc.query(
+        SQL_MENTOR_CAPACITY, (rs, rowNum) -> mentorMapper.mapRowToMentor(rs), cycleId);
   }
 
   @Override
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public Mentor create(final Mentor mentor) {
     validate(mentor);
 
@@ -195,7 +229,8 @@ public class PostgresMentorRepository implements MentorRepository {
         true,
         mentor.getCalendlyLink(),
         mentor.getAcceptMale(),
-        mentor.getAcceptPromotion());
+        mentor.getAcceptPromotion(),
+        mentor.getMeetingLink());
   }
 
   /**
@@ -219,6 +254,7 @@ public class PostgresMentorRepository implements MentorRepository {
         mentor.getCalendlyLink(),
         mentor.getAcceptMale(),
         mentor.getAcceptPromotion(),
+        mentor.getMeetingLink(),
         mentorId);
   }
 }

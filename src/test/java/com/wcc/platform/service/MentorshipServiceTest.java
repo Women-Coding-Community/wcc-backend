@@ -10,10 +10,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,7 +59,6 @@ class MentorshipServiceTest {
   @Mock private MemberProfilePictureRepository profilePicRepo;
   @Mock private MentorshipNotificationService notificationService;
   @Mock private MentorshipCycleRepository cycleRepository;
-  @Mock private ResourceService resourceService;
   private Mentor mentor;
   private Mentor updatedMentor;
   private MentorDto mentorDto;
@@ -78,24 +75,18 @@ class MentorshipServiceTest {
     mentorDto = createMentorDtoTest(1L, MemberType.DIRECTOR);
     updatedMentor = createUpdatedMentorTest(mentor, mentorDto);
     service =
-        spy(
-            new MentorshipService(
-                mentorRepository,
-                memberRepository,
-                cycleRepository,
-                userProvisionService,
-                profilePicRepo,
-                notificationService,
-                resourceService));
-
-    // Lenient stub: no profile pictures for any member (avoids UnnecessaryStubbingException)
-    lenient().when(profilePicRepo.findByMemberId(anyLong())).thenReturn(Optional.empty());
+        new MentorshipService(
+            mentorRepository,
+            memberRepository,
+            cycleRepository,
+            userProvisionService,
+            profilePicRepo,
+            notificationService);
   }
 
   @Test
   @DisplayName(
-      "Given mentor with existing ID, when creating mentor with no matching email, "
-          + "then throw DuplicatedMemberException")
+      "Given mentor with existing ID, when creating mentor with no matching email, then throw DuplicatedMemberException")
   void whenCreateGivenMentorAlreadyExistsThenThrowDuplicatedMemberException() {
     var mentor = mock(Mentor.class);
     when(mentor.getId()).thenReturn(1L);
@@ -203,8 +194,23 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
-      "Given existing member with same email, when re-registering as mentor, "
-          + "then all fields are preserved")
+      "Given a new mentor with no member types, when registering, then assign the mentor type")
+  void shouldAssignMentorTypeWhenRegisteringNewMember() {
+    final var mentor = createMentorTest(null, "New Mentor", "newmentor@test.com");
+    mentor.setMemberTypes(List.of());
+    when(memberRepository.findByEmail(mentor.getEmail())).thenReturn(Optional.empty());
+    when(mentorRepository.create(mentor)).thenReturn(mentor);
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getMemberTypes()).containsExactly(MemberType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member with same email, when re-registering as mentor, then all fields are preserved")
   void shouldPreserveAllFieldsWhenMentorReRegistersWithExistingEmail() {
     var country = mock(com.wcc.platform.domain.cms.attributes.Country.class);
     var skills = mock(Skills.class);
@@ -231,8 +237,14 @@ class MentorshipServiceTest {
     when(mentor.getCalendlyLink()).thenReturn("https://calendly.com/myname");
     when(mentor.getAcceptMale()).thenReturn(true);
     when(mentor.getAcceptPromotion()).thenReturn(false);
+    when(mentor.getMeetingLink()).thenReturn("https://google.com/meet/name");
 
-    Member existingMember = Member.builder().id(999L).email("existing@test.com").build();
+    Member existingMember =
+        Member.builder()
+            .id(999L)
+            .email("existing@test.com")
+            .memberTypes(List.of(MemberType.MEMBER))
+            .build();
     when(memberRepository.findByEmail("existing@test.com")).thenReturn(Optional.of(existingMember));
     when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
 
@@ -253,6 +265,85 @@ class MentorshipServiceTest {
     assertThat(captured.getAcceptPromotion()).isFalse();
     assertThat(captured.getSkills()).isEqualTo(skills);
     assertThat(captured.getMenteeSection()).isEqualTo(menteeSection);
+    assertThat(captured.getMeetingLink()).isEqualTo("https://google.com/meet/name");
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member with multiple types, when registering as mentor, then preserve all types and add mentor")
+  void shouldPreserveMultipleMemberTypesWhenRegisteringAsMentor() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder()
+            .id(999L)
+            .email(email)
+            .memberTypes(List.of(MemberType.MEMBER, MemberType.DIRECTOR))
+            .build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.DIRECTOR, MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.DIRECTOR);
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member already has mentor type, when registering as mentor, then do not add a duplicate")
+  void shouldNotDuplicateMentorTypeWhenRegisteringExistingMentor() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder()
+            .id(999L)
+            .email(email)
+            .memberTypes(List.of(MemberType.MEMBER, MemberType.MENTOR))
+            .build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes())
+        .containsExactly(MemberType.MEMBER, MemberType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member has no types, when registering as mentor, then assign mentor type")
+  void shouldAssignMentorTypeWhenExistingMemberHasNoTypes() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder().id(999L).email(email).memberTypes(List.of()).build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    final var mentorCaptor = ArgumentCaptor.forClass(Mentor.class);
+    verify(mentorRepository).create(mentorCaptor.capture());
+    assertThat(mentorCaptor.getValue().getId()).isEqualTo(existingMember.getId());
+    assertThat(mentorCaptor.getValue().getMemberTypes()).containsExactly(MemberType.MENTOR);
+    assertThat(existingMember.getMemberTypes()).isEmpty();
   }
 
   @Test
@@ -447,8 +538,8 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
-      "Given active and pending mentors with an open cycle, when getAllActiveMentors is called, "
-          + "then only active mentors are returned")
+      "Given active and pending mentors with an open cycle, when getAllActiveMentors is called, then only"
+          + " active mentors are returned")
   void shouldReturnOnlyActiveMentorsWhenCycleIsOpen() {
     var activeMentor = mock(Mentor.class);
     var pendingMentor = mock(Mentor.class);
@@ -477,7 +568,7 @@ class MentorshipServiceTest {
   @Test
   @DisplayName(
       "Given active and pending mentors with a closed cycle, "
-          + "when getAllActiveMentors is called, then exception is throws for closed cycle")
+          + "when getAllActiveMentors is called, then only active mentors are returned")
   void shouldReturnOnlyActiveMentorsWhenCycleIsClosed() {
     var activeMentor = mock(Mentor.class);
     var pendingMentor = mock(Mentor.class);
@@ -489,8 +580,7 @@ class MentorshipServiceTest {
     when(activeMentorDto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(activeMentor, pendingMentor));
     when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
-    when(service.getCurrentCycle())
-        .thenReturn(MentorshipCycleEntity.builder().status(CycleStatus.CLOSED).build());
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.empty());
 
     List<MentorDto> result = service.getAllActiveMentors();
 
@@ -520,5 +610,84 @@ class MentorshipServiceTest {
 
     verify(mentorRepository).findById(anyLong());
     verify(mentorRepository, never()).update(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName("Given active mentor, when banMentor is called, then returns mentor with BANNED")
+  void shouldBanMentor() {
+    long mentorId = 1L;
+    var activeMentor = mock(Mentor.class);
+    var bannedMentor = mock(Mentor.class);
+    when(activeMentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(activeMentor));
+    when(mentorRepository.updateProfileStatus(mentorId, ProfileStatus.BANNED))
+        .thenReturn(bannedMentor);
+
+    var result = service.banMentor(mentorId);
+
+    assertEquals(bannedMentor, result);
+    verify(mentorRepository).updateProfileStatus(mentorId, ProfileStatus.BANNED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor that is already BANNED, when banMentor is called,"
+          + " then throws MentorStatusException")
+  void shouldThrowWhenBanningAlreadyBannedMentor() {
+    long mentorId = 1L;
+    var bannedMentor = mock(Mentor.class);
+    when(bannedMentor.getProfileStatus()).thenReturn(ProfileStatus.BANNED);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(bannedMentor));
+
+    var exception =
+        assertThrows(MentorStatusException.class, () -> service.banMentor(mentorId));
+    assertEquals("Mentor with ID " + mentorId + " is already banned", exception.getMessage());
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given non-existent mentor, when banMentor is called, then throws MemberNotFoundException")
+  void shouldThrowWhenBanningNonExistentMentor() {
+    long mentorId = 999L;
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.empty());
+
+    assertThrows(MemberNotFoundException.class, () -> service.banMentor(mentorId));
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given active mentor, when disableMentor is called, then returns mentor with DISABLED")
+  void shouldDisableMentor() {
+    long mentorId = 1L;
+    var activeMentor = mock(Mentor.class);
+    var disabledMentor = mock(Mentor.class);
+    when(activeMentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(activeMentor));
+    when(mentorRepository.updateProfileStatus(mentorId, ProfileStatus.DISABLED))
+        .thenReturn(disabledMentor);
+
+    var result = service.disableMentor(mentorId);
+
+    assertEquals(disabledMentor, result);
+    verify(mentorRepository).updateProfileStatus(mentorId, ProfileStatus.DISABLED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor that is already DISABLED, when disableMentor is called,"
+          + " then throws MentorStatusException")
+  void shouldThrowWhenDisablingAlreadyDisabledMentor() {
+    long mentorId = 1L;
+    var disabledMentor = mock(Mentor.class);
+    when(disabledMentor.getProfileStatus()).thenReturn(ProfileStatus.DISABLED);
+    when(mentorRepository.findById(mentorId)).thenReturn(Optional.of(disabledMentor));
+
+    assertThrows(MentorStatusException.class, () -> service.disableMentor(mentorId));
+
+    verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
   }
 }

@@ -1,6 +1,8 @@
 package com.wcc.platform.controller.platform;
 
+import com.wcc.platform.configuration.security.RequiresRole;
 import com.wcc.platform.domain.cms.PageType;
+import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.service.PageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,9 +32,11 @@ public class PageController {
 
   /** Create Page Content and store into database. */
   @PostMapping
+  @RequiresRole({RoleType.ADMIN, RoleType.LEADER})
   @Operation(
       summary = "Create page content by page type",
-      description = "Create new page with any content type.")
+      description = "Create new page with any content type.",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Object> createPage(
       @Parameter(description = "Page Type, for example: ABOUT_US", required = true)
@@ -44,9 +48,11 @@ public class PageController {
 
   /** Update Page and store into database. */
   @PutMapping
+  @RequiresRole({RoleType.ADMIN, RoleType.LEADER})
   @Operation(
       summary = "Update page content by page type",
-      description = "Update the content of existent page.")
+      description = "Update the content of existent page.",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Object> updatePage(
       @Parameter(description = "Page Type, for example: ABOUT_US", required = true)
@@ -58,7 +64,10 @@ public class PageController {
 
   /** Delete Page By ID. */
   @DeleteMapping
-  @Operation(summary = "Delete page by id")
+  @RequiresRole(RoleType.ADMIN)
+  @Operation(
+      summary = "Delete page by id",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<Void> deletePage(@RequestParam(name = "id") final String pageId) {
     service.deletePageById(pageId);
     return ResponseEntity.noContent().build();

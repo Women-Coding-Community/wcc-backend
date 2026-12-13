@@ -3,6 +3,7 @@ package com.wcc.platform.service;
 import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
@@ -44,7 +45,11 @@ public class ResourceService {
   @Transactional
   public void deleteMemberProfilePicture(final Long memberId) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-    deleteProfileBy(memberId);
+    try {
+      deleteProfileBy(memberId);
+    } catch (PlatformInternalException e) {
+      throw new PlatformInternalException("Failed to delete profile picture", e);
+    }
   }
 
   /** Deletes a resource. */
@@ -53,12 +58,27 @@ public class ResourceService {
     deleteResourceBy(id);
   }
 
-  /** Uploads a member's profile picture. */
+  /**
+   * Uploads a member's profile picture, replacing any existing one.
+   *
+   * <p>The file is uploaded before the member row is locked, so a slow upload does not block other
+   * writes to the member. The lock is then held only while the old picture is swapped for the new
+   * one. If the swap fails, the uploaded file is deleted from storage.
+   *
+   * @param memberId the member's identifier
+   * @param file the picture to upload
+   * @return the member's new profile picture
+   * @throws MemberNotFoundException if the member does not exist
+   */
   @Transactional
   public MemberProfilePicture uploadMemberProfilePicture(
       final Long memberId, final MultipartFile file) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-    return uploadProfile(memberId, file);
+    try {
+      return uploadAndReplaceProfilePicture(memberId, file);
+    } catch (PlatformInternalException e) {
+      throw new PlatformInternalException("Failed to update profile picture", e);
+    }
   }
 
   /** Gets a resource by ID. */
@@ -80,10 +100,8 @@ public class ResourceService {
   public MemberProfilePicture getMemberProfilePicture(final Long memberId) {
     return profilePicRepo
         .findByMemberId(memberId)
-        .orElseThrow(
-            () ->
-                new ResourceNotFoundException(
-                    "Profile picture not found for the member: " + memberId));
+        .orElseThrow(() ->
+            new ResourceNotFoundException("Profile picture not found for the member: " + memberId));
   }
 
   /**
@@ -96,25 +114,72 @@ public class ResourceService {
     return profilePicRepo
         .findByMemberId(memberId)
         .map(MemberProfilePicture::getResource)
-        .map(
-            resource ->
-                new Image(
-                    resource.getDriveFileLink(),
-                    StringUtils.defaultIfEmpty(resource.getName(), "Profile picture"),
-                    ImageType.DESKTOP));
+        .map(resource ->
+            new Image(
+                resource.getDriveFileLink(),
+                StringUtils.defaultIfEmpty(resource.getName(), "Profile picture"),
+                ImageType.DESKTOP));
   }
 
-  private MemberProfilePicture uploadProfile(final Long memberId, final MultipartFile file) {
+  /**
+   * Uploads the file, then locks the member and swaps the new picture in. If anything fails after
+   * the upload, the uploaded file is deleted from storage; a failure of that cleanup is attached to
+   * the original exception as suppressed instead of replacing it.
+   *
+   * <p>Any runtime failure must trigger the cleanup and is always rethrown unchanged, which is why
+   * the generic exception is caught here.
+   *
+   * @param memberId the member's identifier
+   * @param file the picture to upload
+   * @return the member's new profile picture
+   */
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
+  private MemberProfilePicture uploadAndReplaceProfilePicture(
+      final Long memberId, final MultipartFile file) {
+    final Resource resource =
+        saveAndUploadResource(
+            file, StringUtils.EMPTY, StringUtils.EMPTY, ResourceType.PROFILE_PICTURE);
+
+    try {
+      lockMember(memberId);
+      return replaceProfilePicture(memberId, resource);
+    } catch (RuntimeException e) {
+      try {
+        fileStorageRepo.deleteFile(resource.getDriveFileId());
+      } catch (PlatformInternalException cleanupFailure) {
+        e.addSuppressed(cleanupFailure);
+      }
+      throw e;
+    }
+  }
+
+  /**
+   * Locks the member row so that concurrent profile picture writes for it are serialized.
+   *
+   * @param memberId the member's identifier
+   * @throws MemberNotFoundException if the member does not exist
+   */
+  private void lockMember(final Long memberId) {
+    if (!memberRepository.lockById(memberId)) {
+      throw new MemberNotFoundException(memberId);
+    }
+  }
+
+  /**
+   * Removes the member's current profile picture, if any, and links the given resource instead.
+   * Callers must hold the member row lock.
+   *
+   * @param memberId the member's identifier
+   * @param resource the stored resource to use as the new picture
+   * @return the member's new profile picture
+   */
+  private MemberProfilePicture replaceProfilePicture(final Long memberId, final Resource resource) {
     final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
 
     if (existingPicture.isPresent()) {
       deleteResourceBy(existingPicture.get().getResourceId());
       profilePicRepo.deleteByMemberId(memberId);
     }
-
-    final Resource resource =
-        saveAndUploadResource(
-            file, StringUtils.EMPTY, StringUtils.EMPTY, ResourceType.PROFILE_PICTURE);
 
     final MemberProfilePicture profilePicture =
         MemberProfilePicture.builder()
@@ -130,13 +195,7 @@ public class ResourceService {
   @Transactional
   public MemberProfilePicture saveExternalProfilePicture(
       final Long memberId, final String externalUrl) {
-    memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-
-    final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
-    if (existingPicture.isPresent()) {
-      deleteResourceBy(existingPicture.get().getResourceId());
-      profilePicRepo.deleteByMemberId(memberId);
-    }
+    lockMember(memberId);
 
     final Resource resource =
         Resource.builder()
@@ -150,16 +209,11 @@ public class ResourceService {
             .resourceType(ResourceType.PROFILE_PICTURE)
             .build();
 
-    final Resource savedResource = resourceRepo.create(resource);
-
-    final MemberProfilePicture profilePicture =
-        MemberProfilePicture.builder()
-            .memberId(memberId)
-            .resourceId(savedResource.getId())
-            .resource(savedResource)
-            .build();
-
-    return profilePicRepo.create(profilePicture);
+    try {
+      return replaceProfilePicture(memberId, resourceRepo.create(resource));
+    } catch (PlatformInternalException e) {
+      throw new PlatformInternalException("Failed to update profile picture", e);
+    }
   }
 
   private void deleteResourceBy(final UUID resourceId) {

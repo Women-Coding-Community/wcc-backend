@@ -1,33 +1,21 @@
 package com.wcc.platform.repository.googledrive;
 
-import com.google.api.client.auth.oauth2.Credential;
-import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInstalledApp;
-import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
-import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeFlow;
-import com.google.api.client.googleapis.auth.oauth2.GoogleClientSecrets;
-import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.http.InputStreamContent;
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.JsonFactory;
-import com.google.api.client.json.gson.GsonFactory;
-import com.google.api.client.util.store.FileDataStoreFactory;
 import com.google.api.services.drive.Drive;
-import com.google.api.services.drive.DriveScopes;
 import com.google.api.services.drive.model.File;
-import com.google.api.services.drive.model.FileList;
 import com.google.api.services.drive.model.Permission;
+import com.wcc.platform.configuration.GoogleDriveConfig;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
+import com.wcc.platform.domain.platform.filestorage.FileStorageItem;
+import com.wcc.platform.domain.platform.filestorage.FileStoragePage;
 import com.wcc.platform.domain.platform.filestorage.FileStored;
 import com.wcc.platform.properties.FolderStorageProperties;
 import com.wcc.platform.repository.FileStorageRepository;
 import java.io.ByteArrayInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
-import java.util.List;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,17 +31,15 @@ import org.springframework.web.multipart.MultipartFile;
     name = "type",
     havingValue = "google",
     matchIfMissing = true)
-@SuppressWarnings({"PMD.LooseCoupling", "PMD.ExcessiveImports"})
 public class GoogleDriveFileStorageRepository implements FileStorageRepository {
 
-  private static final String APPLICATION_NAME = "WCC Backend";
-  private static final JsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
-  private static final List<String> SCOPES = Collections.singletonList(DriveScopes.DRIVE);
-  private static final String CREDS_FILE_PATH = "/credentials.json";
-  private static final String TOKENS_DIR_PATH = "tokens";
+  /**
+   * Characters a Drive file ID can contain. IDs stored by other storage types, such as absolute
+   * paths from local storage, never match.
+   */
+  private static final Pattern DRIVE_FILE_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
   private final Drive driveService;
-
   private final FolderStorageProperties folders;
 
   /** Constructor with dependencies. */
@@ -63,69 +49,13 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
     this.folders = folders;
   }
 
-  /** Spring constructor: builds Drive client and reads folders from properties. */
+  /** Spring constructor: builds the Drive client using service account credentials. */
   @Autowired
-  public GoogleDriveFileStorageRepository(final FolderStorageProperties folders)
+  public GoogleDriveFileStorageRepository(
+      final FolderStorageProperties folders, final GoogleDriveConfig googleDriveConfig)
       throws GeneralSecurityException, IOException {
-    final NetHttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
-    this.driveService =
-        new Drive.Builder(httpTransport, JSON_FACTORY, getCredentials(httpTransport))
-            .setApplicationName(APPLICATION_NAME)
-            .build();
+    this.driveService = GoogleDriveCredentialLoader.buildDriveService(googleDriveConfig);
     this.folders = folders;
-  }
-
-  /** Constructor that initializes the Google Drive service (no Spring). */
-  public GoogleDriveFileStorageRepository() throws GeneralSecurityException, IOException {
-    final NetHttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
-    this.driveService =
-        new Drive.Builder(httpTransport, JSON_FACTORY, getCredentials(httpTransport))
-            .setApplicationName(APPLICATION_NAME)
-            .build();
-    this.folders = new FolderStorageProperties();
-  }
-
-  /**
-   * Creates an authorized Credential object.
-   *
-   * @param httpTransport The network HTTP Transport.
-   * @return An authorized Credential object.
-   * @throws IOException If the credentials.json file cannot be found.
-   */
-  private static Credential getCredentials(final NetHttpTransport httpTransport)
-      throws IOException {
-    try (InputStream in =
-        GoogleDriveFileStorageRepository.class.getResourceAsStream(CREDS_FILE_PATH)) {
-      if (in == null) {
-        throw new FileNotFoundException("Resource not found: " + CREDS_FILE_PATH);
-      }
-      final var clientSecrets = GoogleClientSecrets.load(JSON_FACTORY, new InputStreamReader(in));
-      final String clientId = clientSecrets.getDetails().getClientId();
-      final String userKey = "user-" + (clientId == null ? "unknown" : clientId);
-
-      final var flow =
-          new GoogleAuthorizationCodeFlow.Builder(
-                  httpTransport, JSON_FACTORY, clientSecrets, SCOPES)
-              .setDataStoreFactory(new FileDataStoreFactory(new java.io.File(TOKENS_DIR_PATH)))
-              .setAccessType("offline")
-              .build();
-
-      final Credential credential = flow.loadCredential(userKey);
-      if (credential != null) {
-        log.info(
-            "Using existing Google Drive credentials from '{}' for clientId '{}'. "
-                + "No browser authorization needed.",
-            TOKENS_DIR_PATH,
-            clientId);
-        return credential;
-      }
-
-      log.info(
-          "No existing credentials found for clientId '{}'. Opening browser for authorization...",
-          clientId);
-      final LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
-      return new AuthorizationCodeInstalledApp(flow, receiver).authorize(userKey);
-    }
   }
 
   @Override
@@ -159,16 +89,20 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
           new InputStreamContent(contentType, new ByteArrayInputStream(fileData));
 
       final var file =
-          files().create(fileMetadata, mediaContent).setFields("id, name, webViewLink").execute();
+          files()
+              .create(fileMetadata, mediaContent)
+              .setSupportsAllDrives(true)
+              .setFields("id, name, webViewLink")
+              .execute();
 
       final var permission = new Permission().setType("anyone").setRole("reader");
 
-      permissions().create(file.getId(), permission).execute();
+      permissions().create(file.getId(), permission).setSupportsAllDrives(true).execute();
 
       return new FileStored(file.getId(), file.getWebViewLink());
     } catch (IOException e) {
       throw new PlatformInternalException(
-          "Failure to upload resources to google drive in respective folder id.", e);
+          "Failed to upload file", e);
     }
   }
 
@@ -180,40 +114,69 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
           file.getOriginalFilename(), file.getContentType(), file.getBytes(), folderId);
     } catch (IOException e) {
       throw new PlatformInternalException(
-          "Failure to upload resources to google drive in respective folder id.", e);
+          "Failed to upload file", e);
     }
   }
 
-  /** Deletes a file from Google Drive. */
+  /**
+   * Deletes a file from Google Drive.
+   *
+   * <p>Every Drive error, 404 included, is propagated: Drive also answers 404 when access to an
+   * existing file is lost. IDs that cannot be Drive IDs, such as legacy local storage paths, are
+   * skipped because no Drive file can exist for them.
+   *
+   * @param fileId the Drive file ID to delete
+   * @throws PlatformInternalException if Drive rejects the deletion or the request fails
+   */
   @Override
   public void deleteFile(final String fileId) {
+    if (StringUtils.isBlank(fileId) || !DRIVE_FILE_ID.matcher(fileId).matches()) {
+      log.info("Skipping Drive delete for a file ID that is not a Drive ID");
+      return;
+    }
     try {
-      files().delete(fileId).execute();
+      files().delete(fileId).setSupportsAllDrives(true).execute();
     } catch (IOException e) {
-      throw new PlatformInternalException("Failed to delete file from Google Drive", e);
+      throw new PlatformInternalException("Failed to delete file", e);
     }
   }
 
   /** Gets a file from Google Drive. */
-  public File getFile(final String fileId) {
+  public FileStorageItem getFile(final String fileId) {
     try {
-      return files().get(fileId).setFields("id, name, webViewLink").execute();
+      final var file =
+          files()
+              .get(fileId)
+              .setSupportsAllDrives(true)
+              .setFields("id, name, webViewLink")
+              .execute();
+      return new FileStorageItem(file.getId(), file.getName(), file.getWebViewLink());
     } catch (IOException e) {
-      throw new PlatformInternalException("Failed to get file from Google Drive", e);
+      throw new PlatformInternalException("Failed to get file", e);
     }
   }
 
   /** Lists files in Google Drive. */
-  public FileList listFiles(final int pageSize) {
+  public FileStoragePage listFiles(final int pageSize) {
     try {
-      return files()
-          .list()
-          .setPageSize(pageSize)
-          .setFields("nextPageToken, files(id, name, webViewLink)")
-          .execute();
+      final var fileList =
+          files()
+              .list()
+              .setSupportsAllDrives(true)
+              .setIncludeItemsFromAllDrives(true)
+              .setPageSize(pageSize)
+              .setFields("nextPageToken, files(id, name, webViewLink)")
+              .execute();
+
+      final var items =
+          fileList.getFiles().stream()
+              .map(f -> new FileStorageItem(f.getId(), f.getName(), f.getWebViewLink()))
+              .toList();
+
+      return new FileStoragePage(items, fileList.getNextPageToken());
     } catch (IOException e) {
-      log.error("Failed to list files from Google Drive", e);
-      throw new PlatformInternalException("Failed to list files from Google Drive", e);
+      log.error("Failed to list files", e);
+      throw new PlatformInternalException("Failed to list files", e);
     }
   }
 

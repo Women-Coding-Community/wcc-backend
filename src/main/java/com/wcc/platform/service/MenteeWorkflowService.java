@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicateApplicationException;
 import com.wcc.platform.domain.exceptions.MentorCapacityExceededException;
@@ -9,19 +10,25 @@ import com.wcc.platform.domain.exceptions.MentorNotFoundException;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentee;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
+import com.wcc.platform.domain.platform.mentorship.MenteeApplicationAdminResponse;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplicationResponse;
+import com.wcc.platform.domain.platform.mentorship.Mentor;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.repository.MenteeApplicationRepository;
 import com.wcc.platform.repository.MenteeRepository;
+import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.repository.MentorshipMatchRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,28 +39,77 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("PMD.ExcessiveImports")
 public class MenteeWorkflowService {
 
+  public static final String CYCLE_NOT_FOUND = "Cycle not found: ";
   private final MenteeApplicationRepository applicationRepository;
   private final MentorshipMatchRepository matchRepository;
   private final MentorshipCycleRepository cycleRepository;
   private final MenteeRepository menteeRepository;
   private final MentorshipService mentorshipService;
+  private final MentorRepository mentorRepository;
+  private final MentorshipMatchingService matchingService;
+
+  /**
+   * Find applications for admin view by cycle, statuses, and optionally mentor.
+   *
+   * @param cycleId the cycle ID
+   * @param statuses the list of statuses
+   * @param mentorId the optional mentor ID
+   * @return list of applications with mentee profile
+   */
+  public List<MenteeApplicationAdminResponse> getApplicationsForAdmin(
+      final Long cycleId, final List<ApplicationStatus> statuses, final Long mentorId) {
+
+    final List<MenteeApplication> applications =
+        mentorId != null
+            ? applicationRepository.findByCycleAndStatusesAndMentor(cycleId, statuses, mentorId)
+            : applicationRepository.findByCycleAndStatuses(cycleId, statuses);
+
+    final Set<Long> menteeIds =
+        applications.stream().map(MenteeApplication::getMenteeId).collect(Collectors.toSet());
+
+    final Map<Long, Mentee> menteeMap =
+        menteeRepository.findAllById(List.copyOf(menteeIds)).stream()
+            .collect(Collectors.toMap(Mentee::getId, Function.identity()));
+
+    return applications.stream()
+        .map(
+            app ->
+                new MenteeApplicationAdminResponse(
+                    app.getApplicationId(),
+                    app.getMenteeId(),
+                    menteeMap.get(app.getMenteeId()),
+                    app.getMentorId(),
+                    app.getStatus(),
+                    app.getMentorResponse(),
+                    app.getAppliedAt()))
+        .toList();
+  }
 
   /**
    * Admin approves a mentee application.
    *
    * @param applicationId the application ID
    * @return updated application
-   * @throws ApplicationNotFoundException if application not found
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication approveApplication(final Long applicationId) {
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
     if (application.getStatus() != ApplicationStatus.PENDING) {
       throw new ContentNotFoundException("No pending application with id " + applicationId);
     }
+
+    final Long mentorId = application.getMentorId();
+    final Mentor mentor =
+        mentorRepository
+            .findById(mentorId)
+            .orElseThrow(() -> new MentorNotFoundException("Mentor not found for id: " + mentorId));
 
     final MenteeApplication updated =
         applicationRepository.updateStatus(applicationId, ApplicationStatus.MENTOR_REVIEWING, null);
@@ -62,11 +118,19 @@ public class MenteeWorkflowService {
         "Application {} from mentee {} approved and to be reviewed by mentor {}",
         applicationId,
         application.getMenteeId(),
-        application.getMentorId());
+        mentorId);
+
+    final Long cycleId = application.getCycleId();
+    final MentorshipCycleEntity cycle =
+        cycleRepository
+            .findById(cycleId)
+            .orElseThrow(() -> new IllegalArgumentException(CYCLE_NOT_FOUND + cycleId));
 
     mentorshipService
         .getNotificationService()
         .sendApplicationUpdate(Optional.of(application), updated);
+
+    mentorshipService.getNotificationService().sendNewMenteesNotification(mentor, cycle);
 
     return updated;
   }
@@ -81,6 +145,9 @@ public class MenteeWorkflowService {
    * @throws ApplicationNotFoundException if application not found
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication rejectApplication(final Long applicationId, final String reason) {
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
@@ -118,13 +185,22 @@ public class MenteeWorkflowService {
    * @throws MentorCapacityExceededException if mentor at capacity
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication acceptApplication(
       final Long applicationId, final String mentorResponse) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
     validateApplicationCanBeAccepted(application);
-    checkMentorCapacity(application.getMentorId(), application.getCycleId());
+    final MentorshipCycleEntity cycle =
+        checkMentorCapacity(application.getMentorId(), application.getCycleId());
+
+    if (cycle.getMentorshipType() == MentorshipType.AD_HOC) {
+      matchingService.confirmMatch(applicationId);
+      return getApplicationOrThrow(applicationId);
+    }
 
     final MenteeApplication updated =
         applicationRepository.updateStatus(
@@ -153,6 +229,9 @@ public class MenteeWorkflowService {
    * @throws ApplicationNotFoundException if application not found
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication declineApplication(final Long applicationId, final String reason) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
@@ -180,17 +259,29 @@ public class MenteeWorkflowService {
   }
 
   /**
-   * Mentee withdraws (drops) an application.
+   * Mentee withdraws (drops) an application. Applications awaiting mentor action or team
+   * confirmation after mentor acceptance can be withdrawn; matched or otherwise terminal
+   * applications are left untouched.
    *
    * @param applicationId the application ID
    * @param reason reason for withdrawing
    * @return updated application
    * @throws ApplicationNotFoundException if application not found
+   * @throws ApplicationWithdrawNotAllowedException if the application is not awaiting mentor action
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication withdrawApplication(final Long applicationId, final String reason) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
+
+    final ApplicationStatus status = application.getStatus();
+    if (!status.isPendingMentorAction() && status != ApplicationStatus.MENTOR_ACCEPTED) {
+      throw new ApplicationWithdrawNotAllowedException(
+          "Application cannot be withdrawn in status: " + status);
+    }
 
     final MenteeApplication updated =
         applicationRepository.updateStatus(applicationId, ApplicationStatus.DROPPED, reason);
@@ -244,8 +335,7 @@ public class MenteeWorkflowService {
             app -> {
               final Mentee mentee = menteeMap.get(app.getMenteeId());
               if (mentee != null) {
-                return MenteeApplicationResponse.from(
-                    app, mentee.getFullName(), mentee.getNetwork(), mentee.getBio());
+                return MenteeApplicationResponse.from(app, mentee);
               }
               return MenteeApplicationResponse.from(app);
             })
@@ -274,11 +364,16 @@ public class MenteeWorkflowService {
    * @return the newly created application
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MenteeApplication assignMentor(
       final Long menteeId, final Long cycleId, final Long mentorId, final String notes) {
-    if (mentorshipService.getMentorRepository().findById(mentorId).isEmpty()) {
-      throw new MentorNotFoundException(mentorId);
-    }
+    final Mentor mentor =
+        mentorshipService
+            .getMentorRepository()
+            .findById(mentorId)
+            .orElseThrow(() -> new MentorNotFoundException(mentorId));
 
     final var existingApp =
         applicationRepository.findByMenteeMentorCycle(menteeId, mentorId, cycleId);
@@ -291,23 +386,7 @@ public class MenteeWorkflowService {
 
     checkMentorCapacity(mentorId, cycleId);
 
-    final var manualMatchApps =
-        applicationRepository.findByMenteeCycleAndStatusOrderByPriority(
-            menteeId, cycleId, ApplicationStatus.PENDING_MANUAL_MATCH);
-
-    final MenteeApplication manualMatchApp =
-        manualMatchApps.stream()
-            .findFirst()
-            .orElseThrow(
-                () ->
-                    new ContentNotFoundException(
-                        String.format(
-                            "No PENDING_MANUAL_MATCH application found for mentee %d in cycle %d",
-                            menteeId, cycleId)));
     final var reason = "Manual assignment by admin [" + notes + "]";
-
-    applicationRepository.updateStatus(
-        manualMatchApp.getApplicationId(), ApplicationStatus.REJECTED, reason);
 
     final MenteeApplication newApplication =
         MenteeApplication.builder()
@@ -315,23 +394,34 @@ public class MenteeWorkflowService {
             .mentorId(mentorId)
             .cycleId(cycleId)
             .priorityOrder(null)
-            .status(ApplicationStatus.PENDING)
+            .status(ApplicationStatus.MENTOR_REVIEWING)
             .applicationMessage(reason)
+            .whyMentor(reason)
             .build();
 
-    final MenteeApplication created = applicationRepository.create(newApplication);
+    try {
+      final MenteeApplication created = applicationRepository.create(newApplication);
+      log.info("Manually assigned mentor {} to mentee {} in cycle {}", mentorId, menteeId, cycleId);
 
-    log.info("Manually assigned mentor {} to mentee {} in cycle {}", mentorId, menteeId, cycleId);
+      final MentorshipCycleEntity cycle =
+          cycleRepository
+              .findById(cycleId)
+              .orElseThrow(() -> new IllegalArgumentException(CYCLE_NOT_FOUND + cycleId));
 
-    mentorshipService.getNotificationService().sendApplicationUpdate(Optional.empty(), created);
+      mentorshipService.getNotificationService().sendNewMenteesNotification(mentor, cycle);
 
-    return created;
+      mentorshipService.getNotificationService().sendApplicationUpdate(Optional.empty(), created);
+
+      return created;
+    } catch (DuplicateApplicationException ex) {
+      throw new ApplicationMenteeWorkflowException(ex.getMessage(), ex);
+    }
   }
 
   /**
    * Confirms that no match was found for a mentee in the manual match queue. Sets the
    * PENDING_MANUAL_MATCH application to NO_MATCH_FOUND status. This is a terminal state - no
-   * further actions possible for this mentee in this cycle.
+   * further actions are possible for this mentee in this cycle.
    *
    * @param menteeId the mentee ID
    * @param cycleId the cycle ID
@@ -387,11 +477,11 @@ public class MenteeWorkflowService {
     }
   }
 
-  private void checkMentorCapacity(final Long mentorId, final Long cycleId) {
+  private MentorshipCycleEntity checkMentorCapacity(final Long mentorId, final Long cycleId) {
     final MentorshipCycleEntity cycle =
         cycleRepository
             .findById(cycleId)
-            .orElseThrow(() -> new IllegalArgumentException("Cycle not found: " + cycleId));
+            .orElseThrow(() -> new IllegalArgumentException(CYCLE_NOT_FOUND + cycleId));
 
     final int currentMentees =
         matchRepository.countActiveMenteesByMentorAndCycle(mentorId, cycleId);
@@ -402,6 +492,8 @@ public class MenteeWorkflowService {
               "Mentor %d has reached maximum capacity (%d) for cycle %d",
               mentorId, cycle.getMaxMenteesPerMentor(), cycleId));
     }
+
+    return cycle;
   }
 
   /**
@@ -477,7 +569,7 @@ public class MenteeWorkflowService {
                 .applicationMessage("All mentor applications exhausted - requires manual matching")
                 .build();
 
-        applicationRepository.create(manualMatchApp);
+        final MenteeApplication created = applicationRepository.create(manualMatchApp);
 
         log.info(
             "Created PENDING_MANUAL_MATCH application for mentee {} in cycle {} "
@@ -485,9 +577,7 @@ public class MenteeWorkflowService {
             menteeId,
             cycleId);
 
-        mentorshipService
-            .getNotificationService()
-            .sendApplicationUpdate(Optional.empty(), manualMatchApp);
+        mentorshipService.getNotificationService().sendApplicationUpdate(Optional.empty(), created);
       }
     }
   }

@@ -1,12 +1,18 @@
 package com.wcc.platform.controller;
 
+import com.wcc.platform.configuration.security.RequiresRole;
+import com.wcc.platform.domain.auth.Permission;
 import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.domain.resource.ExternalProfilePictureRequest;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
+import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.MemberAccessService;
 import com.wcc.platform.service.ResourceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,16 +42,26 @@ import org.springframework.web.multipart.MultipartFile;
     name = "Platform: Mentorship Resources",
     description = "APIs for managing overall resources like profile pictures")
 @AllArgsConstructor
+@SuppressWarnings("PMD.ExcessiveImports")
 public class ResourceController {
 
   private final ResourceService resourceService;
+  private final AuthService authService;
+  private final MemberAccessService memberAccessService;
 
   /** Uploads a resource. */
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @Operation(summary = "Upload a resource")
+  @RequiresRole({
+    RoleType.ADMIN,
+    RoleType.LEADER,
+    RoleType.MENTORSHIP_ADMIN
+  })
+  @Operation(
+      summary = "Upload a resource",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<Resource> uploadResource(
-      @Parameter(description = "File to upload") @RequestParam("file") final MultipartFile file,
+      @Parameter(description = "File to upload") @RequestPart("file") final MultipartFile file,
       @Parameter(description = "Name of the resource") @RequestParam("name") final String name,
       @Parameter(description = "Description of the resource")
           @RequestParam(value = "description", required = false)
@@ -92,7 +109,10 @@ public class ResourceController {
 
   /** Deletes a resource. */
   @DeleteMapping("/{id}")
-  @Operation(summary = "Delete a resource")
+  @RequiresRole({RoleType.ADMIN, RoleType.LEADER, RoleType.MENTORSHIP_ADMIN})
+  @Operation(
+      summary = "Delete a resource",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteResource(
       @Parameter(description = "ID of the resource to delete") @PathVariable final UUID id) {
@@ -103,10 +123,14 @@ public class ResourceController {
 
   /** Saves a member's profile picture from an external URL. */
   @PostMapping("/member-profile-picture/link")
-  @Operation(summary = "Save a member's profile picture from an external URL")
+  @Operation(
+      summary = "Save a member's profile picture from an external URL",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<MemberProfilePicture> saveExternalProfilePicture(
       @Valid @RequestBody final ExternalProfilePictureRequest request) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), request.memberId(), Permission.USER_WRITE);
     final var profilePicture =
         resourceService.saveExternalProfilePicture(request.memberId(), request.externalUrl());
     return new ResponseEntity<>(profilePicture, HttpStatus.CREATED);
@@ -114,13 +138,17 @@ public class ResourceController {
 
   /** Uploads a member's profile picture. */
   @PostMapping(value = "/member-profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @Operation(summary = "Upload a member's profile picture")
+  @Operation(
+      summary = "Upload a member's profile picture",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<MemberProfilePicture> uploadMemberProfilePicture(
-      @Parameter(description = "Id of the member") @RequestParam final Long memberId,
-      @Parameter(description = "Profile picture file") @RequestParam("file")
-          final MultipartFile file) {
+      @Parameter(description = "Id of the member", in = ParameterIn.QUERY) @RequestParam("memberId")
+          final Long memberId,
+      @RequestPart("file") final MultipartFile file) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), memberId, Permission.USER_WRITE);
     final var profilePicture = resourceService.uploadMemberProfilePicture(memberId, file);
     return new ResponseEntity<>(profilePicture, HttpStatus.CREATED);
   }
@@ -138,11 +166,15 @@ public class ResourceController {
 
   /** Deletes a mentor's profile picture. */
   @DeleteMapping("/member-profile-picture/{memberId}")
-  @Operation(summary = "Delete a member's profile picture")
+  @Operation(
+      summary = "Delete a member's profile picture",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteMemberProfilePicture(
       @Parameter(description = "Id of the member") @PathVariable final Long memberId) {
 
+    memberAccessService.requireSelfOrPermission(
+        authService.getCurrentUser(), memberId, Permission.USER_WRITE);
     resourceService.deleteMemberProfilePicture(memberId);
     return ResponseEntity.noContent().build();
   }

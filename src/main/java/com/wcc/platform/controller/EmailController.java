@@ -1,5 +1,9 @@
 package com.wcc.platform.controller;
 
+import static com.wcc.platform.domain.auth.Permission.EMAIL_TEMPLATE_MANAGE;
+import static com.wcc.platform.domain.auth.Permission.SEND_EMAIL;
+
+import com.wcc.platform.configuration.security.RequiresPermission;
 import com.wcc.platform.domain.email.EmailRequest;
 import com.wcc.platform.domain.email.EmailResponse;
 import com.wcc.platform.domain.email.TemplateEmailRequest;
@@ -43,9 +47,11 @@ public class EmailController {
    * @return EmailResponse with the status of the email sending operation
    */
   @PostMapping("/send")
+  @RequiresPermission({SEND_EMAIL})
   @Operation(
       summary = "Send a single email",
-      description = "Sends an email to the specified recipient")
+      description = "Sends an email to the specified recipient",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ApiResponses({
     @ApiResponse(
         responseCode = "200",
@@ -71,9 +77,11 @@ public class EmailController {
    * @return list of EmailResponse objects with the status of each email
    */
   @PostMapping("/send/bulk")
+  @RequiresPermission(SEND_EMAIL)
   @Operation(
       summary = "Send multiple emails in bulk",
-      description = "Sends multiple emails to different recipients")
+      description = "Sends multiple emails to different recipients",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ApiResponses({
     @ApiResponse(
         responseCode = "200",
@@ -98,7 +106,11 @@ public class EmailController {
    * @return RenderedTemplate with the subject and body of the rendered template
    */
   @PostMapping("/template/preview")
-  @Operation(summary = "Preview an email template", description = "Renders an email template")
+  @RequiresPermission(EMAIL_TEMPLATE_MANAGE)
+  @Operation(
+      summary = "Preview an email template",
+      description = "Renders an email template",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ApiResponses({
     @ApiResponse(
         responseCode = "201",
@@ -121,24 +133,26 @@ public class EmailController {
   /**
    * API to send a single email using a template.
    *
-   * @param templateEmailRequest the email request containing recipient,
-   *                             template type and template parameters
+   * @param templateEmailRequest the email request containing recipient, template type and template
+   *     parameters
    * @return EmailResponse with the status of the email sending operation
    */
   @PostMapping("/template/send")
+  @RequiresPermission({EMAIL_TEMPLATE_MANAGE, SEND_EMAIL})
   @Operation(
       summary = "Send a single email using a template",
-      description = "Sends an email with a template to the specified recipient")
+      description = "Sends an email with a template to the specified recipient",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ApiResponses({
-      @ApiResponse(
-          responseCode = "200",
-          description = "Email sent successfully",
-          content =
-          @Content(
-              mediaType = "application/json",
-              schema = @Schema(implementation = EmailResponse.class))),
-      @ApiResponse(responseCode = "400", description = "Invalid email request", content = @Content),
-      @ApiResponse(responseCode = "500", description = "Failed to send email", content = @Content)
+    @ApiResponse(
+        responseCode = "200",
+        description = "Email sent successfully",
+        content =
+            @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = EmailResponse.class))),
+    @ApiResponse(responseCode = "400", description = "Invalid email request", content = @Content),
+    @ApiResponse(responseCode = "500", description = "Failed to send email", content = @Content)
   })
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<EmailResponse> sendTemplateEmail(
@@ -146,5 +160,4 @@ public class EmailController {
     final EmailResponse response = emailService.sendTemplateEmail(templateEmailRequest);
     return ResponseEntity.ok(response);
   }
-
 }

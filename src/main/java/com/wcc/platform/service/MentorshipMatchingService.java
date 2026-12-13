@@ -2,13 +2,16 @@ package com.wcc.platform.service;
 
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorCapacityExceededException;
+import com.wcc.platform.domain.exceptions.MentorNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorshipCycleClosedException;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.MatchStatus;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipMatch;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.repository.MenteeApplicationRepository;
+import com.wcc.platform.repository.MenteeRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.repository.MentorshipMatchRepository;
 import java.time.LocalDate;
@@ -17,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +37,7 @@ public class MentorshipMatchingService {
   private final MenteeApplicationRepository applicationRepository;
   private final MentorshipCycleRepository cycleRepository;
   private final MentorshipService mentorshipService;
-
+  private final MenteeRepository menteeRepository;
   /**
    * Confirm a match from an accepted application. This is typically done by mentorship team after
    * mentor acceptance.
@@ -45,15 +49,14 @@ public class MentorshipMatchingService {
    * @throws MentorCapacityExceededException if mentor at capacity
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MentorshipMatch confirmMatch(final Long applicationId) {
     final MenteeApplication application =
         applicationRepository
             .findById(applicationId)
             .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
-
-    validateApplicationCanBeMatched(application);
-    checkMentorCapacity(application.getMentorId(), application.getCycleId());
-    checkMenteeNotAlreadyMatched(application.getMenteeId(), application.getCycleId());
 
     final MentorshipCycleEntity cycle =
         cycleRepository
@@ -62,6 +65,10 @@ public class MentorshipMatchingService {
                 () ->
                     new MentorshipCycleClosedException(
                         "Cycle not found: " + application.getCycleId()));
+
+    validateApplicationCanBeMatched(application, cycle);
+    checkMentorCapacity(application.getMentorId(), application.getCycleId());
+    checkMenteeNotAlreadyMatched(application.getMenteeId(), application.getCycleId());
 
     final MentorshipMatch match =
         MentorshipMatch.builder()
@@ -89,6 +96,21 @@ public class MentorshipMatchingService {
     // Reject all other pending applications for this mentee in this cycle
     rejectOtherApplications(application.getMenteeId(), application.getCycleId(), applicationId);
 
+    final var mentor =
+        mentorshipService
+            .getMentorRepository()
+            .findById(application.getMentorId())
+            .orElseThrow(() -> new MentorNotFoundException(application.getMentorId()));
+
+    final var mentee =
+        menteeRepository
+            .findById(application.getMenteeId())
+            .orElseThrow(
+                () ->
+                    new IllegalArgumentException("Mentee not found: " + application.getMenteeId()));
+
+    mentorshipService.getNotificationService().sendPairingConfirmation(mentor, mentee, cycle);
+
     log.info(
         "Match confirmed: mentor {} with mentee {} for cycle {}",
         application.getMentorId(),
@@ -107,6 +129,9 @@ public class MentorshipMatchingService {
    * @throws IllegalArgumentException if match not found
    */
   @Transactional
+  @CacheEvict(
+      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
+      allEntries = true)
   public MentorshipMatch completeMatch(final Long matchId, final String notes) {
     final MentorshipMatch match = getMatchOrThrow(matchId);
 
@@ -127,6 +152,7 @@ public class MentorshipMatchingService {
             .totalSessions(match.getTotalSessions())
             .createdAt(match.getCreatedAt())
             .updatedAt(ZonedDateTime.now())
+            .completionNotes(notes)
             .build();
 
     final MentorshipMatch result = matchRepository.update(matchId, updated);
@@ -178,6 +204,7 @@ public class MentorshipMatchingService {
             .cancelledAt(ZonedDateTime.now())
             .createdAt(match.getCreatedAt())
             .updatedAt(ZonedDateTime.now())
+            .completionNotes(match.getCompletionNotes())
             .build();
 
     final MentorshipMatch result = matchRepository.update(matchId, updated);
@@ -251,6 +278,7 @@ public class MentorshipMatchingService {
             .cancelledAt(match.getCancelledAt())
             .createdAt(match.getCreatedAt())
             .updatedAt(ZonedDateTime.now())
+            .completionNotes(match.getCompletionNotes())
             .build();
 
     return matchRepository.update(matchId, updated);
@@ -264,11 +292,19 @@ public class MentorshipMatchingService {
         .orElseThrow(() -> new IllegalArgumentException("Match not found: " + matchId));
   }
 
-  private void validateApplicationCanBeMatched(final MenteeApplication application) {
-    if (application.getStatus() != ApplicationStatus.MENTOR_ACCEPTED) {
+  private void validateApplicationCanBeMatched(
+      final MenteeApplication application, final MentorshipCycleEntity cycle) {
+    final ApplicationStatus requiredStatus =
+        cycle.getMentorshipType() == MentorshipType.AD_HOC
+            ? ApplicationStatus.MENTOR_REVIEWING
+            : ApplicationStatus.MENTOR_ACCEPTED;
+
+    if (application.getStatus() != requiredStatus) {
       throw new IllegalStateException(
-          "Can only confirm matches from MENTOR_ACCEPTED applications, current status: "
-              + application.getStatus());
+          "Can only confirm matches from "
+              + requiredStatus.name()
+              + " applications, current status: "
+              + application.getStatus().name());
     }
   }
 

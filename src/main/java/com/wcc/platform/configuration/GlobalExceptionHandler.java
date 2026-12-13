@@ -3,26 +3,32 @@ package com.wcc.platform.configuration;
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonMappingException.Reference;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
+import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicatedException;
 import com.wcc.platform.domain.exceptions.EmailSendException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
 import com.wcc.platform.domain.exceptions.FeedbackNotFoundException;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
+import com.wcc.platform.domain.exceptions.InvalidCycleStatusTransitionException;
+import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
 import com.wcc.platform.domain.exceptions.InvalidProgramTypeException;
 import com.wcc.platform.domain.exceptions.InvalidTokenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.exceptions.MenteeNotSavedException;
 import com.wcc.platform.domain.exceptions.MenteeRegistrationLimitException;
+import com.wcc.platform.domain.exceptions.MentorCapacityExceededException;
 import com.wcc.platform.domain.exceptions.MentorNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorStatusException;
 import com.wcc.platform.domain.exceptions.MentorshipCycleClosedException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
+import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.exceptions.TemplateValidationException;
 import com.wcc.platform.repository.file.FileRepositoryException;
 import jakarta.validation.ConstraintViolationException;
@@ -30,6 +36,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,20 +46,26 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /** Global controller to handle all exceptions for the API. */
-@SuppressWarnings({"PMD.ExcessiveImports"})
+@Slf4j
 @RestControllerAdvice
+@SuppressWarnings("PMD.ExcessiveImports")
 public class GlobalExceptionHandler {
 
   /** Receive ContentNotFoundException and return {@link HttpStatus#NOT_FOUND}. */
   @ExceptionHandler({
     ContentNotFoundException.class,
+    CycleNotFoundException.class,
     NoSuchElementException.class,
     MemberNotFoundException.class,
     MentorNotFoundException.class,
     ApplicationNotFoundException.class,
-    FeedbackNotFoundException.class
+    FeedbackNotFoundException.class,
+    ResourceNotFoundException.class
   })
   @ResponseStatus(NOT_FOUND)
   public ResponseEntity<ErrorDetails> handleNotFoundException(
@@ -72,6 +85,7 @@ public class GlobalExceptionHandler {
   @ResponseStatus(INTERNAL_SERVER_ERROR)
   public ResponseEntity<ErrorDetails> handleInternalError(
       final RuntimeException ex, final WebRequest request) {
+    log.error("Internal error: {}", ex.getMessage(), ex);
     final var errorDetails =
         new ErrorDetails(
             INTERNAL_SERVER_ERROR.value(), ex.getMessage(), request.getDescription(false));
@@ -84,11 +98,13 @@ public class GlobalExceptionHandler {
    */
   @ExceptionHandler({
     InvalidProgramTypeException.class,
+    InvalidMentorshipTypeException.class,
     IllegalArgumentException.class,
-    TemplateValidationException.class
+    TemplateValidationException.class,
+    InvalidTokenException.class
   })
   @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ResponseEntity<ErrorDetails> handleProgramTypeError(
+  public ResponseEntity<ErrorDetails> handleBadRequest(
       final RuntimeException ex, final WebRequest request) {
     final var errorDetails =
         new ErrorDetails(
@@ -96,40 +112,31 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
   }
 
-  /** Receive {@link DataIntegrityViolationException} then return {@link HttpStatus#CONFLICT}. */
-  @ExceptionHandler(DataIntegrityViolationException.class)
+  /**
+   * Receive {@link DataIntegrityViolationException} and application withdrawals that are no longer
+   * allowed, then return {@link HttpStatus#CONFLICT}.
+   */
+  @ExceptionHandler({
+    MentorStatusException.class,
+    MentorCapacityExceededException.class,
+    InvalidCycleStatusTransitionException.class,
+    DataIntegrityViolationException.class,
+    DuplicatedException.class,
+    ApplicationWithdrawNotAllowedException.class
+  })
   @ResponseStatus(HttpStatus.CONFLICT)
-  public ResponseEntity<ErrorDetails> handleDataAccessException(
-      final DataIntegrityViolationException ex, final WebRequest request) {
-    final var errorDetails =
-        new ErrorDetails(
-            HttpStatus.CONFLICT.value(),
-            ex.getMostSpecificCause().getMessage(),
-            request.getDescription(false));
-    return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
-  }
+  public ResponseEntity<ErrorDetails> handleConflicts(
+      final Exception ex, final WebRequest request) {
+    String message = ex.getMessage();
+    if (ex instanceof DataIntegrityViolationException dive) {
+      log.warn("Data integrity violation: {}", dive.getMostSpecificCause().getMessage());
+      message = "The request conflicts with existing data";
+    } else if (ex instanceof DuplicatedException) {
+      message = "Record already exists: " + message;
+    }
 
-  /** Receive {@link DuplicatedException} subclasses and return {@link HttpStatus#CONFLICT}. */
-  @ExceptionHandler(DuplicatedException.class)
-  @ResponseStatus(HttpStatus.CONFLICT)
-  public ResponseEntity<ErrorDetails> handleRecordAlreadyExitsException(
-      final RuntimeException ex, final WebRequest request) {
     final var errorDetails =
-        new ErrorDetails(
-            HttpStatus.CONFLICT.value(),
-            "Record already exists: " + ex.getMessage(),
-            request.getDescription(false));
-    return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
-  }
-
-  /** Receive MentorStatusException and return {@link HttpStatus#CONFLICT}. */
-  @ExceptionHandler(MentorStatusException.class)
-  @ResponseStatus(HttpStatus.CONFLICT)
-  public ResponseEntity<ErrorDetails> handleMentorStatus(
-      final MentorStatusException ex, final WebRequest request) {
-    final var errorDetails =
-        new ErrorDetails(
-            HttpStatus.CONFLICT.value(), ex.getMessage(), request.getDescription(false));
+        new ErrorDetails(HttpStatus.CONFLICT.value(), message, request.getDescription(false));
     return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
   }
 
@@ -180,17 +187,6 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
   }
 
-  /** Return 400 Bad Request for InvalidTokenException. */
-  @ExceptionHandler(InvalidTokenException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public ResponseEntity<ErrorDetails> handleInvalidTokenException(
-      final InvalidTokenException ex, final WebRequest request) {
-    final var errorDetails =
-        new ErrorDetails(
-            HttpStatus.BAD_REQUEST.value(), ex.getMessage(), request.getDescription(false));
-    return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
-  }
-
   /** Return 403 Forbidden for ForbiddenException. */
   @ExceptionHandler(ForbiddenException.class)
   public ResponseEntity<ErrorDetails> handleForbiddenException(
@@ -200,6 +196,48 @@ public class GlobalExceptionHandler {
             HttpStatus.FORBIDDEN.value(), ex.getMessage(), request.getDescription(false));
 
     return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+  }
+
+  /** Return 400 Bad Request for MissingServletRequestPartException. */
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  public ResponseEntity<ErrorDetails> handleMissingServletRequestPartException(
+      final MissingServletRequestPartException ex, final WebRequest request) {
+    log.warn("Missing servlet request part error: {}", ex.getMessage(), ex);
+    final var errorDetails =
+        new ErrorDetails(
+            HttpStatus.BAD_REQUEST.value(),
+            "Required part '"
+                + ex.getRequestPartName()
+                + "' is not present. Please select a file to upload.",
+            request.getDescription(false));
+    return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+  }
+
+  /**
+   * Return 413 Payload Too Large when the upload exceeds the configured limit, or 400 Bad Request
+   * when the multipart body is malformed or the client dropped the connection mid-upload.
+   */
+  @ExceptionHandler({MaxUploadSizeExceededException.class, MultipartException.class})
+  public ResponseEntity<ErrorDetails> handleMultipartException(
+      final Exception ex, final WebRequest request) {
+    final HttpStatus status;
+    final String message;
+    if (MultipartErrorClassifier.isUploadSizeExceeded(ex)) {
+      log.warn("Multipart upload rejected: {}", ex.getMessage());
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      message = "Uploaded file exceeds the maximum allowed upload limit of 50MB";
+    } else if (MultipartErrorClassifier.isClientAbort(ex)) {
+      log.info("Multipart upload interrupted by the client: {}", ex.getMessage());
+      status = HttpStatus.BAD_REQUEST;
+      message = "The upload was interrupted before the file was fully received. Please try again.";
+    } else {
+      log.warn("Multipart request error: {}", ex.getMessage(), ex);
+      status = HttpStatus.BAD_REQUEST;
+      message = "Failed to process multipart upload request: " + ex.getMessage();
+    }
+    final var errorDetails =
+        new ErrorDetails(status.value(), message, request.getDescription(false));
+    return new ResponseEntity<>(errorDetails, status);
   }
 
   private String extractReadableMessage(final HttpMessageNotReadableException ex) {

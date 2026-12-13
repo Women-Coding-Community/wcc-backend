@@ -3,6 +3,7 @@ package com.wcc.platform.domain.platform.mentorship;
 import static com.wcc.platform.domain.platform.SocialNetworkType.GITHUB;
 import static com.wcc.platform.domain.platform.SocialNetworkType.LINKEDIN;
 import static com.wcc.platform.factories.SetupMentorFactories.createMentorTest;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.wcc.platform.domain.cms.attributes.CodeLanguage;
@@ -14,13 +15,16 @@ import com.wcc.platform.domain.cms.attributes.ProficiencyLevel;
 import com.wcc.platform.domain.cms.attributes.TechnicalArea;
 import com.wcc.platform.domain.cms.pages.mentorship.LongTermMentorship;
 import com.wcc.platform.domain.cms.pages.mentorship.MenteeSection;
+import com.wcc.platform.domain.cms.pages.mentorship.MentorAppliedFilters;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorMonthAvailability;
 import com.wcc.platform.domain.exceptions.InvalidMentorException;
 import com.wcc.platform.domain.platform.SocialNetwork;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
+import com.wcc.platform.utils.FiltersUtil;
 import java.time.Month;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class MentorDtoTest {
@@ -100,7 +104,7 @@ class MentorDtoTest {
             + "skills=null, spokenLanguages=[English, Spanish], bio=bio info,"
             + " menteeSection=null, feedbackSection=null, resources=null, "
             + "calendlyLink=null, acceptMale=null, acceptPromotion=null, "
-            + "isWomen=null)";
+            + "isWomen=null, meetingLink=null)";
 
     assertEquals(expected, mentor.toString());
   }
@@ -374,5 +378,47 @@ class MentorDtoTest {
     Mentor result = mentorDto.merge(mentorWithValue);
 
     assertEquals(true, result.getIsWomen());
+  }
+
+  @Test
+  @DisplayName(
+      "Given a mentor without a mentee section, when converting to DTO, "
+          + "then the DTO is created with a null mentee section")
+  void shouldConvertMentorWithoutMenteeSectionToDto() {
+    final Mentor mentorNoSection =
+        createMentorTest().toBuilder().menteeSection(null).build();
+
+    final MentorDto dto = mentorNoSection.toDto();
+
+    assertThat(dto.getMenteeSection()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given a mentor without a mentee section, when converting to DTO for an open cycle, "
+          + "then the DTO is created with a null mentee section")
+  void shouldConvertMentorWithoutMenteeSectionToDtoForCycle() {
+    final Mentor mentorNoSection =
+        createMentorTest().toBuilder().menteeSection(null).build();
+    final MentorshipCycle cycle = new MentorshipCycle(MentorshipType.AD_HOC, Month.JANUARY);
+
+    final MentorDto dto = mentorNoSection.toDto(cycle);
+
+    assertThat(dto.getMenteeSection()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given a mentor DTO without a mentee section, when applying a keyword filter that matches "
+          + "no name or text field, then the mentor is excluded without error")
+  void shouldApplyKeywordFilterToMentorWithoutMenteeSection() {
+    final MentorDto dto =
+        MentorDto.mentorDtoBuilder().fullName("Jane Doe").menteeSection(null).build();
+    final MentorAppliedFilters filters =
+        new MentorAppliedFilters("no-such-keyword", null, null, null, null, null);
+
+    final List<MentorDto> result = FiltersUtil.applyFilters(List.of(dto), filters);
+
+    assertThat(result).isEmpty();
   }
 }

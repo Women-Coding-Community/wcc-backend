@@ -5,8 +5,8 @@ plugins {
     pmd
     jacoco
 
-    id("org.springframework.boot") version "3.2.5"
-    id("io.spring.dependency-management") version "1.1.4"
+    id("org.springframework.boot") version "3.5.16"
+    id("io.spring.dependency-management") version "1.1.7"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("org.openapi.generator") version "7.4.0"
     id("org.sonarqube") version "6.3.1.5724"
@@ -52,21 +52,25 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.java-websocket:Java-WebSocket:1.5.7")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-aop")
+    implementation("org.springframework.boot:spring-boot-starter-cache")
+    implementation("com.github.ben-manes.caffeine:caffeine")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.postgresql:postgresql:42.7.2")
     implementation("org.flywaydb:flyway-core")
+    runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("com.h2database:h2:2.2.224")
 
     // Google Drive API
     implementation("com.google.api-client:google-api-client:2.8.1")
     implementation("com.google.oauth-client:google-oauth-client-jetty:1.34.1")
     implementation("com.google.apis:google-api-services-drive:v3-rev20230822-2.0.0")
+    implementation("com.google.auth:google-auth-library-oauth2-http:1.23.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.skyscreamer:jsonassert:1.5.3")
@@ -96,7 +100,6 @@ tasks {
             xml.required.set(true)  // Enable XML report for SonarQube
             html.required.set(true) // Keep HTML for local viewing
             csv.required.set(false) // Disable CSV to reduce clutter
-            html.outputLocation.set(layout.buildDirectory.dir("reports/jacoco/integration"))
         }
     }
 
@@ -130,6 +133,7 @@ tasks {
     }
 
     jacocoTestCoverageVerification {
+        dependsOn("jacocoTestReport", "jacocoIntegrationReport")
         executionData(
             fileTree(layout.buildDirectory.asFile.get()).include(
                 "jacoco/test.exec",
@@ -267,4 +271,3 @@ tasks.register("pmdAll") {
     description = "Runs all PMD checks (main, test, testInt)."
     dependsOn("pmdMain", "pmdTest", "pmdTestInt")
 }
-

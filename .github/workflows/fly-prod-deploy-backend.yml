@@ -15,16 +15,16 @@ jobs:
         java-version: [ '21' ]
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK ${{ matrix.java-version }}
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: ${{ matrix.java-version }}
 
       - name: Cache Gradle packages
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
@@ -33,11 +33,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build with Gradle (skip tests)
-        run: ./gradlew build -x test -x pmdMain -x pmdTest -x pmdTestInt
-        env:
-          DOCKER_HOST: "unix:///var/run/docker.sock"
-          TESTCONTAINERS_RYUK_DISABLED: "true"
+      # Tests, PMD and coverage run in ci.yml on every pull request; here we only check it compiles.
+      - name: Build jar with Gradle (no tests or checks)
+        run: ./gradlew bootJar
 
       - name: Deploy to Prod env
         uses: superfly/flyctl-actions/setup-flyctl@master

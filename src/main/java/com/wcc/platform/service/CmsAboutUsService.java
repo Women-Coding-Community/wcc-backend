@@ -10,12 +10,10 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
-import com.wcc.platform.domain.exceptions.ContentNotFoundException;
+import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
-import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.utils.PaginationUtil;
-import java.util.List;
 import org.springframework.stereotype.Service;
 
 /** CMS service responsible for simple pages. */
@@ -46,7 +44,7 @@ public class CmsAboutUsService {
       }
     }
 
-    throw new ContentNotFoundException(PageType.TEAM);
+    return pageRepository.getFallback(PageType.TEAM, TeamPage.class, objectMapper);
   }
 
   /**
@@ -58,33 +56,34 @@ public class CmsAboutUsService {
     final var pageOptional = pageRepository.findById(PageType.COLLABORATOR.getId());
 
     if (pageOptional.isPresent()) {
+      final CollaboratorPage page;
       try {
-        final var page = objectMapper.convertValue(pageOptional.get(), CollaboratorPage.class);
-        final var allCollaborators = page.collaborators();
-        final List<Member> pagCollaborators =
-            PaginationUtil.getPaginatedResult(allCollaborators, currentPage, pageSize);
-
-        final Pagination paginationRecord =
-            new Pagination(
-                allCollaborators.size(),
-                PaginationUtil.getTotalPages(allCollaborators, pageSize),
-                currentPage,
-                pageSize);
-
-        return new CollaboratorPage(
-            PageType.COLLABORATOR.getId(),
-            new PageMetadata(paginationRecord),
-            page.heroSection(),
-            page.section(),
-            page.contact(),
-            pagCollaborators);
-
+        page = objectMapper.convertValue(pageOptional.get(), CollaboratorPage.class);
       } catch (IllegalArgumentException e) {
         throw new PlatformInternalException(e.getMessage(), e);
       }
+
+      final var allCollaborators = page.collaborators();
+      final var pagCollaborators =
+          PaginationUtil.getPaginatedResult(allCollaborators, currentPage, pageSize);
+
+      final Pagination paginationRecord =
+          new Pagination(
+              allCollaborators.size(),
+              PaginationUtil.getTotalPages(allCollaborators, pageSize),
+              currentPage,
+              pageSize);
+
+      return new CollaboratorPage(
+          PageType.COLLABORATOR.getId(),
+          new PageMetadata(paginationRecord),
+          page.heroSection(),
+          page.section(),
+          page.contact(),
+          pagCollaborators);
     }
 
-    throw new ContentNotFoundException(PageType.COLLABORATOR);
+    return pageRepository.getFallback(PageType.COLLABORATOR, CollaboratorPage.class, objectMapper);
   }
 
   /**
@@ -103,7 +102,8 @@ public class CmsAboutUsService {
       }
     }
 
-    throw new ContentNotFoundException(PageType.CODE_OF_CONDUCT);
+    return pageRepository.getFallback(
+        PageType.CODE_OF_CONDUCT, CodeOfConductPage.class, objectMapper);
   }
 
   /**
@@ -122,7 +122,7 @@ public class CmsAboutUsService {
       }
     }
 
-    throw new ContentNotFoundException(PageType.ABOUT_US);
+    return pageRepository.getFallback(PageType.ABOUT_US, AboutUsPage.class, objectMapper);
   }
 
   /**
@@ -141,7 +141,7 @@ public class CmsAboutUsService {
       }
     }
 
-    throw new ContentNotFoundException(PageType.CELEBRATE_HER);
+    return pageRepository.getFallback(PageType.CELEBRATE_HER, CelebrateHerPage.class, objectMapper);
   }
 
   /**
@@ -160,6 +160,25 @@ public class CmsAboutUsService {
       }
     }
 
-    throw new ContentNotFoundException(PageType.PARTNERS);
+    return pageRepository.getFallback(PageType.PARTNERS, PartnersPage.class, objectMapper);
+  }
+
+  /**
+   * Find Volunteer page in DB and convert to Pojo VolunteerPage.
+   *
+   * @return Pojo VolunteerPage.
+   */
+  public VolunteerPage getVolunteer() {
+    final var page = pageRepository.findById(PageType.VOLUNTEER.getId());
+
+    if (page.isPresent()) {
+      try {
+        return objectMapper.convertValue(page.get(), VolunteerPage.class);
+      } catch (IllegalArgumentException e) {
+        throw new PlatformInternalException(e.getMessage(), e);
+      }
+    }
+
+    return pageRepository.getFallback(PageType.VOLUNTEER, VolunteerPage.class, objectMapper);
   }
 }

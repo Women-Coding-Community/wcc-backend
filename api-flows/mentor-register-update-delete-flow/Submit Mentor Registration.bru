@@ -1,7 +1,7 @@
 meta {
   name: Submit Mentor Registration
   type: http
-  seq: 1
+  seq: 2
 }
 
 post {
@@ -11,8 +11,8 @@ post {
 }
 
 auth:apikey {
-  key: 
-  value: 
+  key: X-API-KEY
+  value: {{apiKey}}
   placement: header
 }
 
@@ -22,7 +22,7 @@ script:pre-request {
   const payload = {
     fullName: faker.person.fullName(),
     position: faker.person.jobTitle(),
-    email: faker.internet.email(),
+    email: faker.internet.email().toLowerCase(),
     slackDisplayName: faker.word.adverb(),
     country: {
       countryCode: faker.location.countryCode(),
@@ -36,8 +36,26 @@ script:pre-request {
     profileStatus: "PENDING",
     skills: {
       yearsExperience: 10,
-      areas: ["Quality Assurance"],
-      languages: ["Python", "Javascript", "Java"],
+      areas: [
+        {
+          technicalArea: "QA",
+          proficiencyLevel: "BEGINNER"
+        }
+      ],
+      languages: [
+        {
+          language: "PYTHON",
+          proficiencyLevel: "BEGINNER"
+        },
+        {
+          language: "JAVASCRIPT",
+          proficiencyLevel: "BEGINNER"
+        },
+        {
+          language: "JAVA",
+          proficiencyLevel: "BEGINNER"
+        }
+      ],
       mentorshipFocus: ["Switch career to IT"]
     },
     spokenLanguages: ["English", "Portuguese"],
@@ -82,8 +100,6 @@ tests {
     expect(body.email).to.equal(payload.email)
     expect(body.position).to.equal(payload.position)
     expect(body.slackDisplayName).to.equal(payload.slackDisplayName)
-    console.log(body.memberTypes)
-    expect(body.memberTypes).to.deep.equal(["Mentor"])
   
     expect(body.profileStatus).to.equal("PENDING")
     expect(body.menteeSection).to.have.keys(

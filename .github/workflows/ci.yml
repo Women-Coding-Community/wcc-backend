@@ -12,8 +12,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -28,6 +28,20 @@ jobs:
             frontend:
               - 'admin-wcc-app/**'
 
+  migrations:
+    name: Flyway migration versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check for duplicate migration versions
+        run: ./scripts/check-migration-versions.sh
+
   backend:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
@@ -35,16 +49,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Cache Gradle packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches
@@ -73,7 +87,7 @@ jobs:
 
       - name: Upload coverage report
         if: success() || failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: jacoco-report
           path: build/reports/jacoco/test/html/
@@ -95,10 +109,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 'lts/*'
           cache: 'npm'
@@ -109,3 +123,43 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  bruno:
+    name: Bruno API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: api-flows/package-lock.json
+
+      - name: Install Bruno dependencies
+        working-directory: api-flows
+        run: npm ci
+
+      - name: Start test backend
+        run: docker compose -f docker/docker-compose.qa.yml up -d --build --wait springboot-app
+
+      - name: Run Bruno API flow
+        working-directory: api-flows
+        env:
+          BASE_URL: http://localhost:8080
+          API_KEY: local
+          ADMIN_EMAIL: admin@wcc.dev
+          ADMIN_PASSWORD: wcc-admin
+        run: npx bru run -r --env local --sandbox=developer
+
+      - name: Stop test containers
+        if: always()
+        run: docker compose -f docker/docker-compose.qa.yml down

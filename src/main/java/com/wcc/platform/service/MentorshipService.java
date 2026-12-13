@@ -7,11 +7,14 @@ import com.wcc.platform.domain.cms.pages.mentorship.MentorsPage;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorStatusException;
+import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentor;
 import com.wcc.platform.domain.platform.mentorship.MentorDto;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
@@ -20,7 +23,9 @@ import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.utils.FiltersUtil;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -49,7 +54,13 @@ public class MentorshipService {
   private final UserProvisionService userProvisionService;
   private final MemberProfilePictureRepository profilePicRepo;
   @Getter private final MentorshipNotificationService notificationService;
-  private final ResourceService resourceService;
+
+  private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
+    return filters != null
+        && filters.mentorshipTypes() != null
+        && !filters.mentorshipTypes().isEmpty()
+        && filters.mentorshipTypes().contains(MentorshipType.AD_HOC);
+  }
 
   /**
    * Create a mentor record.
@@ -59,8 +70,16 @@ public class MentorshipService {
   public Mentor create(final Mentor mentor) {
     final var existingMember = memberRepository.findByEmail(mentor.getEmail());
 
+    final var memberTypeMentor = MemberType.MENTOR;
+
     if (existingMember.isPresent()) {
-      final var existingMemberId = existingMember.get().getId();
+      final Member member = existingMember.get();
+      final var memberTypes = new ArrayList<>(member.getMemberTypes());
+      if (!memberTypes.contains(memberTypeMentor)) {
+        memberTypes.add(memberTypeMentor);
+      }
+
+      final var existingMemberId = member.getId();
       final var mentorWithExistingId =
           Mentor.mentorBuilder()
               .id(existingMemberId)
@@ -70,6 +89,7 @@ public class MentorshipService {
               .slackDisplayName(mentor.getSlackDisplayName())
               .country(mentor.getCountry())
               .city(mentor.getCity())
+              .memberTypes(memberTypes)
               .companyName(mentor.getCompanyName())
               .images(mentor.getImages())
               .network(mentor.getNetwork())
@@ -86,6 +106,7 @@ public class MentorshipService {
               .calendlyLink(mentor.getCalendlyLink())
               .acceptMale(mentor.getAcceptMale())
               .acceptPromotion(mentor.getAcceptPromotion())
+              .meetingLink(mentor.getMeetingLink())
               .build();
 
       return mentorRepository.create(mentorWithExistingId);
@@ -97,6 +118,9 @@ public class MentorshipService {
         throw new DuplicatedMemberException(mentorExists.get().getEmail());
       }
     }
+
+    mentor.setMemberTypes(List.of(memberTypeMentor));
+
     validateMentorCommitment(mentor);
     final var mentorCreated = mentorRepository.create(mentor);
     if (mentorRepository.findById(mentorCreated.getId()).isPresent()) {
@@ -115,7 +139,8 @@ public class MentorshipService {
       final MentorsPage mentorsPage, final MentorAppliedFilters filters) {
     final var currentCycle = getCurrentCycle();
 
-    final var mentors = FiltersUtil.applyFilters(getAllActiveMentors(currentCycle), filters);
+    final var cycleForConversion = isAdHocTypeFilter(filters) ? currentCycle : CLOSED_CYCLE;
+    final var mentors = FiltersUtil.applyFilters(getAllActiveMentors(cycleForConversion), filters);
 
     return mentorsPage.updateUpdate(
         currentCycle.toOpenCycleValue(), FiltersUtil.mentorshipAllFilters(), mentors);
@@ -204,6 +229,7 @@ public class MentorshipService {
         .calendlyLink(dto.getCalendlyLink())
         .acceptMale(dto.getAcceptMale())
         .acceptPromotion(dto.getAcceptPromotion())
+        .meetingLink(dto.getMeetingLink())
         .build();
   }
 
@@ -222,6 +248,7 @@ public class MentorshipService {
         .slackDisplayName(mentor.getSlackDisplayName())
         .country(mentor.getCountry())
         .city(mentor.getCity())
+        .memberTypes(mentor.getMemberTypes())
         .companyName(mentor.getCompanyName())
         .images(List.of(profilePicture.get()))
         .network(mentor.getNetwork())
@@ -238,6 +265,7 @@ public class MentorshipService {
         .calendlyLink(mentor.getCalendlyLink())
         .acceptMale(mentor.getAcceptMale())
         .acceptPromotion(mentor.getAcceptPromotion())
+        .meetingLink(mentor.getMeetingLink())
         .build();
   }
 
@@ -261,6 +289,21 @@ public class MentorshipService {
         resource.getDriveFileLink(),
         resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
         ImageType.DESKTOP);
+  }
+
+  /**
+   * Retrieve a single mentor by ID, enriched with their profile picture.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return MentorDto for the requested mentor
+   * @throws MemberNotFoundException if no mentor exists with the given ID
+   */
+  public MentorDto getMentorById(final Long mentorId) {
+    final Mentor mentor =
+        mentorRepository
+            .findById(mentorId)
+            .orElseThrow(() -> new MemberNotFoundException(mentorId));
+    return enrichWithProfilePicture(mentor.toDto());
   }
 
   /**
@@ -330,6 +373,45 @@ public class MentorshipService {
     notificationService.sendMentorRejectionEmail(rejectedMentor, rejectionReason);
 
     return rejectedMentor;
+  }
+
+  /**
+   * Ban a mentor by setting their profile status to BANNED.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return mentor with banned status
+   * @throws MemberNotFoundException if mentor is not found
+   * @throws MentorStatusException if mentor is already banned
+   */
+  public Mentor banMentor(final Long mentorId) {
+    return changeMentorStatus(mentorId, ProfileStatus.BANNED);
+  }
+
+  /**
+   * Disable a mentor by setting their profile status to DISABLED.
+   *
+   * @param mentorId mentor's unique identifier
+   * @return mentor with disabled status
+   * @throws MemberNotFoundException if mentor is not found
+   * @throws MentorStatusException if mentor is already disabled
+   */
+  public Mentor disableMentor(final Long mentorId) {
+    return changeMentorStatus(mentorId, ProfileStatus.DISABLED);
+  }
+
+  private Mentor changeMentorStatus(final Long mentorId, final ProfileStatus newStatus) {
+    final var mentor =
+        mentorRepository
+            .findById(mentorId)
+            .orElseThrow(() -> new MemberNotFoundException(mentorId));
+
+    if (mentor.getProfileStatus() == newStatus) {
+      throw new MentorStatusException(
+          "Mentor with ID " + mentorId + " is already "
+              + mentor.getProfileStatus().name().toLowerCase(Locale.ROOT));
+    }
+
+    return mentorRepository.updateProfileStatus(mentorId, newStatus);
   }
 
   private void validateMentorCommitment(final Mentor mentor) {

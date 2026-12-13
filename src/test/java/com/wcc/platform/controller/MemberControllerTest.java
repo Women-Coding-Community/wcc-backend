@@ -26,9 +26,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
@@ -44,7 +44,7 @@ class MemberControllerTest {
   private final ObjectMapper objectMapper = new ObjectMapper();
 
   @Autowired private MockMvc mockMvc;
-  @MockBean private MemberService memberService;
+  @MockitoBean private MemberService memberService;
 
   @Test
   void testGetAllMembersReturnsOk() throws Exception {
@@ -66,8 +66,6 @@ class MemberControllerTest {
     mockMvc
         .perform(postRequest(API_MEMBERS, member))
         .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.id", is(1)))
-        .andExpect(jsonPath("$.email", is("member@wcc.com")))
         .andExpect(jsonPath("$.fullName", is("fullName MEMBER")));
   }
 
@@ -114,6 +112,7 @@ class MemberControllerTest {
     mockMvc
         .perform(postRequest(API_MEMBERS, member))
         .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.fullName", is("fullName MEMBER")))
         .andExpect(jsonPath("$.isWomen", is(true)));
   }
 

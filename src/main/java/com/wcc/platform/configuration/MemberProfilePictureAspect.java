@@ -72,6 +72,10 @@ public class MemberProfilePictureAspect {
   /**
    * Saves the first image from the images list as a profile picture in the profile pictures table.
    *
+   * <p>If another writer, such as a concurrent upload, linked a picture first, the insert is
+   * skipped and the resource created here is removed. A plain insert would hit the unique
+   * constraint on {@code member_id} and abort the surrounding member transaction.
+   *
    * @param memberId the member's identifier
    * @param images the list of images provided in the member creation request
    */
@@ -108,8 +112,12 @@ public class MemberProfilePictureAspect {
               .resource(savedResource)
               .build();
 
-      profilePicRepo.create(profilePicture);
-      log.info("Successfully saved profile picture for member {}", memberId);
+      if (profilePicRepo.createIfAbsent(profilePicture)) {
+        log.info("Successfully saved profile picture for member {}", memberId);
+      } else {
+        resourceRepository.deleteById(savedResource.getId());
+        log.info("Member {} already has a profile picture, keeping the existing one", memberId);
+      }
     } catch (Exception e) {
       // Log error but don't fail member creation if profile picture save fails
       log.error("Failed to save profile picture for member {}: {}", memberId, e.getMessage(), e);

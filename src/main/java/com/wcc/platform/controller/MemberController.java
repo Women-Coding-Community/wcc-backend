@@ -1,7 +1,13 @@
 package com.wcc.platform.controller;
 
+import static com.wcc.platform.domain.auth.Permission.MEMBER_DELETE;
+import static com.wcc.platform.domain.auth.Permission.MEMBER_WRITE;
+
+import com.wcc.platform.configuration.security.RequiresPermission;
+import com.wcc.platform.configuration.security.RequiresRole;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.MemberDto;
+import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.service.MemberService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,20 +46,26 @@ public class MemberController {
    * @return List of all members.
    */
   @GetMapping("/members")
-  @Operation(summary = "API to retrieve a list of all members")
+  @RequiresRole({RoleType.ADMIN, RoleType.LEADER, RoleType.MENTORSHIP_ADMIN})
+  @Operation(
+      summary = "API to retrieve a list of all members",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<List<Member>> getAllMembers() {
     final List<Member> members = memberService.getAllMembers();
     return ResponseEntity.ok(members);
   }
-  
+
   /**
    * API to create member.
    *
    * @return Create a new member.
    */
   @PostMapping("/members")
-  @Operation(summary = "API to submit member registration")
+  @RequiresPermission(MEMBER_WRITE)
+  @Operation(
+      summary = "API to submit member registration",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<Member> createMember(@Valid @RequestBody final Member member) {
     return new ResponseEntity<>(memberService.createMember(member), HttpStatus.CREATED);
@@ -67,7 +79,10 @@ public class MemberController {
    * @return Updated member
    */
   @PutMapping("/members/{memberId}")
-  @Operation(summary = "API to update member data")
+  @RequiresPermission(MEMBER_WRITE)
+  @Operation(
+      summary = "API to update member data",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Member> updateMember(
       @PathVariable final Long memberId, @Valid @RequestBody final MemberDto memberDto) {
@@ -76,7 +91,10 @@ public class MemberController {
 
   /** Deletes a member. */
   @DeleteMapping("/members/{memberId}")
-  @Operation(summary = "Delete a member")
+  @RequiresPermission(MEMBER_DELETE)
+  @Operation(
+      summary = "Delete a member",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteMember(
       @Parameter(description = "ID of the member to delete") @PathVariable final Long memberId) {

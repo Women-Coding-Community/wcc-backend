@@ -12,28 +12,27 @@ import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.security.SecureRandom;
-import java.util.EnumSet;
-import java.util.Objects;
-import java.util.Locale;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service class for handling authentication-related operations. Provides methods for user
  * authentication, token management, and member retrieval.
  */
 @Service
-@RequiredArgsConstructor
 @SuppressWarnings("PMD.TooManyMethods")
 public class AuthService {
 
@@ -52,17 +51,43 @@ public class AuthService {
   private final MemberRepository memberRepository;
   private final PasswordEncoder passwordEncoder;
 
+  /**
+   * Hash verified against when no enabled account matches the email, so that the login response
+   * time does not reveal whether the account exists or is enabled.
+   */
+  private final String dummyHash;
+
   @Value("${security.token.ttl-minutes}")
   private int tokenTtlMinutes;
+
+  /**
+   * Creates the service and precomputes the dummy hash used to equalize login timing.
+   *
+   * @param userAccountRepository repository for user accounts
+   * @param userTokenRepository repository for issued tokens
+   * @param memberRepository repository for members
+   * @param passwordEncoder encoder used to hash and verify passwords
+   */
+  public AuthService(
+      final UserAccountRepository userAccountRepository,
+      final UserTokenRepository userTokenRepository,
+      final MemberRepository memberRepository,
+      final PasswordEncoder passwordEncoder) {
+    this.userAccountRepository = userAccountRepository;
+    this.userTokenRepository = userTokenRepository;
+    this.memberRepository = memberRepository;
+    this.passwordEncoder = passwordEncoder;
+    this.dummyHash = passwordEncoder.encode(generateToken());
+  }
 
   public Optional<UserAccount> findUserByEmail(final String email) {
     return userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
   }
 
   /**
-   * Updates the roles assigned to an existing user account, fully replacing existing roles.
-   * Callers may not modify their own roles. Non-ADMIN callers may only assign roles from the
-   * {@link #ASSIGNABLE_ROLES} allowlist and cannot target accounts with elevated roles.
+   * Updates the roles assigned to an existing user account, fully replacing existing roles. Callers
+   * may not modify their own roles. Non-ADMIN callers may only assign roles from the {@link
+   * #ASSIGNABLE_ROLES} allowlist and cannot target accounts with elevated roles.
    *
    * @param userId the ID of the user account to update
    * @param roles the new roles to assign
@@ -71,7 +96,7 @@ public class AuthService {
    * @throws ForbiddenException if the caller modifies their own roles, targets an elevated account,
    *     or assigns a role outside the permitted set
    */
-  @org.springframework.transaction.annotation.Transactional
+  @Transactional
   public UserAccount updateUserRoles(final Integer userId, final List<RoleType> roles) {
     final UserAccount userAccount =
         userAccountRepository
@@ -117,22 +142,25 @@ public class AuthService {
 
   /**
    * Authenticates a user based on the provided email and password and issues a token if successful.
-   * The token includes information such as issuance time and expiration time.
+   * Only one token is ever active per user: a per-user advisory lock serializes concurrent logins,
+   * and any previously issued token is revoked before the new one is created.
    *
    * @param email the email address of the user attempting to authenticate
    * @param password the plaintext password of the user attempting to authenticate
    * @return an {@code Optional<UserToken>} containing the issued token if authentication is
    *     successful, or an empty {@code Optional} if authentication fails
    */
+  @Transactional
   public Optional<UserToken> authenticateAndIssueToken(final String email, final String password) {
-    final Optional<UserAccount> userOpt = userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
-    if (userOpt.isEmpty()) {
+    final Optional<UserAccount> enabledUser =
+        userAccountRepository
+            .findByEmail(email.toLowerCase(Locale.ENGLISH))
+            .filter(UserAccount::isEnabled);
+    if (enabledUser.isEmpty()) {
+      passwordEncoder.matches(password, dummyHash);
       return Optional.empty();
     }
-    final UserAccount user = userOpt.get();
-    if (!user.isEnabled()) {
-      return Optional.empty();
-    }
+    final UserAccount user = enabledUser.get();
     if (!passwordEncoder.matches(password, user.getPasswordHash())) {
       return Optional.empty();
     }
@@ -166,6 +194,9 @@ public class AuthService {
   }
 
   private UserToken generateUserToken(final UserAccount user) {
+    userTokenRepository.lockUser(user.getId());
+    userTokenRepository.revokeAllForUser(user.getId());
+
     final String token = generateToken();
     final OffsetDateTime now = OffsetDateTime.now();
     final OffsetDateTime expires = now.plusMinutes(tokenTtlMinutes);
@@ -246,7 +277,7 @@ public class AuthService {
       return (UserAccount.User) principal;
     }
 
-    throw new ForbiddenException("Invalid authentication principal");
+    throw new ForbiddenException("Invalid authentication");
   }
 
   /**
@@ -283,6 +314,27 @@ public class AuthService {
       throw new ForbiddenException(
           String.format("Permission denied. Required all of: %s", Arrays.toString(permissions)));
     }
+  }
+
+  /**
+   * Grants access if the current user owns the resource (their memberId matches the given memberId)
+   * or holds at least one of the specified admin roles. Throws {@link ForbiddenException}
+   * otherwise.
+   *
+   * @param memberId the member ID of the resource being accessed
+   * @param adminRoles roles that bypass the ownership requirement
+   * @throws ForbiddenException if the user is neither the owner nor holds an admin role
+   */
+  public void requireSelfOrRoles(final Long memberId, final RoleType... adminRoles) {
+    final UserAccount.User currentUser = getCurrentUser();
+    if (currentUser.hasAnyRole(adminRoles)) {
+      return;
+    }
+    if (Objects.equals(currentUser.userAccount().getMemberId(), memberId)) {
+      return;
+    }
+    throw new ForbiddenException(
+        "Access denied. Must be the resource owner or hold one of: " + Arrays.toString(adminRoles));
   }
 
   /**
