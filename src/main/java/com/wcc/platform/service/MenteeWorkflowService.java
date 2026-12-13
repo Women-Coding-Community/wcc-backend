@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicateApplicationException;
 import com.wcc.platform.domain.exceptions.MentorCapacityExceededException;
@@ -258,12 +259,15 @@ public class MenteeWorkflowService {
   }
 
   /**
-   * Mentee withdraws (drops) an application.
+   * Mentee withdraws (drops) an application. Applications awaiting mentor action or team
+   * confirmation after mentor acceptance can be withdrawn; matched or otherwise terminal
+   * applications are left untouched.
    *
    * @param applicationId the application ID
    * @param reason reason for withdrawing
    * @return updated application
    * @throws ApplicationNotFoundException if application not found
+   * @throws ApplicationWithdrawNotAllowedException if the application is not awaiting mentor action
    */
   @Transactional
   @CacheEvict(
@@ -272,6 +276,12 @@ public class MenteeWorkflowService {
   public MenteeApplication withdrawApplication(final Long applicationId, final String reason) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
+
+    final ApplicationStatus status = application.getStatus();
+    if (!status.isPendingMentorAction() && status != ApplicationStatus.MENTOR_ACCEPTED) {
+      throw new ApplicationWithdrawNotAllowedException(
+          "Application cannot be withdrawn in status: " + status);
+    }
 
     final MenteeApplication updated =
         applicationRepository.updateStatus(applicationId, ApplicationStatus.DROPPED, reason);

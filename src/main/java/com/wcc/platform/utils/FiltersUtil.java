@@ -76,7 +76,8 @@ public final class FiltersUtil {
             && mentor.getCompanyName().toLowerCase(ENGLISH).contains(keyword))
         || (!StringUtils.isBlank(mentor.getBio())
             && mentor.getBio().toLowerCase(ENGLISH).contains(keyword))
-        || (!StringUtils.isEmpty(mentor.getMenteeSection().additional())
+        || (mentor.getMenteeSection() != null
+            && !StringUtils.isEmpty(mentor.getMenteeSection().additional())
             && mentor.getMenteeSection().additional().toLowerCase(ENGLISH).contains(keyword))
         || (!CollectionUtils.isEmpty(mentor.getSpokenLanguages())
             && mentor.getSpokenLanguages().stream()

@@ -12,6 +12,7 @@ import static org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
@@ -60,6 +61,19 @@ class GlobalExceptionHandlerTest {
 
   @Test
   @DisplayName(
+      "Given withdrawal is not allowed, when handling, then return CONFLICT with the message")
+  void shouldReturnConflictWhenWithdrawNotAllowed() {
+    var exception = new ApplicationWithdrawNotAllowedException("Cannot withdraw");
+
+    var response = globalExceptionHandler.handleConflicts(exception, webRequest);
+
+    var expectation = new ErrorDetails(CONFLICT.value(), "Cannot withdraw", DETAILS);
+    assertEquals(CONFLICT, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
       "Given validation errors, when handling MethodArgumentNotValidException, then return NOT_ACCEPTABLE with error messages")
   void shouldReturnNotAcceptableForMethodArgumentNotValidException() {
     var bindingResult = mock(BindingResult.class);
@@ -95,7 +109,8 @@ class GlobalExceptionHandlerTest {
 
   @Test
   @DisplayName(
-      "Given DataAccessException, when handling, then return CONFLICT with specific cause message")
+      "Given DataAccessException, when handling, then return CONFLICT with generic message"
+          + " without database details")
   void shouldReturnConflictForDataAccessException() {
     var rootCause = new RuntimeException("duplicate key value violates unique constraint");
     var exception =
@@ -103,7 +118,8 @@ class GlobalExceptionHandlerTest {
 
     var response = globalExceptionHandler.handleConflicts(exception, webRequest);
 
-    var expectation = new ErrorDetails(CONFLICT.value(), rootCause.getMessage(), DETAILS);
+    var expectation =
+        new ErrorDetails(CONFLICT.value(), "The request conflicts with existing data", DETAILS);
     assertEquals(CONFLICT, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }

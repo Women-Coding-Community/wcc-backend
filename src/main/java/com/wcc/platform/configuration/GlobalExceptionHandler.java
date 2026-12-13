@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicatedException;
@@ -109,20 +110,25 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
   }
 
-  /** Receive {@link DataIntegrityViolationException} then return {@link HttpStatus#CONFLICT}. */
+  /**
+   * Receive {@link DataIntegrityViolationException} and application withdrawals that are no longer
+   * allowed, then return {@link HttpStatus#CONFLICT}.
+   */
   @ExceptionHandler({
     MentorStatusException.class,
     MentorCapacityExceededException.class,
     InvalidCycleStatusTransitionException.class,
     DataIntegrityViolationException.class,
-    DuplicatedException.class
+    DuplicatedException.class,
+    ApplicationWithdrawNotAllowedException.class
   })
   @ResponseStatus(HttpStatus.CONFLICT)
   public ResponseEntity<ErrorDetails> handleConflicts(
       final Exception ex, final WebRequest request) {
     String message = ex.getMessage();
     if (ex instanceof DataIntegrityViolationException dive) {
-      message = dive.getMostSpecificCause().getMessage();
+      log.warn("Data integrity violation: {}", dive.getMostSpecificCause().getMessage());
+      message = "The request conflicts with existing data";
     } else if (ex instanceof DuplicatedException) {
       message = "Record already exists: " + message;
     }
