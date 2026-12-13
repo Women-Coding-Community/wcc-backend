@@ -259,8 +259,9 @@ public class MenteeWorkflowService {
   }
 
   /**
-   * Mentee withdraws (drops) an application. Only applications still awaiting mentor action can be
-   * withdrawn; matched or otherwise terminal applications are left untouched.
+   * Mentee withdraws (drops) an application. Applications awaiting mentor action or team
+   * confirmation after mentor acceptance can be withdrawn; matched or otherwise terminal
+   * applications are left untouched.
    *
    * @param applicationId the application ID
    * @param reason reason for withdrawing
@@ -276,9 +277,10 @@ public class MenteeWorkflowService {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
-    if (!application.getStatus().isPendingMentorAction()) {
+    final ApplicationStatus status = application.getStatus();
+    if (!status.isPendingMentorAction() && status != ApplicationStatus.MENTOR_ACCEPTED) {
       throw new ApplicationWithdrawNotAllowedException(
-          "Application cannot be withdrawn in status: " + application.getStatus());
+          "Application cannot be withdrawn in status: " + status);
     }
 
     final MenteeApplication updated =

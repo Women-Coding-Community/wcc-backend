@@ -30,6 +30,21 @@ class MenteeWorkflowWithdrawApplicationTest {
 
   @Test
   @DisplayName(
+      "Given application is MENTOR_ACCEPTED, when mentee withdraws it before confirmation, "
+          + "then it is marked as DROPPED")
+  void shouldAllowWithdrawWhenApplicationIsMentorAccepted() {
+    final MenteeApplication acceptedApp =
+        baseBuilder(APPLICATION_ID, 10L, 30L, 1).status(ApplicationStatus.MENTOR_ACCEPTED).build();
+    when(applicationRepository.findById(APPLICATION_ID)).thenReturn(Optional.of(acceptedApp));
+
+    service.withdrawApplication(APPLICATION_ID, WITHDRAW_REASON);
+
+    verify(applicationRepository)
+        .updateStatus(APPLICATION_ID, ApplicationStatus.DROPPED, WITHDRAW_REASON);
+  }
+
+  @Test
+  @DisplayName(
       "Given application is MATCHED, when mentee withdraws it, then it is rejected and "
           + "the status is not changed")
   void shouldRejectWithdrawWhenApplicationIsMatched() {
