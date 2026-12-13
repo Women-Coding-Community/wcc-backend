@@ -177,6 +177,26 @@ class PostgresMemberRepositoryTest {
   }
 
   @Test
+  @DisplayName("Given an existing member, when locking by id, then locks the row and returns true")
+  void shouldLockMemberById() {
+    Long memberId = 1L;
+    when(jdbc.queryForList("SELECT id FROM members WHERE id = ? FOR UPDATE", Long.class, memberId))
+        .thenReturn(List.of(memberId));
+
+    assertThat(repository.lockById(memberId)).isTrue();
+  }
+
+  @Test
+  @DisplayName("Given an unknown member, when locking by id, then returns false")
+  void shouldReturnFalseWhenLockingUnknownMember() {
+    Long memberId = 99L;
+    when(jdbc.queryForList("SELECT id FROM members WHERE id = ? FOR UPDATE", Long.class, memberId))
+        .thenReturn(List.of());
+
+    assertThat(repository.lockById(memberId)).isFalse();
+  }
+
+  @Test
   void testDeleteById() {
     Long memberId = 1L;
     when(jdbc.update(anyString(), eq(memberId))).thenReturn(1);

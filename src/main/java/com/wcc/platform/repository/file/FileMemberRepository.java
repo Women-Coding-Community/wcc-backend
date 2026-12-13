@@ -149,6 +149,11 @@ public class FileMemberRepository implements MemberRepository {
     // not implemented
   }
 
+  @Override
+  public boolean lockById(final Long memberId) {
+    return findById(memberId).isPresent();
+  }
+
   /**
    * Write list of members to file.
    *

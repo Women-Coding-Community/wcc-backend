@@ -50,11 +50,30 @@ class MemberProfilePictureAspectTest {
     final var memberWithImage = member.toBuilder().images(List.of(image)).build();
 
     when(resourceRepository.create(any())).thenReturn(resource);
+    when(profilePicRepo.createIfAbsent(any())).thenReturn(true);
 
     profilePictureAspect.afterMemberCreation(memberWithImage, 1L);
 
     verify(resourceRepository).create(any());
-    verify(profilePicRepo).create(any());
+    verify(profilePicRepo).createIfAbsent(any());
+    verify(resourceRepository, never()).deleteById(any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given another writer already linked a picture, when afterMemberCreation is called, then the"
+          + " new resource is removed and the existing picture is kept")
+  void shouldRemoveNewResourceWhenMemberAlreadyHasPicture() {
+    final var image = new Image("https://example.com/profile.jpg", "Profile", ImageType.DESKTOP);
+    final var memberWithImage = member.toBuilder().images(List.of(image)).build();
+
+    when(resourceRepository.create(any())).thenReturn(resource);
+    when(profilePicRepo.createIfAbsent(any())).thenReturn(false);
+
+    profilePictureAspect.afterMemberCreation(memberWithImage, 1L);
+
+    verify(resourceRepository).deleteById(resource.getId());
+    verify(profilePicRepo, never()).create(any());
   }
 
   @Test
@@ -67,7 +86,7 @@ class MemberProfilePictureAspectTest {
     profilePictureAspect.afterMemberCreation(memberWithoutImages, 1L);
 
     verify(resourceRepository, never()).create(any());
-    verify(profilePicRepo, never()).create(any());
+    verify(profilePicRepo, never()).createIfAbsent(any());
   }
 
   @Test
@@ -80,7 +99,7 @@ class MemberProfilePictureAspectTest {
     profilePictureAspect.afterMemberCreation(memberWithNullImages, 1L);
 
     verify(resourceRepository, never()).create(any());
-    verify(profilePicRepo, never()).create(any());
+    verify(profilePicRepo, never()).createIfAbsent(any());
   }
 
   @Test
@@ -94,7 +113,7 @@ class MemberProfilePictureAspectTest {
     profilePictureAspect.afterMemberCreation(memberWithEmptyUrl, 1L);
 
     verify(resourceRepository, never()).create(any());
-    verify(profilePicRepo, never()).create(any());
+    verify(profilePicRepo, never()).createIfAbsent(any());
   }
 
   @Test
@@ -108,11 +127,12 @@ class MemberProfilePictureAspectTest {
 
     when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
     when(resourceRepository.create(any())).thenReturn(resource);
+    when(profilePicRepo.createIfAbsent(any())).thenReturn(true);
 
     profilePictureAspect.afterMemberUpdate(memberWithImage, 1L);
 
     verify(resourceRepository).create(any());
-    verify(profilePicRepo).create(any());
+    verify(profilePicRepo).createIfAbsent(any());
   }
 
   @Test
@@ -143,6 +163,6 @@ class MemberProfilePictureAspectTest {
     profilePictureAspect.afterMemberCreation(memberWithImage, 1L);
 
     verify(resourceRepository).create(any());
-    verify(profilePicRepo, never()).create(any());
+    verify(profilePicRepo, never()).createIfAbsent(any());
   }
 }

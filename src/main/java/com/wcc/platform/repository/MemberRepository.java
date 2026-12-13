@@ -55,4 +55,12 @@ public interface MemberRepository extends CrudRepository<Member, Long> {
    * @return {@code true} if a member with this ID exists, {@code false} otherwise
    */
   boolean existsById(Long memberId);
+
+  /**
+   * Locks the member row for the duration of the current transaction.
+   *
+   * @param memberId the member's unique identifier
+   * @return {@code true} if the member exists and is now locked, {@code false} otherwise
+   */
+  boolean lockById(Long memberId);
 }

@@ -7,11 +7,15 @@ import com.wcc.platform.domain.cms.attributes.Country;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.MemberType;
+import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.domain.resource.MemberProfilePicture;
+import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.ResourceRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -99,5 +103,40 @@ class ResourceServiceIntegrationTest extends DefaultDatabaseSetup {
   void shouldThrowMemberNotFoundWhenMemberDoesNotExist() {
     assertThatThrownBy(() -> resourceService.saveExternalProfilePicture(999_999L, EXTERNAL_URL))
         .isInstanceOf(MemberNotFoundException.class);
+  }
+
+  @Test
+  @DisplayName(
+      "Given member with existing picture, "
+          + "when linking another picture if absent, "
+          + "then keeps the existing picture without a constraint error")
+  void shouldKeepExistingPictureWhenCreatingIfAbsent() {
+    var existing = resourceService.saveExternalProfilePicture(memberId, EXTERNAL_URL);
+    var otherResource =
+        resourceRepository.create(
+            Resource.builder()
+                .id(UUID.randomUUID())
+                .name("Other")
+                .description("")
+                .fileName("")
+                .contentType("")
+                .size(0L)
+                .driveFileLink("https://example.com/other.jpg")
+                .resourceType(ResourceType.PROFILE_PICTURE)
+                .build());
+
+    var inserted =
+        profilePicRepo.createIfAbsent(
+            MemberProfilePicture.builder()
+                .memberId(memberId)
+                .resourceId(otherResource.getId())
+                .build());
+
+    assertThat(inserted).isFalse();
+    assertThat(profilePicRepo.findByMemberId(memberId))
+        .get()
+        .extracting(MemberProfilePicture::getResourceId)
+        .isEqualTo(existing.getResourceId());
+    resourceRepository.deleteById(otherResource.getId());
   }
 }
