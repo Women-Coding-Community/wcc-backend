@@ -9,6 +9,7 @@ import com.google.api.services.drive.model.File;
 import com.google.api.services.drive.model.Permission;
 import com.wcc.platform.config.TestGoogleDriveConfig;
 import com.wcc.platform.properties.FolderStorageProperties;
+import com.wcc.platform.repository.FileStorageRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import java.io.IOException;
 import java.time.Duration;
@@ -22,9 +23,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@TestPropertySource(
+    properties = {
+      "storage.type=google",
+      "spring.main.allow-bean-definition-overriding=true"
+    })
 @Import({
   TestGoogleDriveConfig.class,
   com.wcc.platform.config.TestGoogleDriveRepositoryConfig.class
@@ -33,6 +40,8 @@ import org.springframework.test.context.ActiveProfiles;
 class GoogleDriveFileStorageRepositoryPerformanceTest extends DefaultDatabaseSetup {
 
   @Autowired private GoogleDriveFileStorageRepository googleDriveRepository;
+
+  @Autowired private FileStorageRepository fileStorageRepository;
 
   @Autowired private Drive mockDriveService;
 
@@ -56,6 +65,9 @@ class GoogleDriveFileStorageRepositoryPerformanceTest extends DefaultDatabaseSet
   @Test
   @DisplayName("Should upload file within acceptable time limit")
   void shouldUploadFileWithinTimeLimit() throws IOException {
+    assertThat(fileStorageRepository).isInstanceOf(GoogleDriveFileStorageRepository.class);
+    assertThat(fileStorageRepository).isSameAs(googleDriveRepository);
+
     // Given
     String fileName = "large-test-file.pdf";
     File mockFile = new File();
