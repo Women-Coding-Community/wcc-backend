@@ -1,13 +1,26 @@
 import { Box, Button, IconButton, Paper, TextField, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import { Controller, useFieldArray } from 'react-hook-form';
-import { FormSectionProps } from './types';
+import { ArrayPath, Control, Controller, FieldValues, Path, useFieldArray } from 'react-hook-form';
 
-export default function ResourcesSection({ control }: Pick<FormSectionProps, 'control'>) {
+interface ResourcesSectionProps<T extends FieldValues> {
+  control: Control<T>;
+}
+
+/**
+ * Renders the recommended books (multiline text) and resource links (title + URL) inputs.
+ * Shared by the Create and Edit mentor forms, which both store the fields as `books` and `links`.
+ *
+ * @param props the component props
+ * @param props.control the react-hook-form control of the hosting mentor form
+ * @returns the resources section
+ */
+export default function ResourcesSection<T extends FieldValues>({
+  control,
+}: ResourcesSectionProps<T>) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'links',
+    name: 'links' as ArrayPath<T>,
   });
 
   return (
@@ -17,7 +30,7 @@ export default function ResourcesSection({ control }: Pick<FormSectionProps, 'co
       </Typography>
 
       <Controller
-        name="books"
+        name={'books' as Path<T>}
         control={control}
         render={({ field }) => (
           <TextField
@@ -48,14 +61,14 @@ export default function ResourcesSection({ control }: Pick<FormSectionProps, 'co
       {fields.map((field, index) => (
         <Box key={field.id} sx={{ display: 'flex', gap: 1, mb: 2 }}>
           <Controller
-            name={`links.${index}.title`}
+            name={`links.${index}.title` as Path<T>}
             control={control}
             render={({ field }) => (
               <TextField {...field} label="Title" placeholder="Link title" sx={{ flex: 1 }} />
             )}
           />
           <Controller
-            name={`links.${index}.uri`}
+            name={`links.${index}.uri` as Path<T>}
             control={control}
             render={({ field }) => (
               <TextField {...field} label="URL" placeholder="https://..." sx={{ flex: 2 }} />
@@ -70,7 +83,7 @@ export default function ResourcesSection({ control }: Pick<FormSectionProps, 'co
       <Button
         size="small"
         startIcon={<AddIcon />}
-        onClick={() => append({ title: '', uri: '' })}
+        onClick={() => append({ title: '', uri: '' } as never)}
         fullWidth
         variant="outlined"
       >

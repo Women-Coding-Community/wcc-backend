@@ -17,6 +17,11 @@ const languageProficiencySchema = z.object({
   proficiencyLevel: z.string().min(1, 'Proficiency level is required'),
 });
 
+const linkSchema = z.object({
+  title: z.string().optional().default(''),
+  uri: z.string(),
+});
+
 export const mentorSchema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
   email: z.string().min(1, 'Email is required').email('Invalid email format'),
@@ -59,6 +64,8 @@ export const mentorSchema = z.object({
       })
     )
     .default([]),
+  books: z.string().optional().default(''),
+  links: z.array(linkSchema).default([]),
 });
 
 export type MentorFormData = z.input<typeof mentorSchema>;

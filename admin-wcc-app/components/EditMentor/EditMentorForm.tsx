@@ -12,6 +12,7 @@ import PersonalInfoSection from './PersonalInfoSection';
 import BioSection from './BioSection';
 import SkillsSection from './SkillsSection';
 import MentorshipAvailabilitySection from './MentorshipAvailabilitySection';
+import ResourcesSection from './ResourcesSection';
 import {
   getMentorById,
   getMentorProfilePicture,
@@ -351,6 +352,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
           setValue={setValue}
           adHocError={adHocWarning}
         />
+        <ResourcesSection control={control} />
       </Stack>
 
       <Box sx={{ mt: 3 }}>

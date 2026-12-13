@@ -13,6 +13,7 @@ import SkillsSection from './SkillsSection';
 import MentorshipSection from './MentorshipSection';
 import ImagesSection from './ImagesSection';
 import NetworkLinksSection from './NetworkLinksSection';
+import ResourcesSection from '@/components/EditMentor/ResourcesSection';
 
 const defaultValues: MentorFormData = {
   fullName: '',
@@ -35,6 +36,8 @@ const defaultValues: MentorFormData = {
   additionalInfo: '',
   images: [],
   network: [],
+  books: '',
+  links: [],
 };
 
 export default function CreateMentorForm() {
@@ -82,6 +85,15 @@ export default function CreateMentorForm() {
       availability: [],
       idealMentee: data.idealMentee.trim(),
       additional: (data.additionalInfo ?? '').trim(),
+    },
+    resources: {
+      books: (data.books ?? '')
+        .split('\n')
+        .map((b) => b.trim())
+        .filter(Boolean),
+      links: (data.links ?? [])
+        .map((link) => ({ title: (link.title ?? '').trim(), uri: link.uri.trim() }))
+        .filter((link) => link.uri !== ''),
     },
   });
 
@@ -136,6 +148,9 @@ export default function CreateMentorForm() {
           <MentorshipSection control={control} errors={errors} />
           <ImagesSection control={control} />
           <NetworkLinksSection control={control} />
+          <Grid size={12}>
+            <ResourcesSection control={control} />
+          </Grid>
           <Grid size={12}>
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 2 }}>
               <Button onClick={handleCancel} disabled={loading} size="large">
