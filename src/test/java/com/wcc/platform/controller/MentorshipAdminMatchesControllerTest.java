@@ -1,7 +1,7 @@
 package com.wcc.platform.controller;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.wcc.platform.factories.MockMvcRequestFactory.getRequest;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,9 +29,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Unit test for MentorshipAdminMatchesController. */
@@ -43,12 +43,13 @@ class MentorshipAdminMatchesControllerTest {
   private static final String API_ALL_CYCLES = "/api/platform/v1/admin/mentorship/cycles/all";
 
   @Autowired private MockMvc mockMvc;
-  @MockBean private MentorshipMatchingService matchingService;
-  @MockBean private MentorshipCycleRepository cycleRepository;
-  @MockBean private MentorshipRecommendationService recommendationService;
-  @MockBean private MenteeWorkflowService workflowService;
-  @MockBean private MentorshipCycleService cycleService;
-  @MockBean private AuthService authService;
+
+  @MockitoBean private MentorshipMatchingService matchingService;
+  @MockitoBean private MentorshipCycleRepository cycleRepository;
+  @MockitoBean private MentorshipRecommendationService recommendationService;
+  @MockitoBean private MenteeWorkflowService workflowService;
+  @MockitoBean private MentorshipCycleService cycleService;
+  @MockitoBean private AuthService authService;
 
   @Test
   @DisplayName("Given no year, when getting all cycles, then return 200 OK with all cycles")
@@ -92,11 +93,7 @@ class MentorshipAdminMatchesControllerTest {
 
     final var controller =
         new MentorshipAdminMatchesController(
-            matchingService,
-            cycleRepository,
-            recommendationService,
-            workflowService,
-            cycleService);
+            matchingService, cycleRepository, recommendationService, workflowService, cycleService);
     final var response = controller.createCycle(request);
 
     assertThat(response.getStatusCode().value()).isEqualTo(201);
