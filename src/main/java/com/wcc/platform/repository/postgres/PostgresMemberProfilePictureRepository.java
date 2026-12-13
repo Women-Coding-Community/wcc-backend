@@ -43,6 +43,16 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
     return profilePicture;
   }
 
+  /**
+   * Finds the profile picture linked to the given resource.
+   *
+   * <p>Only {@link EmptyResultDataAccessException} is mapped to an empty result, because it means
+   * no row exists. Other database errors, such as more than one row being returned, propagate to
+   * the caller instead of being hidden as a missing picture.
+   *
+   * @param resourceId the resource identifier
+   * @return the profile picture, or empty if no row exists for this resource
+   */
   @Override
   public Optional<MemberProfilePicture> findById(final UUID resourceId) {
     try {
@@ -50,11 +60,20 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
           jdbcTemplate.queryForObject(SELECT_BY_RESOURCE_ID, rowMapper, resourceId);
       return Optional.ofNullable(profilePicture);
     } catch (EmptyResultDataAccessException e) {
-      // No row for this resource id: genuinely absent, not a swallowed DB error.
       return Optional.empty();
     }
   }
 
+  /**
+   * Finds the profile picture of the given member.
+   *
+   * <p>Only {@link EmptyResultDataAccessException} is mapped to an empty result, because it means
+   * the member has no picture. Other database errors, such as duplicate rows for the member,
+   * propagate to the caller instead of being hidden as a missing picture.
+   *
+   * @param memberId the member identifier
+   * @return the profile picture, or empty if the member has none
+   */
   @Override
   public Optional<MemberProfilePicture> findByMemberId(final Long memberId) {
     try {
@@ -62,7 +81,6 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
           jdbcTemplate.queryForObject(SELECT_BY_MEMBER_ID, rowMapper, memberId);
       return Optional.ofNullable(profilePicture);
     } catch (EmptyResultDataAccessException e) {
-      // No row for this member: genuinely absent, not a swallowed DB error.
       return Optional.empty();
     }
   }
