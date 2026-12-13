@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.repository.MentorshipCycleRepository;
+import java.time.LocalDate;
+import java.time.Month;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
@@ -122,5 +125,37 @@ class MentorshipCycleRepositoryIntegrationTest extends MentorshipCycleIntegratio
     final List<MentorshipCycleEntity> cycles = cycleRepository.findByYear(9999);
 
     assertThat(cycles).isEmpty();
+  }
+
+  @Test
+  @DisplayName(
+      "Given a December cycle, when creating it and updating its status, "
+          + "then the database accepts it")
+  void shouldStoreAndUpdateCycleOutsideFebruaryToNovember() {
+    cycleRepository
+        .findByYearAndTypeAndMonth(Year.of(TEST_YEAR), MentorshipType.AD_HOC, Month.DECEMBER)
+        .ifPresent(cycle -> cycleRepository.deleteById(cycle.getCycleId()));
+
+    final MentorshipCycleEntity created =
+        cycleRepository.create(
+            MentorshipCycleEntity.builder()
+                .cycleYear(Year.of(TEST_YEAR))
+                .mentorshipType(MentorshipType.AD_HOC)
+                .cycleMonth(Month.DECEMBER)
+                .registrationStartDate(LocalDate.of(TEST_YEAR, 12, 1))
+                .registrationEndDate(LocalDate.of(TEST_YEAR, 12, 10))
+                .cycleStartDate(LocalDate.of(TEST_YEAR, 12, 15))
+                .status(CycleStatus.DRAFT)
+                .maxMenteesPerMentor(3)
+                .description("December cycle")
+                .build());
+
+    final MentorshipCycleEntity updated =
+        cycleRepository.updateStatus(created.getCycleId(), CycleStatus.OPEN);
+
+    assertThat(updated.getCycleMonth()).isEqualTo(Month.DECEMBER);
+    assertThat(updated.getStatus()).isEqualTo(CycleStatus.OPEN);
+
+    cycleRepository.deleteById(created.getCycleId());
   }
 }

@@ -20,7 +20,6 @@ import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
 import java.io.EOFException;
-import java.time.Month;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -302,32 +301,6 @@ class GlobalExceptionHandlerTest {
             BAD_REQUEST.value(),
             "Required part 'file' is not present. Please select a file to upload.",
             DETAILS);
-    assertEquals(BAD_REQUEST, response.getStatusCode());
-    assertEquals(expectation, response.getBody());
-  }
-
-  @Test
-  @DisplayName(
-      "Given malformed JSON with invalid mentorship cycle month, "
-          + "when handling, then return the cycle month validation message")
-  void shouldReturnCycleMonthValidationMessageForInvalidMonth() {
-    record CycleRequest(Month cycleMonth) {}
-
-    var invalidJson = "{\"cycleMonth\":\"JANUAR\"}";
-    var cause =
-        assertThrows(
-            InvalidFormatException.class,
-            () -> new ObjectMapper().readValue(invalidJson, CycleRequest.class));
-    var exception =
-        new HttpMessageNotReadableException(
-            "JSON parse error", cause, new MockHttpInputMessage(invalidJson.getBytes()));
-
-    var response =
-        globalExceptionHandler.handleHttpMessageNotReadableException(exception, webRequest);
-
-    var expectation =
-        new ErrorDetails(
-            BAD_REQUEST.value(), "Cycle month must be between February and November", DETAILS);
     assertEquals(BAD_REQUEST, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }

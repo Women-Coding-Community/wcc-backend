@@ -98,8 +98,7 @@ public class MentorshipCycleService {
             .cycleStartDate(request.cycleStartDate())
             .cycleEndDate(request.cycleEndDate())
             .status(CycleStatus.DRAFT)
-            .maxMenteesPerMentor(
-                request.maxMenteesPerMentor() != null ? request.maxMenteesPerMentor() : 5)
+            .maxMenteesPerMentor(request.maxMenteesPerMentor())
             .description(request.description())
             .build();
 
