@@ -56,6 +56,8 @@ public class AuthService {
   @Value("${security.token.ttl-minutes}")
   private int tokenTtlMinutes;
 
+  private String dummyHash;
+
   public Optional<UserAccount> findUserByEmail(final String email) {
     return userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
   }
@@ -130,13 +132,14 @@ public class AuthService {
   public Optional<UserToken> authenticateAndIssueToken(final String email, final String password) {
     final Optional<UserAccount> userOpt =
         userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
-    if (userOpt.isEmpty()) {
+    if (userOpt.isEmpty() || !userOpt.get().isEnabled()) {
+      if (dummyHash == null) {
+        dummyHash = passwordEncoder.encode(generateToken());
+      }
+      passwordEncoder.matches(password, dummyHash);
       return Optional.empty();
     }
     final UserAccount user = userOpt.get();
-    if (!user.isEnabled()) {
-      return Optional.empty();
-    }
     if (!passwordEncoder.matches(password, user.getPasswordHash())) {
       return Optional.empty();
     }

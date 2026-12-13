@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,6 +25,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -135,6 +137,21 @@ class AuthServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "Given the email is unknown, when authenticating, then the password is still verified against a dummy hash")
+  void shouldVerifyPasswordAgainstDummyHashWhenUserNotFound() {
+    String email = "notfound@example.com";
+    String password = "password123";
+
+    when(userAccountRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+    Optional<UserToken> result = authService.authenticateAndIssueToken(email, password);
+
+    assertThat(result).isEmpty();
+    verify(passwordEncoder).matches(eq(password), any());
+  }
+
+  @Test
   void testAuthenticateAndIssueTokenUserNotFoundReturnsEmpty() {
     String email = "notfound@example.com";
     String password = "password123";
@@ -158,6 +175,24 @@ class AuthServiceTest {
     Optional<UserToken> result = authService.authenticateAndIssueToken(email, password);
 
     assertTrue(result.isEmpty());
+  }
+
+  @Test
+  @DisplayName(
+      "Given the account is disabled, when authenticating, then the password is still verified against a dummy hash")
+  void shouldVerifyPasswordAgainstDummyHashWhenUserDisabled() {
+    String email = "disabled@example.com";
+    String password = "password123";
+
+    UserAccount userAccount = new UserAccount(1, 1L, email, "hash", List.of(RoleType.ADMIN), false);
+
+    when(userAccountRepository.findByEmail(email)).thenReturn(Optional.of(userAccount));
+
+    Optional<UserToken> result = authService.authenticateAndIssueToken(email, password);
+
+    assertThat(result).isEmpty();
+    verify(passwordEncoder).matches(eq(password), any());
+    verify(passwordEncoder, never()).matches(eq(password), eq("hash"));
   }
 
   @Test
