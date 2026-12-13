@@ -23,7 +23,9 @@ list_versions() {
   find "$MIGRATION_DIR" -type f -name 'V*__*.sql' -exec basename {} \; \
     | sed -nE 's/^V([0-9]+([._][0-9]+)*)__.*$/\1 &/p' \
     | awk '{
-        n = split($1, parts, /[._]/); v = ""
+        n = split($1, parts, /[._]/)
+        while (n > 1 && parts[n] + 0 == 0) n--
+        v = ""
         for (i = 1; i <= n; i++) if (parts[i] != "") v = v (v == "" ? "" : ".") (parts[i] + 0)
         print v, $2
       }' \
