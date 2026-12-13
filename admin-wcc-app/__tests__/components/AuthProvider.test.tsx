@@ -47,6 +47,26 @@ describe('AuthProvider', () => {
     });
   });
 
+  describe('Given a stored token that the server rejects on a public page', () => {
+    it('when /api/auth/me returns 401 on reset-password, then the token is cleared and the user is not redirected', async () => {
+      mockRouter.setCurrentUrl('/reset-password?token=reset-link-token');
+      mockGetStoredToken.mockReturnValue('revoked-token');
+      mockIsTokenExpired.mockReturnValue(false);
+      mockApiFetch.mockRejectedValue(httpError(401, '401 Unauthorized'));
+
+      render(
+        <AuthProvider>
+          <div>child</div>
+        </AuthProvider>
+      );
+
+      await waitFor(() => {
+        expect(mockClearToken).toHaveBeenCalled();
+      });
+      expect(mockRouter).toMatchObject({ asPath: '/reset-password?token=reset-link-token' });
+    });
+  });
+
   describe('Given a stored token and the backend is unavailable', () => {
     it('when /api/auth/me returns 500, then the token is kept and the user is not redirected', async () => {
       mockGetStoredToken.mockReturnValue('valid-token');

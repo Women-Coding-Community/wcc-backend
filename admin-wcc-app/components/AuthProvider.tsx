@@ -10,6 +10,9 @@ import {
   storeTokenExpiry,
 } from '@/lib/auth';
 
+/** Pages that must stay reachable without a session, so a stale token must not redirect away from them. */
+const PUBLIC_ROUTES = ['/login', '/reset-password'];
+
 interface Member {
   id?: string;
   fullName: string;
@@ -44,9 +47,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         })
         .catch((error: unknown) => {
           if (getErrorStatus(error) === 401) {
+            if (getStoredToken() !== token) return; // a newer login replaced the token
             clearToken();
             setToken(null);
-            router.push('/login');
+            if (!PUBLIC_ROUTES.includes(router.pathname)) {
+              router.replace('/login');
+            }
             return;
           }
           console.error('Failed to load the current user', error);
