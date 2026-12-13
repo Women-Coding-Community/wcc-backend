@@ -96,7 +96,8 @@ class GlobalExceptionHandlerTest {
 
   @Test
   @DisplayName(
-      "Given DataAccessException, when handling, then return CONFLICT with specific cause message")
+      "Given DataAccessException, when handling, then return CONFLICT with generic message"
+          + " without database details")
   void shouldReturnConflictForDataAccessException() {
     var rootCause = new RuntimeException("duplicate key value violates unique constraint");
     var exception =
@@ -104,7 +105,8 @@ class GlobalExceptionHandlerTest {
 
     var response = globalExceptionHandler.handleConflicts(exception, webRequest);
 
-    var expectation = new ErrorDetails(CONFLICT.value(), rootCause.getMessage(), DETAILS);
+    var expectation =
+        new ErrorDetails(CONFLICT.value(), "The request conflicts with existing data", DETAILS);
     assertEquals(CONFLICT, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }
