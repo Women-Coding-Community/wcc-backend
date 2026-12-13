@@ -10,6 +10,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -314,6 +316,59 @@ class MentorControllerTest {
         .andExpect(status().isConflict())
         .andExpect(
             jsonPath("$.message", is("Mentor with ID " + mentorId + " is already rejected")));
+  }
+
+  @Test
+  @DisplayName("Given missing rejection reason, when rejecting mentor, then returns 400")
+  void shouldReturnBadRequestWhenRejectionReasonIsMissing() throws Exception {
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.patch(API_MENTORS + "/1/reject")
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content("{}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message", is("reason: Rejection reason is required")));
+
+    verify(mentorshipService, never()).rejectMentor(any(), any());
+  }
+
+  @Test
+  @DisplayName("Given blank rejection reason, when rejecting mentor, then returns 400")
+  void shouldReturnBadRequestWhenRejectionReasonIsBlank() throws Exception {
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.patch(API_MENTORS + "/1/reject")
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content("{\"reason\": \" \"}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message", is("reason: Rejection reason is required")));
+
+    verify(mentorshipService, never()).rejectMentor(any(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given rejection reason exceeds 250 characters, when rejecting mentor, then returns 400")
+  void shouldReturnBadRequestWhenRejectionReasonExceeds250Characters() throws Exception {
+    String longReason = "a".repeat(251);
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.patch(API_MENTORS + "/1/reject")
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content(
+                    objectMapper.writeValueAsString(
+                        java.util.Map.of("reason", longReason))))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath(
+                "$.message",
+                is("reason: Rejection reason cannot exceed 250 characters")));
+
+    verify(mentorshipService, never()).rejectMentor(any(), any());
   }
 
   @Test
