@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.google.api.client.googleapis.json.GoogleJsonError;
@@ -27,6 +28,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -205,6 +209,18 @@ class GoogleDriveFileStorageRepositoryTest {
         .isInstanceOf(PlatformInternalException.class)
         .hasMessage("Failed to delete file")
         .hasCause(notFoundException);
+  }
+
+  @ParameterizedTest
+  @NullAndEmptySource
+  @ValueSource(strings = {"/app/data/folder-id/member_picture.jpeg", "data/images/photo.png"})
+  @DisplayName(
+      "Given a file ID that cannot be a Drive ID, when deleting file, "
+          + "then skip the Drive call because no Drive file can exist for it")
+  void shouldSkipDriveDeleteForNonDriveFileId(final String fileId) {
+    service.deleteFile(fileId);
+
+    verifyNoInteractions(driveServiceMock);
   }
 
   private GoogleJsonResponseException googleJsonResponseException(final int statusCode) {
