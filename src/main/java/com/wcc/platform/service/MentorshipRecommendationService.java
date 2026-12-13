@@ -7,7 +7,6 @@ import com.wcc.platform.domain.platform.mentorship.LanguageProficiency;
 import com.wcc.platform.domain.platform.mentorship.Mentee;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
 import com.wcc.platform.domain.platform.mentorship.Mentor;
-import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
 import com.wcc.platform.domain.platform.mentorship.recommendation.MenteeMatchSuggestion;
 import com.wcc.platform.domain.platform.mentorship.recommendation.MentorMatchSuggestion;
@@ -16,7 +15,6 @@ import com.wcc.platform.repository.MenteeApplicationRepository;
 import com.wcc.platform.repository.MenteeRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
-import java.time.Year;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -47,7 +45,7 @@ public class MentorshipRecommendationService {
    * @return recommendation response
    */
   public MentorshipRecommendationResponse getRecommendations() {
-    final var cycle = cycleRepository.findByYearAndType(Year.now(), MentorshipType.LONG_TERM);
+    final var cycle = cycleRepository.findOpenCycle();
     if (cycle.isEmpty()) {
       log.warn("No mentorship cycle found for recommendations");
       return new MentorshipRecommendationResponse(List.of(), List.of(), List.of());

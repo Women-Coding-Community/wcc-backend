@@ -1,7 +1,10 @@
 package com.wcc.platform.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.cms.attributes.CodeLanguage;
@@ -48,8 +51,52 @@ class MentorshipRecommendationServiceTest {
   @BeforeEach
   void setUp() {
     final var cycle = MentorshipCycleEntity.builder().cycleId(1L).build();
-    when(cycleRepository.findByYearAndType(Year.now(), MentorshipType.LONG_TERM))
-        .thenReturn(Optional.of(cycle));
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(cycle));
+  }
+
+  @Test
+  @DisplayName(
+      "Given an open AD_HOC cycle, when getRecommendations is called, "
+          + "then suggestions are computed for the open cycle")
+  void shouldUseOpenCycleForRecommendations() {
+    final var adHocCycle = MentorshipCycleEntity.builder().cycleId(2L).build();
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(adHocCycle));
+    Mentor mentor = SetupMentorFactories.createMentorTest(1L, "Mentor Open", "mentor@test.com");
+    Mentee mentee = SetupMenteeFactories.createMenteeTest(10L, "Mentee Open", "mentee@test.com");
+    when(mentorRepository.findMentorsWithAvailabilityForCycle(2L)).thenReturn(List.of(mentor));
+    when(menteeRepository.findUnmatchedMenteesForCycle(2L)).thenReturn(List.of(mentee));
+    when(applicationRepository.findByMenteeAndCycle(anyLong(), anyLong())).thenReturn(List.of());
+
+    MentorshipRecommendationResponse response = service.getRecommendations();
+
+    assertThat(response.matchedMentors()).hasSize(1);
+    assertThat(response.matchedMentors().getFirst().mentees()).hasSize(1);
+  }
+
+  @Test
+  @DisplayName(
+      "Given a long-term cycle spanning into the next year is open, "
+          + "when getRecommendations is called, "
+          + "then suggestions use that cycle without a year lookup")
+  void shouldUseOpenLongTermCycleSpanningYearBoundary() {
+    final var spanningCycle =
+        MentorshipCycleEntity.builder()
+            .cycleId(3L)
+            .cycleYear(Year.of(2026))
+            .mentorshipType(MentorshipType.LONG_TERM)
+            .build();
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(spanningCycle));
+    Mentor mentor = SetupMentorFactories.createMentorTest(1L, "Mentor Span", "mentor@test.com");
+    Mentee mentee = SetupMenteeFactories.createMenteeTest(10L, "Mentee Span", "mentee@test.com");
+    when(mentorRepository.findMentorsWithAvailabilityForCycle(3L)).thenReturn(List.of(mentor));
+    when(menteeRepository.findUnmatchedMenteesForCycle(3L)).thenReturn(List.of(mentee));
+    when(applicationRepository.findByMenteeAndCycle(anyLong(), anyLong())).thenReturn(List.of());
+
+    MentorshipRecommendationResponse response = service.getRecommendations();
+
+    assertThat(response.matchedMentors()).hasSize(1);
+    assertThat(response.matchedMentors().getFirst().mentees()).hasSize(1);
+    verify(cycleRepository, never()).findByYearAndType(any(), any());
   }
 
   @Test
