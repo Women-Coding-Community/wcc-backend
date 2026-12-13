@@ -1,7 +1,7 @@
 meta {
   name: GET list of members and verify that mentor is created
   type: http
-  seq: 2
+  seq: 3
 }
 
 get {
@@ -32,4 +32,8 @@ tests {
     mentor,
     `Mentor with id ${userId} should be present in mentors list`
   ).to.exist;
+
+  test("Created member has Mentor type", function() {
+    expect(mentor.memberTypes).to.deep.equal(["Mentor"]);
+  });
 }

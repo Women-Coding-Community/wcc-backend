@@ -6,8 +6,8 @@ import static com.wcc.platform.factories.SetupPagesFactories.createCodeOfConduct
 import static com.wcc.platform.factories.SetupPagesFactories.createCollaboratorPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createPartnersPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createTeamPageTest;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -20,12 +20,13 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
-import com.wcc.platform.domain.exceptions.ContentNotFoundException;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.factories.SetupPagesFactories;
 import com.wcc.platform.repository.PageRepository;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -44,10 +45,16 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetTeamGivenNotOnDatabaseThenThrowsException() {
-    var exception = assertThrows(ContentNotFoundException.class, service::getTeam);
+  void whenGetTeamNotInDatabaseThenReturnFallback() {
+    var teamPage = createTeamPageTest();
 
-    assertEquals("Content of Page TEAM not found", exception.getMessage());
+    when(pageRepository.getFallback(PageType.TEAM, TeamPage.class, objectMapper))
+        .thenReturn(teamPage);
+    when(pageRepository.findById(PageType.TEAM.getId())).thenReturn(Optional.empty());
+
+    var response = service.getTeam();
+
+    assertEquals(teamPage, response);
   }
 
   @Test
@@ -64,13 +71,16 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetCollaboratorNotInDatabase() {
-    var exception =
-        assertThrows(
-            ContentNotFoundException.class,
-            () -> service.getCollaborator(DEFAULT_CURRENT_PAGE, DEFAULT_PAGE_SIZE));
+  void whenGetCollaboratorNotInDatabaseThenReturnFallback() {
+    var collaboratorPage = createCollaboratorPageTest();
 
-    assertEquals("Content of Page COLLABORATOR not found", exception.getMessage());
+    when(pageRepository.getFallback(PageType.COLLABORATOR, CollaboratorPage.class, objectMapper))
+        .thenReturn(collaboratorPage);
+    when(pageRepository.findById(PageType.COLLABORATOR.getId())).thenReturn(Optional.empty());
+
+    var response = service.getCollaborator(DEFAULT_CURRENT_PAGE, DEFAULT_PAGE_SIZE);
+
+    assertEquals(collaboratorPage, response);
   }
 
   @Test
@@ -88,10 +98,52 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetPartnersNotInDatabase() {
-    var exception = assertThrows(ContentNotFoundException.class, service::getPartners);
+  @DisplayName(
+      "Given a collaborator page with one collaborator, when requesting a page beyond the total, "
+          + "then it should throw IllegalArgumentException")
+  void shouldThrowIllegalArgumentExceptionWhenCollaboratorPageExceedsTotalPages() {
+    var collaboratorPage = createCollaboratorPageTest();
+    var mapPage = new ObjectMapper().convertValue(collaboratorPage, Map.class);
 
-    assertEquals("Content of Page PARTNERS not found", exception.getMessage());
+    when(pageRepository.findById(PageType.COLLABORATOR.getId())).thenReturn(Optional.of(mapPage));
+    when(objectMapper.convertValue(anyMap(), eq(CollaboratorPage.class)))
+        .thenReturn(collaboratorPage);
+
+    assertThatThrownBy(
+            () -> service.getCollaborator(DEFAULT_CURRENT_PAGE + 1, DEFAULT_PAGE_SIZE))
+        .isExactlyInstanceOf(IllegalArgumentException.class)
+        .hasMessage(
+            "currentPage exceeds total pages. Total Pages: 1, Current Page: "
+                + (DEFAULT_CURRENT_PAGE + 1));
+  }
+
+  @Test
+  @DisplayName(
+      "Given a stored collaborator page that cannot be converted, when getting collaborators, "
+          + "then it should be reported as an internal error")
+  void shouldWrapCollaboratorConversionFailureInPlatformInternalException() {
+    var mapPage = Map.<String, Object>of("id", PageType.COLLABORATOR.getId());
+
+    when(pageRepository.findById(PageType.COLLABORATOR.getId())).thenReturn(Optional.of(mapPage));
+    when(objectMapper.convertValue(anyMap(), eq(CollaboratorPage.class)))
+        .thenThrow(new IllegalArgumentException("Invalid Json"));
+
+    assertThatThrownBy(() -> service.getCollaborator(DEFAULT_CURRENT_PAGE, DEFAULT_PAGE_SIZE))
+        .isExactlyInstanceOf(PlatformInternalException.class)
+        .hasMessage("Invalid Json");
+  }
+
+  @Test
+  void whenGetPartnersNotInDatabaseThenReturnFallback() {
+    var partnersPage = createPartnersPageTest();
+
+    when(pageRepository.getFallback(PageType.PARTNERS, PartnersPage.class, objectMapper))
+        .thenReturn(partnersPage);
+    when(pageRepository.findById(PageType.PARTNERS.getId())).thenReturn(Optional.empty());
+
+    var response = service.getPartners();
+
+    assertEquals(partnersPage, response);
   }
 
   @Test
@@ -108,10 +160,17 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetCodeOfConductNotInDatabase() {
-    var exception = assertThrows(ContentNotFoundException.class, service::getCodeOfConduct);
+  void whenGetCodeOfConductNotInDatabaseThenReturnFallback() {
+    var codeOfConductPage = createCodeOfConductPageTest();
 
-    assertEquals("Content of Page CODE_OF_CONDUCT not found", exception.getMessage());
+    when(pageRepository.getFallback(
+            PageType.CODE_OF_CONDUCT, CodeOfConductPage.class, objectMapper))
+        .thenReturn(codeOfConductPage);
+    when(pageRepository.findById(PageType.CODE_OF_CONDUCT.getId())).thenReturn(Optional.empty());
+
+    var response = service.getCodeOfConduct();
+
+    assertEquals(codeOfConductPage, response);
   }
 
   @Test
@@ -130,10 +189,16 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetAboutUsPageGivenNotStoredInDatabaseThenThrowsException() {
-    var exception = assertThrows(ContentNotFoundException.class, service::getAboutUs);
+  void whenGetAboutUsPageNotInDatabaseThenReturnFallback() {
+    var aboutUsPage = SetupPagesFactories.createAboutUsPageTest();
 
-    assertEquals("Content of Page ABOUT_US not found", exception.getMessage());
+    when(pageRepository.getFallback(PageType.ABOUT_US, AboutUsPage.class, objectMapper))
+        .thenReturn(aboutUsPage);
+    when(pageRepository.findById(PageType.ABOUT_US.getId())).thenReturn(Optional.empty());
+
+    var response = service.getAboutUs();
+
+    assertEquals(aboutUsPage, response);
   }
 
   @Test
@@ -150,10 +215,16 @@ class CmsServiceAboutUsTest {
   }
 
   @Test
-  void whenGetCelebrateHerPageGivenNotStoredInDatabaseThenThrowsException() {
-    var exception = assertThrows(ContentNotFoundException.class, service::getCelebrateHer);
+  void whenGetCelebrateHerPageNotInDatabaseThenReturnFallback() {
+    var celebrateHerPageTest = SetupPagesFactories.createCelebrateHerPageTest();
 
-    assertEquals("Content of Page CELEBRATE_HER not found", exception.getMessage());
+    when(pageRepository.getFallback(PageType.CELEBRATE_HER, CelebrateHerPage.class, objectMapper))
+        .thenReturn(celebrateHerPageTest);
+    when(pageRepository.findById(PageType.CELEBRATE_HER.getId())).thenReturn(Optional.empty());
+
+    var response = service.getCelebrateHer();
+
+    assertEquals(celebrateHerPageTest, response);
   }
 
   @Test

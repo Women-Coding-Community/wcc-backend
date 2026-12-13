@@ -18,10 +18,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-class MentorshipCycleServiceTest {
+class MentorshipCycleStatusTest {
 
   @Mock private MentorshipCycleRepository cycleRepository;
-
   private MentorshipCycleService cycleService;
 
   @BeforeEach
@@ -51,7 +50,7 @@ class MentorshipCycleServiceTest {
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
     when(cycleRepository.updateStatus(1L, CycleStatus.OPEN)).thenReturn(updated);
 
-    final MentorshipCycleEntity result = cycleService.updateStatus(1L, CycleStatus.OPEN);
+    final var result = cycleService.updateStatus(1L, CycleStatus.OPEN);
 
     assertThat(result.getStatus()).isEqualTo(CycleStatus.OPEN);
     verify(cycleRepository).updateStatus(1L, CycleStatus.OPEN);
@@ -65,7 +64,7 @@ class MentorshipCycleServiceTest {
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
     when(cycleRepository.updateStatus(1L, CycleStatus.CANCELLED)).thenReturn(updated);
 
-    final MentorshipCycleEntity result = cycleService.updateStatus(1L, CycleStatus.CANCELLED);
+    final var result = cycleService.updateStatus(1L, CycleStatus.CANCELLED);
 
     assertThat(result.getStatus()).isEqualTo(CycleStatus.CANCELLED);
   }
@@ -78,7 +77,7 @@ class MentorshipCycleServiceTest {
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
     when(cycleRepository.updateStatus(1L, CycleStatus.CLOSED)).thenReturn(updated);
 
-    final MentorshipCycleEntity result = cycleService.updateStatus(1L, CycleStatus.CLOSED);
+    final var result = cycleService.updateStatus(1L, CycleStatus.CLOSED);
 
     assertThat(result.getStatus()).isEqualTo(CycleStatus.CLOSED);
   }
@@ -92,7 +91,7 @@ class MentorshipCycleServiceTest {
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
     when(cycleRepository.updateStatus(1L, CycleStatus.IN_PROGRESS)).thenReturn(updated);
 
-    final MentorshipCycleEntity result = cycleService.updateStatus(1L, CycleStatus.IN_PROGRESS);
+    final var result = cycleService.updateStatus(1L, CycleStatus.IN_PROGRESS);
 
     assertThat(result.getStatus()).isEqualTo(CycleStatus.IN_PROGRESS);
   }
@@ -106,14 +105,15 @@ class MentorshipCycleServiceTest {
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
     when(cycleRepository.updateStatus(1L, CycleStatus.COMPLETED)).thenReturn(updated);
 
-    final MentorshipCycleEntity result = cycleService.updateStatus(1L, CycleStatus.COMPLETED);
+    final var result = cycleService.updateStatus(1L, CycleStatus.COMPLETED);
 
     assertThat(result.getStatus()).isEqualTo(CycleStatus.COMPLETED);
   }
 
   @Test
   @DisplayName(
-      "Given cycle in DRAFT status, when transitioning to IN_PROGRESS, then throw InvalidCycleStatusTransitionException")
+      "Given cycle in DRAFT status, when transitioning to IN_PROGRESS, then throw "
+          + "InvalidCycleStatusTransitionException")
   void shouldRejectDraftToInProgress() {
     final var cycle = cycleWithStatus(1L, CycleStatus.DRAFT);
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
@@ -128,7 +128,8 @@ class MentorshipCycleServiceTest {
 
   @Test
   @DisplayName(
-      "Given cycle in OPEN status, when transitioning to DRAFT, then throw InvalidCycleStatusTransitionException")
+      "Given cycle in OPEN status, when transitioning to DRAFT, then throw "
+          + "InvalidCycleStatusTransitionException")
   void shouldRejectOpenToDraft() {
     final var cycle = cycleWithStatus(1L, CycleStatus.OPEN);
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
@@ -141,7 +142,8 @@ class MentorshipCycleServiceTest {
 
   @Test
   @DisplayName(
-      "Given cycle in COMPLETED status, when transitioning to any status, then throw InvalidCycleStatusTransitionException")
+      "Given cycle in COMPLETED status, when transitioning to any status, then throw "
+          + "InvalidCycleStatusTransitionException")
   void shouldRejectAnyTransitionFromCompleted() {
     final var cycle = cycleWithStatus(1L, CycleStatus.COMPLETED);
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
@@ -153,7 +155,8 @@ class MentorshipCycleServiceTest {
 
   @Test
   @DisplayName(
-      "Given cycle in CANCELLED status, when transitioning to any status, then throw InvalidCycleStatusTransitionException")
+      "Given cycle in CANCELLED status, when transitioning to any status, then throw "
+          + "InvalidCycleStatusTransitionException")
   void shouldRejectAnyTransitionFromCancelled() {
     final var cycle = cycleWithStatus(1L, CycleStatus.CANCELLED);
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));
@@ -165,7 +168,8 @@ class MentorshipCycleServiceTest {
 
   @Test
   @DisplayName(
-      "Given cycle in OPEN status, when transitioning to same OPEN status, then throw InvalidCycleStatusTransitionException")
+      "Given cycle in OPEN status, when transitioning to same OPEN status, then throw "
+          + "InvalidCycleStatusTransitionException")
   void shouldRejectSameStatusTransition() {
     final var cycle = cycleWithStatus(1L, CycleStatus.OPEN);
     when(cycleRepository.findById(1L)).thenReturn(Optional.of(cycle));

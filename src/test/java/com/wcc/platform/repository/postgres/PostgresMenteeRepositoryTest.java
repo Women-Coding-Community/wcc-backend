@@ -16,7 +16,9 @@ import static org.mockito.Mockito.when;
 import com.wcc.platform.domain.cms.attributes.CodeLanguage;
 import com.wcc.platform.domain.cms.attributes.MentorshipFocusArea;
 import com.wcc.platform.domain.cms.attributes.TechnicalArea;
+import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.LanguageProficiency;
+import com.wcc.platform.domain.platform.mentorship.MatchStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentee;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
 import com.wcc.platform.repository.postgres.component.MemberMapper;
@@ -28,6 +30,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
@@ -37,6 +40,12 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 class PostgresMenteeRepositoryTest {
   private static final String SQL_GET_BY_ID = "SELECT * FROM mentees WHERE mentee_id = ?";
   private static final String SELECT_ALL_MENTEES = "SELECT * FROM mentees";
+  private static final String SQL_UNMATCHED_MENTEES =
+      "SELECT m.* FROM mentees m "
+          + "LEFT JOIN mentorship_matches mm ON m.mentee_id = mm.mentee_id "
+          + "AND mm.cycle_id = ? AND mm.match_status = ?::match_status "
+          + "WHERE m.mentees_profile_status = ? "
+          + "GROUP BY m.mentee_id HAVING COUNT(mm.match_id) = 0";
   private MemberMapper memberMapper;
   private MenteeMapper menteeMapper;
   private PostgresMenteeRepository repository;
@@ -135,5 +144,22 @@ class PostgresMenteeRepositoryTest {
     assertEquals(2, result.size());
     assertEquals(mentee1, result.get(0));
     assertEquals(mentee2, result.get(1));
+  }
+
+  @Test
+  @DisplayName(
+      "Given a cycle ID, when finding unmatched mentees, then it should bind all filter values")
+  void shouldBindFilterValuesWhenFindingUnmatchedMentees() {
+    final Long cycleId = 42L;
+
+    repository.findUnmatchedMenteesForCycle(cycleId);
+
+    verify(jdbc)
+        .query(
+            eq(SQL_UNMATCHED_MENTEES),
+            any(RowMapper.class),
+            eq(cycleId),
+            eq(MatchStatus.ACTIVE.getValue()),
+            eq(ProfileStatus.ACTIVE.getStatusId()));
   }
 }

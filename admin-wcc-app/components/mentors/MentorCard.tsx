@@ -8,6 +8,19 @@ interface MentorCardProps {
   mentor: MentorItem;
 }
 
+function statusColor(status?: string): 'success' | 'warning' | 'error' | 'default' {
+  switch (status) {
+    case 'ACTIVE':
+      return 'success';
+    case 'PENDING':
+      return 'warning';
+    case 'REJECTED':
+      return 'error';
+    default:
+      return 'default';
+  }
+}
+
 function prettyLocation(mentor: MentorItem): string {
   const parts = [mentor.city, mentor.country?.countryName || mentor.country?.countryCode].filter(
     Boolean
@@ -23,9 +36,18 @@ export default function MentorCard({ mentor }: MentorCardProps) {
           {(mentor.fullName || '?').substring(0, 1)}
         </Avatar>
         <Box sx={{ flex: 1 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {mentor.fullName}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {mentor.fullName}
+            </Typography>
+            {mentor.profileStatus && (
+              <Chip
+                label={mentor.profileStatus}
+                size="small"
+                color={statusColor(mentor.profileStatus)}
+              />
+            )}
+          </Box>
           <Typography variant="body2" color="text.secondary">
             {[mentor.position, mentor.companyName].filter(Boolean).join(' @ ')}
           </Typography>

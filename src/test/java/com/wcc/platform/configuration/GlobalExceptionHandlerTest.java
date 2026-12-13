@@ -13,8 +13,10 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
+import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
 import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
 import java.util.List;
+import java.time.Month;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -102,6 +104,19 @@ class GlobalExceptionHandlerTest {
 
   @Test
   @DisplayName(
+      "Given InvalidMentorshipTypeException, when handling, then return BAD_REQUEST")
+  void shouldReturnBadRequestForInvalidMentorshipTypeException() {
+    var exception = new InvalidMentorshipTypeException("Cycle type mismatch");
+
+    var response = globalExceptionHandler.handleProgramTypeError(exception, webRequest);
+
+    var expectation = new ErrorDetails(BAD_REQUEST.value(), "Cycle type mismatch", DETAILS);
+    assertEquals(BAD_REQUEST, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
       "Given malformed JSON with unknown field, "
           + "when handling, then return BAD_REQUEST with field context")
   void shouldReturnBadRequestForHttpMessageNotReadableException() {
@@ -157,6 +172,32 @@ class GlobalExceptionHandlerTest {
         globalExceptionHandler.handleHttpMessageNotReadableException(exception, webRequest);
 
     var expectation = new ErrorDetails(BAD_REQUEST.value(), cause.getMessage(), DETAILS);
+    assertEquals(BAD_REQUEST, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
+      "Given malformed JSON with invalid mentorship cycle month, "
+          + "when handling, then return the cycle month validation message")
+  void shouldReturnCycleMonthValidationMessageForInvalidMonth() {
+    record CycleRequest(Month cycleMonth) {}
+
+    var invalidJson = "{\"cycleMonth\":\"JANUAR\"}";
+    var cause =
+        assertThrows(
+            InvalidFormatException.class,
+            () -> new ObjectMapper().readValue(invalidJson, CycleRequest.class));
+    var exception =
+        new HttpMessageNotReadableException(
+            "JSON parse error", cause, new MockHttpInputMessage(invalidJson.getBytes()));
+
+    var response =
+        globalExceptionHandler.handleHttpMessageNotReadableException(exception, webRequest);
+
+    var expectation =
+        new ErrorDetails(
+            BAD_REQUEST.value(), "Cycle month must be between February and November", DETAILS);
     assertEquals(BAD_REQUEST, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }
