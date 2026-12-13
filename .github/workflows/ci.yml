@@ -28,6 +28,20 @@ jobs:
             frontend:
               - 'admin-wcc-app/**'
 
+  migrations:
+    name: Flyway migration versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check for duplicate migration versions
+        run: ./scripts/check-migration-versions.sh
+
   backend:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
