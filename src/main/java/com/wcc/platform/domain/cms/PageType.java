@@ -31,7 +31,8 @@ public enum PageType {
   COLLABORATOR("init-data/collaboratorPage.json", "page:COLLABORATORS"),
   CODE_OF_CONDUCT("init-data/codeOfConductPage.json", "page:CODE_OF_CONDUCT"),
   PARTNERS("init-data/partnersPage.json", "page:PARTNERS"),
-  PROGRAMMES("init-data/programmesPage.json", "page:PROGRAMMES");
+  PROGRAMMES("init-data/programmesPage.json", "page:PROGRAMMES"),
+  VOLUNTEER("init-data/volunteerPage.json", "page:VOLUNTEER");
 
   public static final String ID_PREFIX = "page:";
 

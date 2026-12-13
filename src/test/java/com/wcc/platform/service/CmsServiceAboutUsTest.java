@@ -6,6 +6,7 @@ import static com.wcc.platform.factories.SetupPagesFactories.createCodeOfConduct
 import static com.wcc.platform.factories.SetupPagesFactories.createCollaboratorPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createPartnersPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createTeamPageTest;
+import static com.wcc.platform.factories.SetupPagesFactories.createVolunteerPageTest;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -20,6 +21,7 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
+import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.factories.SetupPagesFactories;
 import com.wcc.platform.repository.PageRepository;
@@ -239,5 +241,53 @@ class CmsServiceAboutUsTest {
     var response = service.getCelebrateHer();
 
     assertEquals(celebrateHerPage, response);
+  }
+
+  @Test
+  @DisplayName(
+      "Given the volunteer page is not in the database, when getting the volunteer page, "
+          + "then it should return the volunteerPage.json fallback")
+  void shouldReturnVolunteerFallbackWhenNotInDatabase() {
+    var volunteerPage = createVolunteerPageTest(PageType.VOLUNTEER.getFileName());
+
+    when(pageRepository.findById(PageType.VOLUNTEER.getId())).thenReturn(Optional.empty());
+    when(pageRepository.getFallback(PageType.VOLUNTEER, VolunteerPage.class, objectMapper))
+        .thenReturn(volunteerPage);
+
+    var response = service.getVolunteer();
+
+    assertEquals(volunteerPage, response);
+  }
+
+  @Test
+  @DisplayName(
+      "Given the volunteer page is stored in the database, when getting the volunteer page, "
+          + "then it should return the converted database content")
+  void shouldReturnVolunteerFromDatabaseWhenPresent() {
+    var volunteerPage = createVolunteerPageTest(PageType.VOLUNTEER.getFileName());
+    var mapPage = new ObjectMapper().convertValue(volunteerPage, Map.class);
+
+    when(pageRepository.findById(PageType.VOLUNTEER.getId())).thenReturn(Optional.of(mapPage));
+    when(objectMapper.convertValue(anyMap(), eq(VolunteerPage.class))).thenReturn(volunteerPage);
+
+    var response = service.getVolunteer();
+
+    assertEquals(volunteerPage, response);
+  }
+
+  @Test
+  @DisplayName(
+      "Given a stored volunteer page that cannot be converted, when getting the volunteer page, "
+          + "then it should be reported as an internal error")
+  void shouldWrapVolunteerConversionFailureInPlatformInternalException() {
+    var mapPage = Map.<String, Object>of("id", PageType.VOLUNTEER.getId());
+
+    when(pageRepository.findById(PageType.VOLUNTEER.getId())).thenReturn(Optional.of(mapPage));
+    when(objectMapper.convertValue(anyMap(), eq(VolunteerPage.class)))
+        .thenThrow(new IllegalArgumentException("Invalid Json"));
+
+    assertThatThrownBy(service::getVolunteer)
+        .isExactlyInstanceOf(PlatformInternalException.class)
+        .hasMessage("Invalid Json");
   }
 }

@@ -5,6 +5,7 @@ import static com.wcc.platform.domain.cms.PageType.CELEBRATE_HER;
 import static com.wcc.platform.domain.cms.PageType.CODE_OF_CONDUCT;
 import static com.wcc.platform.domain.cms.PageType.COLLABORATOR;
 import static com.wcc.platform.domain.cms.PageType.PARTNERS;
+import static com.wcc.platform.domain.cms.PageType.VOLUNTEER;
 import static com.wcc.platform.factories.MockMvcRequestFactory.getRequest;
 import static com.wcc.platform.factories.SetupFactories.DEFAULT_CURRENT_PAGE;
 import static com.wcc.platform.factories.SetupFactories.DEFAULT_PAGE_SIZE;
@@ -12,6 +13,7 @@ import static com.wcc.platform.factories.SetupPagesFactories.createCelebrateHerP
 import static com.wcc.platform.factories.SetupPagesFactories.createCodeOfConductPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createCollaboratorPageTest;
 import static com.wcc.platform.factories.SetupPagesFactories.createPartnersPageTest;
+import static com.wcc.platform.factories.SetupPagesFactories.createVolunteerPageTest;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
@@ -47,6 +49,7 @@ class AboutControllerTest {
   private static final String API_PARTNERS = "/api/cms/v1/partners";
   private static final String API_COLLABORATORS = "/api/cms/v1/collaborators";
   private static final String API_CELEBRATE_HER = "/api/cms/v1/celebrateHer";
+  private static final String API_VOLUNTEER = "/api/cms/v1/volunteer";
   private static final String PAGINATION_COLLABORATORS =
       "?currentPage=" + DEFAULT_CURRENT_PAGE + "&pageSize=" + DEFAULT_PAGE_SIZE;
 
@@ -289,6 +292,38 @@ class AboutControllerTest {
         .andExpect(jsonPath("$.status", is(400)))
         .andExpect(jsonPath("$.message", is(message)))
         .andExpect(jsonPath("$.details", is("uri=/api/cms/v1/collaborators")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given the volunteer page is available, when requesting the volunteer endpoint, "
+          + "then it should return 200 with the volunteerPage.json content")
+  void testVolunteerOkResponse() throws Exception {
+    var fileName = VOLUNTEER.getFileName();
+    var expectedJson = FileUtil.readFileAsString(fileName);
+
+    when(service.getVolunteer()).thenReturn(createVolunteerPageTest(fileName));
+
+    mockMvc
+        .perform(getRequest(API_VOLUNTEER).contentType(APPLICATION_JSON))
+        .andExpect(status().isOk())
+        .andExpect(content().json(expectedJson));
+  }
+
+  @Test
+  @DisplayName(
+      "Given the volunteer page service fails internally, when requesting the volunteer endpoint, "
+          + "then it should return 500 with the error message")
+  void testVolunteerInternalError() throws Exception {
+    var internalError = new PlatformInternalException("internal Json", new RuntimeException());
+    when(service.getVolunteer()).thenThrow(internalError);
+
+    mockMvc
+        .perform(getRequest(API_VOLUNTEER).contentType(APPLICATION_JSON))
+        .andExpect(status().isInternalServerError())
+        .andExpect(jsonPath("$.status", is(500)))
+        .andExpect(jsonPath("$.message", is("internal Json")))
+        .andExpect(jsonPath("$.details", is("uri=/api/cms/v1/volunteer")));
   }
 
   @Test

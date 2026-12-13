@@ -1,0 +1,43 @@
+{
+  "id": "page:VOLUNTEER",
+  "heroSection": {
+    "title": "Volunteer with us"
+  },
+  "section": {
+    "description": "Volunteering with us is a wonderful way to make a difference, share your skills, and help empower women in tech. Whether you are experienced or just starting out, there are many ways to contribute."
+  },
+  "whySection": {
+    "title": "Why Volunteer With Us?",
+    "items": [
+      "Support Women in Tech: Help create an inclusive environment where women can thrive in technology.",
+      "Share Your Expertise: Use your knowledge and skills to mentor others, lead workshops, or support our events.",
+      "Build Connections: Join a network of like-minded individuals who are passionate about making a positive impact.",
+      "Develop New Skills: Gain valuable experience in teaching, mentoring, event planning, and more."
+    ]
+  },
+  "opportunities": {
+    "title": "Volunteer Opportunities At A Glance",
+    "items": [
+      "Organisational Skills: Assist in organizing meetups, online tech events, and other community activities.",
+      "Show Off Your Tech Skills: Collaborate with us to build our new platform or enhance features on our existing website.",
+      "Enhance Your Writing Skills: Contribute to our content creation efforts, while connecting with others who share your passion for positive change.",
+      "Develop Your Speaking Skills: Share your insights with the community through talks or presentations, with support offered if needed."
+    ]
+  },
+  "kickstartSection": {
+    "title": "Kickstart Your Volunteer Journey",
+    "description": "Start with the Volunteer's Pocketbook, a guide to get you started as a WCC volunteer.",
+    "link": {
+      "label": "Volunteer's Pocketbook",
+      "uri": "https://docs.google.com/document/d/1Yoo9zYi3b38BIka9bfJbjcufLI3RWhmSRK5cDm3aEvg"
+    }
+  },
+  "signUpSection": {
+    "title": "Come Volunteer With Us",
+    "description": "Fill in our volunteer form, then join the #i_want_to_help channel on Slack to say hello.",
+    "link": {
+      "label": "Volunteer form",
+      "uri": "https://docs.google.com/forms/d/e/1FAIpQLSew81KejeMqOhgb5-D5nTWWL3jHfkfG1VBpMBX6IXk1m-9YMw/viewform"
+    }
+  }
+}
