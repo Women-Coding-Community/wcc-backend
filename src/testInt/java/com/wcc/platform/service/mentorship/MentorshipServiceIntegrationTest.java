@@ -268,6 +268,45 @@ class MentorshipServiceIntegrationTest extends DefaultDatabaseSetup {
     memberRepository.deleteById(createdMentor.getId());
   }
 
+  @Test
+  @DisplayName(
+      "Given active mentor in database, when banMentor is called, then mentor status"
+          + " should be BANNED in database")
+  void shouldBanMentorInDatabase() {
+    var mentor = createMentorTestWithoutImages(8L, "mentor to ban", "ban@domain.com");
+    cleanupMentor(mentor);
+    var createdMentor = repository.create(mentor);
+    repository.updateProfileStatus(createdMentor.getId(), ProfileStatus.ACTIVE);
+
+    var result = service.banMentor(createdMentor.getId());
+
+    assertThat(result.getProfileStatus()).isEqualTo(ProfileStatus.BANNED);
+    assertThat(repository.findById(createdMentor.getId()))
+        .hasValueSatisfying(m -> assertThat(m.getProfileStatus()).isEqualTo(ProfileStatus.BANNED));
+
+    cleanupMentor(createdMentor);
+  }
+
+  @Test
+  @DisplayName(
+      "Given active mentor in database, when disableMentor is called, then mentor status"
+          + " should be DISABLED in database")
+  void shouldDisableMentorInDatabase() {
+    var mentor = createMentorTestWithoutImages(9L, "mentor to disable", "disable@domain.com");
+    cleanupMentor(mentor);
+    var createdMentor = repository.create(mentor);
+    repository.updateProfileStatus(createdMentor.getId(), ProfileStatus.ACTIVE);
+
+    var result = service.disableMentor(createdMentor.getId());
+
+    assertThat(result.getProfileStatus()).isEqualTo(ProfileStatus.DISABLED);
+    assertThat(repository.findById(createdMentor.getId()))
+        .hasValueSatisfying(
+            m -> assertThat(m.getProfileStatus()).isEqualTo(ProfileStatus.DISABLED));
+
+    cleanupMentor(createdMentor);
+  }
+
   private void cleanupMentor(final Mentor mentor) {
     if (mentor != null && mentor.getId() != null) {
       profilePicRepository.deleteByMemberId(mentor.getId());
