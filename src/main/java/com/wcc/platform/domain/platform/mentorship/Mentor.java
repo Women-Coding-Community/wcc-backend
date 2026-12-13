@@ -131,7 +131,8 @@ public class Mentor extends Member {
    */
   public MentorDto toDto(final MentorshipCycle mentorshipCycle) {
     return buildFromMentor(this)
-        .menteeSection(menteeSection.toDtoForCycle(mentorshipCycle))
+        .menteeSection(
+            menteeSection == null ? null : menteeSection.toDtoForCycle(mentorshipCycle))
         .build();
   }
 
@@ -163,7 +164,8 @@ public class Mentor extends Member {
         .spokenLanguages(mentor.getSpokenLanguages())
         .bio(mentor.getBio())
         .skills(mentor.getSkills())
-        .menteeSection(mentor.getMenteeSection().toDto())
+        .menteeSection(
+            mentor.getMenteeSection() == null ? null : mentor.getMenteeSection().toDto())
         .feedbackSection(mentor.getFeedbackSection())
         .resources(mentor.getResources())
         .isWomen(mentor.getIsWomen())
