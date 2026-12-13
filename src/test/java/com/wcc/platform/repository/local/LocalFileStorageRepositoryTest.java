@@ -6,11 +6,13 @@ import com.wcc.platform.domain.platform.filestorage.FileStored;
 import com.wcc.platform.properties.FolderStorageProperties;
 import com.wcc.platform.repository.file.LocalFileStorageRepository;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -77,6 +79,16 @@ class LocalFileStorageRepositoryTest {
     Path written = Path.of(stored.id());
     assertTrue(Files.exists(written));
     assertEquals("hello", Files.readString(written));
+  }
+
+  @Test
+  @DisplayName(
+      "Given a file name with spaces and parentheses, when uploading, then the web link round-trips to the stored file path")
+  void uploadFileWebLinkRoundTripsToStoredPath() {
+    FileStored stored =
+        repo.uploadFile("pic (1).png", "image/png", new byte[] {1}, folders.getImagesFolder());
+
+    assertEquals(Path.of(stored.id()), Path.of(URI.create(stored.webLink())));
   }
 
   @Test
