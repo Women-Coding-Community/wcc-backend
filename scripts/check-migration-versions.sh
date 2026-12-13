@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Fails when two Flyway migrations share the same version number.
+# Fails when two Flyway migrations share the same version number, or when a
+# SQL file is named so that Flyway would silently skip it.
 #
 # Git does not flag a conflict when two branches add migrations with the same
 # version but different descriptions (e.g. V43__a.sql and V43__b.sql), yet
@@ -14,6 +15,19 @@ MIGRATION_DIR="${1:-src/main/resources/db/migration}"
 
 if [[ ! -d "$MIGRATION_DIR" ]]; then
   echo "Migration directory not found: $MIGRATION_DIR" >&2
+  exit 1
+fi
+
+# Flyway silently ignores SQL files that do not follow its naming pattern
+# (e.g. V44_add_column.sql or v44__add_column.sql), so they would never run.
+invalid_names="$(find "$MIGRATION_DIR" -type f -name '*.sql' -exec basename {} \; \
+  | grep -vE '^(V[0-9]+([._][0-9]+)*|R)__.+\.sql$' | sort || true)"
+
+if [[ -n "$invalid_names" ]]; then
+  while IFS= read -r name; do
+    echo "::error::Migration file Flyway will ignore: $name (expected V<version>__<description>.sql)"
+  done <<< "$invalid_names"
+  echo "Rename the file(s) above so Flyway picks them up." >&2
   exit 1
 fi
 
