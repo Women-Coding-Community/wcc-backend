@@ -385,6 +385,26 @@ class ResourceServiceTest {
 
   @Test
   @DisplayName(
+      "Given a runtime failure during picture replacement, when uploading a picture, then the uploaded"
+          + " file is deleted and the failure is propagated")
+  void uploadMemberProfilePictureShouldDeleteUploadedFileWhenSwapFailsWithRuntimeException() {
+    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(fileStorageRepository.uploadFile(any(MultipartFile.class), anyString()))
+        .thenReturn(fileStored);
+    when(resourceRepository.create(any(Resource.class))).thenReturn(resource);
+    when(memberRepository.lockById(memberId)).thenReturn(true);
+    when(repository.findByMemberId(memberId)).thenThrow(new IllegalStateException("lookup failed"));
+
+    assertThatThrownBy(() -> resourceService.uploadMemberProfilePicture(memberId, multipartFile))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("lookup failed");
+
+    verify(fileStorageRepository).deleteFile("drive-file-id");
+    verify(repository, times(0)).create(any(MemberProfilePicture.class));
+  }
+
+  @Test
+  @DisplayName(
       "Given a member with a picture, when uploading a new one, then the old picture is replaced"
           + " while the member is locked")
   void uploadMemberProfilePictureShouldReplaceExistingPicture() {

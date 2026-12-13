@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -78,7 +77,7 @@ public class ResourceService {
     try {
       lockMember(memberId);
       return replaceProfilePicture(memberId, resource);
-    } catch (DataAccessException | MemberNotFoundException e) {
+    } catch (RuntimeException e) {
       fileStorageRepo.deleteFile(resource.getDriveFileId());
       throw e;
     }
