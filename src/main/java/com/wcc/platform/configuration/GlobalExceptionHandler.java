@@ -124,7 +124,8 @@ public class GlobalExceptionHandler {
       final Exception ex, final WebRequest request) {
     String message = ex.getMessage();
     if (ex instanceof DataIntegrityViolationException dive) {
-      message = dive.getMostSpecificCause().getMessage();
+      log.warn("Data integrity violation: {}", dive.getMostSpecificCause().getMessage());
+      message = "The request conflicts with existing data";
     } else if (ex instanceof DuplicatedException) {
       message = "Record already exists: " + message;
     }
