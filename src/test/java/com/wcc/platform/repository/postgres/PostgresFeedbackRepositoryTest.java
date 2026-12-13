@@ -105,10 +105,13 @@ class PostgresFeedbackRepositoryTest {
 
     Optional<Feedback> result = repository.findById(feedbackId);
 
-    assertThat(result).isNotNull();
-    assertThat(result).isPresent();
-    assertThat(result).contains(feedback);
-    assertThat(result).get().extracting(Feedback::getId).isEqualTo(1L);
+    assertThat(result)
+        .isNotNull()
+        .isPresent()
+        .contains(feedback)
+        .get()
+        .extracting(Feedback::getId)
+        .isEqualTo(1L);
   }
 
   @Test
@@ -120,8 +123,7 @@ class PostgresFeedbackRepositoryTest {
 
     Optional<Feedback> result = repository.findById(feedbackId);
 
-    assertThat(result).isNotNull();
-    assertThat(result).isEmpty();
+    assertThat(result).isNotNull().isEmpty();
   }
 
   @Test
@@ -229,8 +231,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).isEmpty();
+    assertThat(result).isNotNull().isEmpty();
     verify(jdbc).query(eq(GET_ALL_BASE), any(RowMapper.class), eq(new Object[0]));
   }
 
@@ -259,8 +260,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(2);
+    assertThat(result).isNotNull().hasSize(2);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewer_id = ? AND reviewee_id = ? AND feedback_year = ?"),
@@ -281,8 +281,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewer_id = ?"),
@@ -303,8 +302,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND reviewee_id = ?"),
@@ -327,8 +325,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND feedback_type_id = ?"),
@@ -348,8 +345,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND feedback_year = ?"),
@@ -371,8 +367,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND mentorship_cycle_id = ?"),
@@ -393,8 +388,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_approved = ?"),
@@ -415,8 +409,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_approved = ?"),
@@ -437,8 +430,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_anonymous = ?"),
@@ -460,8 +452,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(GET_ALL_BASE + " AND is_anonymous = ?"),
@@ -506,8 +497,7 @@ class PostgresFeedbackRepositoryTest {
 
     var result = repository.getAll(criteria);
 
-    assertThat(result).isNotNull();
-    assertThat(result).hasSize(1);
+    assertThat(result).isNotNull().hasSize(1);
     verify(jdbc)
         .query(
             eq(

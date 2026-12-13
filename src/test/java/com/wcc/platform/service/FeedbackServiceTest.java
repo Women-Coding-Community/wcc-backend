@@ -292,8 +292,7 @@ class FeedbackServiceTest {
 
     List<Feedback> result = service.getAllFeedback(null);
 
-    assertThat(result).isNotNull().hasSize(2);
-    assertThat(result).isEqualTo(expectedList);
+    assertThat(result).isNotNull().hasSize(2).isEqualTo(expectedList);
     verify(feedbackRepository).getAll(null);
   }
 
@@ -311,8 +310,7 @@ class FeedbackServiceTest {
 
     List<Feedback> result = service.getAllFeedback(criteria);
 
-    assertThat(result).isNotNull().hasSize(2);
-    assertThat(result).isEqualTo(expectedList);
+    assertThat(result).isNotNull().hasSize(2).isEqualTo(expectedList);
     verify(feedbackRepository).getAll(criteria);
   }
 
@@ -344,8 +342,7 @@ class FeedbackServiceTest {
 
     List<Feedback> result = service.getAllFeedback(criteria);
 
-    assertThat(result).isNotNull().hasSize(2);
-    assertThat(result).isEqualTo(expectedList);
+    assertThat(result).isNotNull().hasSize(2).isEqualTo(expectedList);
     verify(memberRepository).findById(reviewerId);
     verify(memberRepository).findById(revieweeId);
     verify(feedbackRepository).getAll(criteria);
