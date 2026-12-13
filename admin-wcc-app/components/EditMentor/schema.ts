@@ -25,7 +25,6 @@ const languageProficiencySchema = z.object({
 
 const linkSchema = z.object({
   title: z.string().optional().default(''),
-  label: z.string().optional().default(''),
   uri: z.string(),
 });
 

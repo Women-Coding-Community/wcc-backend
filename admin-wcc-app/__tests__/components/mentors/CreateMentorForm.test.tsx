@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CreateMentorForm from '@/components/CreateMentor/CreateMentorForm';
 import * as api from '@/lib/api';
@@ -211,4 +211,48 @@ describe('CreateMentorForm', () => {
 
     expect(mockRouter.pathname).toBe('/admin/mentors');
   });
+
+  it(
+    'renders the resources section and sends trimmed books and non-blank links in the payload',
+    async () => {
+      mockApiFetch.mockResolvedValueOnce({});
+      const user = userEvent.setup();
+      render(<CreateMentorForm />);
+
+      expect(screen.getByText('Resources')).toBeInTheDocument();
+      expect(screen.getByLabelText(/recommend books/i)).toHaveValue('');
+      expect(screen.getByText('Links')).toBeInTheDocument();
+
+      await fillRequiredFields(user);
+
+      await user.type(
+        screen.getByLabelText(/recommend books/i),
+        '  Clean Code  {enter}{enter}The Pragmatic Programmer  '
+      );
+
+      const resourcesPanel = within(
+        screen.getByText('Resources').closest('.MuiPaper-root') as HTMLElement
+      );
+      const addLinkButton = resourcesPanel.getByRole('button', { name: /add link/i });
+      await user.click(addLinkButton);
+      await user.type(resourcesPanel.getByLabelText('Title'), ' MDN Docs ');
+      await user.type(resourcesPanel.getByLabelText('URL'), ' https://developer.mozilla.org ');
+      await user.click(addLinkButton);
+
+      await user.click(screen.getByRole('button', { name: /create mentor/i }));
+
+      await waitFor(() => {
+        expect(mockApiFetch).toHaveBeenCalled();
+      });
+
+      const payload = mockApiFetch.mock.calls[0][1]?.body;
+      expect(payload).toMatchObject({
+        resources: {
+          books: ['Clean Code', 'The Pragmatic Programmer'],
+          links: [{ title: 'MDN Docs', uri: 'https://developer.mozilla.org' }],
+        },
+      });
+    },
+    timeout
+  );
 });

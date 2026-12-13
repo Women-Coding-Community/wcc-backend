@@ -12,6 +12,7 @@ import PersonalInfoSection from './PersonalInfoSection';
 import BioSection from './BioSection';
 import SkillsSection from './SkillsSection';
 import MentorshipAvailabilitySection from './MentorshipAvailabilitySection';
+import ResourcesSection from './ResourcesSection';
 import {
   getMentorById,
   getMentorProfilePicture,
@@ -84,7 +85,10 @@ function buildDefaultValues(mentor: MentorItem): EditMentorFormData {
       enabled: adHocMap.has(month) && (adHocMap.get(month) ?? 0) > 0,
     })),
     books: booksString,
-    links: mentor.resources?.links ?? [],
+    links: (mentor.resources?.links ?? []).map((link) => ({
+      title: (link.title || link.label || '').trim(),
+      uri: link.uri,
+    })),
     network: mentor.network ?? [],
   };
 }
@@ -180,7 +184,9 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
         .split('\n')
         .map((b) => b.trim())
         .filter(Boolean),
-      links: data.links,
+      links: (data.links ?? [])
+        .map((link) => ({ title: (link.title ?? '').trim(), uri: (link.uri ?? '').trim() }))
+        .filter((link) => link.uri !== ''),
     },
   });
 
@@ -351,6 +357,7 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
           setValue={setValue}
           adHocError={adHocWarning}
         />
+        <ResourcesSection control={control} />
       </Stack>
 
       <Box sx={{ mt: 3 }}>

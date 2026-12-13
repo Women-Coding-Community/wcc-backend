@@ -146,6 +146,40 @@ describe('EditMentorForm', () => {
     });
   });
 
+  it('Given a legacy link has only a label, when form loads and Save Profile is clicked, then the label is kept as the link title in the PUT body', async () => {
+    const user = userEvent.setup();
+    mockGetMentorById.mockResolvedValue({
+      ...fakeMentor,
+      resources: {
+        books: [],
+        links: [{ label: 'Legacy docs', uri: 'https://legacy.example.com' }],
+      },
+    });
+    mockApiFetch.mockResolvedValueOnce({});
+
+    render(<EditMentorForm mentorId="7" />);
+
+    await screen.findByDisplayValue('Jane Smith');
+    expect(screen.getByDisplayValue('Legacy docs')).toBeInTheDocument();
+
+    const saveBtn = screen.getAllByRole('button', { name: /save profile/i })[0];
+    await user.click(saveBtn);
+
+    await waitFor(() => {
+      expect(mockApiFetch).toHaveBeenCalledWith(
+        '/api/platform/v1/mentors/7',
+        expect.objectContaining({
+          method: 'PUT',
+          body: expect.objectContaining({
+            resources: expect.objectContaining({
+              links: [{ title: 'Legacy docs', uri: 'https://legacy.example.com' }],
+            }),
+          }),
+        })
+      );
+    });
+  });
+
   it('Given form is loaded, when Save Profile succeeds, then success message is shown', async () => {
     const user = userEvent.setup();
     mockGetMentorById.mockResolvedValue(fakeMentor);
