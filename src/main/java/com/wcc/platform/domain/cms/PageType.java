@@ -23,7 +23,7 @@ public enum PageType {
 
   /** Events pages. */
   EVENTS("init-data/eventsPage.json", "page:EVENTS"),
-  EVENT_FILTERS("init-data/eventsFiltersSection.json", "UNDEFINED"),
+  EVENT_FILTERS("init-data/eventsFiltersSection.json", "page:EVENT_FILTERS"),
 
   CELEBRATE_HER("init-data/celebrateHerPage.json", "page:CELEBRATE_HER"),
   ABOUT_US("init-data/aboutUsPage.json", "page:ABOUT_US"),

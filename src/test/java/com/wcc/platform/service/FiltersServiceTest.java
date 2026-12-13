@@ -11,6 +11,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wcc.platform.domain.cms.pages.FiltersSection;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
+import com.wcc.platform.repository.PageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -24,7 +25,8 @@ class FiltersServiceTest {
   @BeforeEach
   void setUp() {
     objectMapper = Mockito.mock(ObjectMapper.class);
-    service = new FilterService(objectMapper);
+    final PageRepository pageRepository = Mockito.mock(PageRepository.class);
+    service = new FilterService(objectMapper, pageRepository);
   }
 
   @Test
