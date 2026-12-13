@@ -5,8 +5,6 @@ import com.wcc.platform.domain.platform.filestorage.FileStored;
 import com.wcc.platform.properties.FolderStorageProperties;
 import com.wcc.platform.repository.FileStorageRepository;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -30,7 +28,6 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class LocalFileStorageRepository implements FileStorageRepository {
 
-  private static final String FILE_PATH = "file://";
   private final FolderStorageProperties folders;
 
   /** Base directory where files are stored locally. */
@@ -64,11 +61,14 @@ public class LocalFileStorageRepository implements FileStorageRepository {
   }
 
   /**
-   * For local storage, expose as file:// URL or simple encoded path; adjust if app serves static
-   * files.
+   * Builds a file:// URL for the stored file. Uses the URI API so each path segment is
+   * percent-encoded while the separators stay intact.
+   *
+   * @param path the stored file path
+   * @return an absolute file:// URL that resolves back to the same path
    */
   private static String toWebLink(final Path path) {
-    return FILE_PATH + URLEncoder.encode(path.toAbsolutePath().toString(), StandardCharsets.UTF_8);
+    return path.toAbsolutePath().toUri().toString();
   }
 
   @Override
