@@ -156,6 +156,18 @@ class PostgresMentorRepositoryTest {
 
   @Test
   @DisplayName(
+      "Given all mentors are requested, when querying them, then results are ordered by mentor id")
+  void shouldOrderAllMentorsByIdForStableListing() {
+    repository.getAll();
+
+    verify(jdbc)
+        .query(
+            "SELECT * FROM mentors ORDER BY mentor_id",
+            any(org.springframework.jdbc.core.RowMapper.class));
+  }
+
+  @Test
+  @DisplayName(
       "Given active mentors are requested, when querying them, then the SQL orders results by mentor id so edits do not reorder the list")
   void shouldOrderAvailableMentorsByIdForStableListing() {
     repository.findAvailableMentors(ProfileStatus.ACTIVE);
