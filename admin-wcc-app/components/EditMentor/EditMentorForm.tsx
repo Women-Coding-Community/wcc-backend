@@ -85,7 +85,10 @@ function buildDefaultValues(mentor: MentorItem): EditMentorFormData {
       enabled: adHocMap.has(month) && (adHocMap.get(month) ?? 0) > 0,
     })),
     books: booksString,
-    links: mentor.resources?.links ?? [],
+    links: (mentor.resources?.links ?? []).map((link) => ({
+      title: (link.title || link.label || '').trim(),
+      uri: link.uri,
+    })),
     network: mentor.network ?? [],
   };
 }
