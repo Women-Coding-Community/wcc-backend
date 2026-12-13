@@ -49,10 +49,9 @@ public class FeedbackService {
    * @return updated Feedback
    */
   public Feedback updateFeedback(final Long feedbackId, final FeedbackDto feedbackDto) {
-    final Feedback existing =
-        feedbackRepository
-            .findById(feedbackId)
-            .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+    feedbackRepository
+        .findById(feedbackId)
+        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
 
     validateReviewerExists(feedbackDto.getReviewerId());
 
@@ -75,10 +74,14 @@ public class FeedbackService {
    * @return Feedback if found
    */
   public Feedback getFeedbackById(final Long feedbackId) {
-    return maskAnonymous(
+    final Feedback feedback =
         feedbackRepository
             .findById(feedbackId)
-            .orElseThrow(() -> new FeedbackNotFoundException(feedbackId)));
+            .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+    if (!Boolean.TRUE.equals(feedback.getIsApproved())) {
+      throw new FeedbackNotFoundException(feedbackId);
+    }
+    return maskAnonymous(feedback);
   }
 
   /** Approve feedback (admin only). */
@@ -122,7 +125,15 @@ public class FeedbackService {
       validateRevieweeExists(criteria.getRevieweeId());
     }
 
-    return feedbackRepository.getAll(criteria).stream().map(this::maskAnonymous).toList();
+    return feedbackRepository.getAll(criteria).stream()
+        .filter(
+            feedback ->
+                criteria != null && criteria.getIsApproved() != null
+                    ? Boolean.TRUE.equals(feedback.getIsApproved())
+                        == criteria.getIsApproved()
+                    : Boolean.TRUE.equals(feedback.getIsApproved()))
+        .map(this::maskAnonymous)
+        .toList();
   }
 
   /** Hides reviewer identity when feedback is marked anonymous. */

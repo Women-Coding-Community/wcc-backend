@@ -101,9 +101,6 @@ public class PostgresFeedbackRepository implements FeedbackRepository {
         sql.append(" AND is_approved = ?");
         params.add(criteria.getIsApproved());
       }
-    }
-    if (criteria == null || criteria.getIsApproved() == null) {
-      sql.append(" AND is_approved = true");
       if (criteria.getIsAnonymous() != null) {
         sql.append(" AND is_anonymous = ?");
         params.add(criteria.getIsAnonymous());

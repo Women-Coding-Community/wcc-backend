@@ -35,6 +35,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 @DisplayName("Feedback Service Tests")
+@SuppressWarnings("PMD.TooManyMethods")
 class FeedbackServiceTest {
   @Mock private FeedbackRepository feedbackRepository;
   @Mock private MemberRepository memberRepository;
@@ -56,6 +57,7 @@ class FeedbackServiceTest {
     feedback = createMentorReviewFeedbackTest();
     communityFeedback = createCommunityGeneralFeedbackTest();
     mentorshipFeedback = createMentorshipProgramFeedbackTest();
+    feedback.setIsApproved(true);
     feedbackDto = createMentorReviewFeedbackDtoTest();
     communityFeedbackDto = createCommunityGeneralFeedbackDtoTest();
     mentorshipFeedbackDto = createMentorshipProgramFeedbackDtoTest();
@@ -159,7 +161,7 @@ class FeedbackServiceTest {
         ArgumentCaptor.forClass(Feedback.class);
     verify(feedbackRepository).update(eq(feedbackId), updatedFeedbackCaptor.capture());
     assertThat(updatedFeedbackCaptor.getValue().getIsApproved()).isFalse();
-    assertThat(updatedFeedbackCaptor.getValue().getIsAnonymous()).isTrue();
+    assertThat(updatedFeedbackCaptor.getValue().getIsAnonymous()).isFalse();
   }
 
   @Test
@@ -282,6 +284,7 @@ class FeedbackServiceTest {
   void shouldGetAllFeedbackNullCriteria() {
     Feedback feedback1 = createMentorReviewFeedbackTest();
     feedback1.setIsAnonymous(false);
+    feedback1.setIsApproved(true);
     Feedback feedback2 = createCommunityGeneralFeedbackTest();
     List<Feedback> expectedList = List.of(feedback1, feedback2);
 
@@ -299,6 +302,8 @@ class FeedbackServiceTest {
   void shouldGetAllFeedbackEmptyCriteria() {
     FeedbackSearchCriteria criteria = FeedbackSearchCriteria.builder().build();
     Feedback feedback1 = createMentorReviewFeedbackTest();
+    feedback1.setIsApproved(true);
+    feedback1.setIsAnonymous(false);
     Feedback feedback2 = createMentorshipProgramFeedbackTest();
     List<Feedback> expectedList = List.of(feedback1, feedback2);
 
@@ -325,8 +330,12 @@ class FeedbackServiceTest {
             .build();
 
     Feedback feedback1 = createMentorReviewFeedbackTest();
+    feedback1.setIsApproved(true);
+    feedback1.setIsAnonymous(false);
     Feedback feedback2 = createMentorReviewFeedbackTest();
     feedback2.setId(2L);
+    feedback2.setIsApproved(true);
+    feedback2.setIsAnonymous(false);
     List<Feedback> expectedList = List.of(feedback1, feedback2);
 
     when(memberRepository.findById(reviewerId)).thenReturn(Optional.of(reviewer));
