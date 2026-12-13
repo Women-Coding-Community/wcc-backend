@@ -140,7 +140,7 @@ class MentorshipPagesControllerRestTemplateIntegrationTest extends DefaultDataba
   @Test
   void givenGetMentorsWhenAllFiltersThenReturnsOnlyMatchingMentor() {
     var url =
-        UriComponentsBuilder.fromHttpUrl("http://localhost:" + port + API_MENTORS)
+        UriComponentsBuilder.fromUriString("http://localhost:" + port + API_MENTORS)
             .queryParam("keyword", "Berlin")
             .queryParam("yearsExperience", "3")
             .queryParam("areas", "BACKEND")
