@@ -189,8 +189,12 @@ class ResourceServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "Given a member without a picture, when uploading one, then the file is uploaded before the"
+          + " member is locked and the picture is linked")
   void uploadProfilePictureShouldReturnCreatedProfilePictureWhenMentorDoesNotHaveProfilePicture() {
     when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(memberRepository.lockById(memberId)).thenReturn(true);
     when(repository.findByMemberId(memberId)).thenReturn(Optional.empty());
     when(fileStorageRepository.uploadFile(any(MultipartFile.class), anyString()))
         .thenReturn(fileStored);
@@ -199,9 +203,10 @@ class ResourceServiceTest {
 
     var result = resourceService.uploadMemberProfilePicture(memberId, multipartFile);
 
-    InOrder order = inOrder(memberRepository, repository);
-    order.verify(memberRepository).lockById(memberId);
+    InOrder order = inOrder(memberRepository, fileStorageRepository, repository);
     order.verify(memberRepository).findById(memberId);
+    order.verify(fileStorageRepository).uploadFile(any(MultipartFile.class), anyString());
+    order.verify(memberRepository).lockById(memberId);
     order.verify(repository).findByMemberId(memberId);
 
     assertNotNull(result);
@@ -267,7 +272,7 @@ class ResourceServiceTest {
           + "when saving external profile picture, "
           + "then returns created profile picture")
   void shouldSaveExternalProfilePictureWhenMemberExistsAndNoPreviousPicture() {
-    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(memberRepository.lockById(memberId)).thenReturn(true);
     when(repository.findByMemberId(memberId)).thenReturn(Optional.empty());
     when(resourceRepository.create(any(Resource.class))).thenReturn(resource);
     when(repository.create(any(MemberProfilePicture.class))).thenReturn(profilePicture);
@@ -299,7 +304,7 @@ class ResourceServiceTest {
             .resourceType(ResourceType.PROFILE_PICTURE)
             .build();
 
-    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(memberRepository.lockById(memberId)).thenReturn(true);
     when(repository.findByMemberId(memberId)).thenReturn(Optional.of(profilePicture));
     when(resourceRepository.findById(resourceId)).thenReturn(Optional.of(externalResource));
     doNothing().when(resourceRepository).deleteById(any(UUID.class));
@@ -311,7 +316,6 @@ class ResourceServiceTest {
 
     InOrder order = inOrder(memberRepository, repository);
     order.verify(memberRepository).lockById(memberId);
-    order.verify(memberRepository).findById(memberId);
     order.verify(repository).findByMemberId(memberId);
 
     assertThat(result).isEqualTo(profilePicture);
@@ -326,7 +330,7 @@ class ResourceServiceTest {
           + "when saving external profile picture, "
           + "then throws MemberNotFoundException")
   void shouldThrowMemberNotFoundWhenSavingExternalProfilePictureForUnknownMember() {
-    when(memberRepository.findById(memberId)).thenReturn(Optional.empty());
+    when(memberRepository.lockById(memberId)).thenReturn(false);
 
     assertThatThrownBy(
             () ->
@@ -362,8 +366,30 @@ class ResourceServiceTest {
   }
 
   @Test
+  @DisplayName(
+      "Given the member is deleted during the upload, when locking it, then the uploaded file is"
+          + " deleted and MemberNotFoundException is thrown")
+  void uploadMemberProfilePictureShouldDeleteUploadedFileWhenMemberIsGoneAtLockTime() {
+    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(fileStorageRepository.uploadFile(any(MultipartFile.class), anyString()))
+        .thenReturn(fileStored);
+    when(resourceRepository.create(any(Resource.class))).thenReturn(resource);
+    when(memberRepository.lockById(memberId)).thenReturn(false);
+
+    assertThatThrownBy(() -> resourceService.uploadMemberProfilePicture(memberId, multipartFile))
+        .isInstanceOf(MemberNotFoundException.class);
+
+    verify(fileStorageRepository).deleteFile("drive-file-id");
+    verify(repository, times(0)).create(any(MemberProfilePicture.class));
+  }
+
+  @Test
+  @DisplayName(
+      "Given a member with a picture, when uploading a new one, then the old picture is replaced"
+          + " while the member is locked")
   void uploadMemberProfilePictureShouldReplaceExistingPicture() {
     when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(memberRepository.lockById(memberId)).thenReturn(true);
     when(repository.findByMemberId(memberId)).thenReturn(Optional.of(profilePicture));
     when(resourceRepository.findById(resourceId)).thenReturn(Optional.of(resource));
     doNothing().when(fileStorageRepository).deleteFile(anyString());
@@ -376,9 +402,10 @@ class ResourceServiceTest {
 
     var result = resourceService.uploadMemberProfilePicture(memberId, multipartFile);
 
-    InOrder order = inOrder(memberRepository, repository);
-    order.verify(memberRepository).lockById(memberId);
+    InOrder order = inOrder(memberRepository, fileStorageRepository, repository);
     order.verify(memberRepository).findById(memberId);
+    order.verify(fileStorageRepository).uploadFile(any(MultipartFile.class), anyString());
+    order.verify(memberRepository).lockById(memberId);
     order.verify(repository).findByMemberId(memberId);
 
     assertNotNull(result);

@@ -118,7 +118,7 @@ public class PostgresMemberRepository implements MemberRepository {
   }
 
   @Override
-  public void lockById(final Long memberId) {
-    jdbc.queryForList(LOCK_BY_ID, Long.class, memberId);
+  public boolean lockById(final Long memberId) {
+    return !jdbc.queryForList(LOCK_BY_ID, Long.class, memberId).isEmpty();
   }
 }

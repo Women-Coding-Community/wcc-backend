@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 public class PostgresMemberProfilePictureRepository implements MemberProfilePictureRepository {
   private static final String INSERT_SQL =
       "INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?)";
+  private static final String INSERT_IF_ABSENT_SQL =
+      INSERT_SQL + " ON CONFLICT (member_id) DO NOTHING";
   private static final String SELECT_BY_MEMBER_ID =
       "SELECT mpp.*, r.* FROM member_profile_picture mpp "
           + "LEFT JOIN resource r ON mpp.resource_id = r.id "
@@ -36,6 +38,13 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
     jdbcTemplate.update(INSERT_SQL, profilePicture.getMemberId(), profilePicture.getResourceId());
 
     return profilePicture;
+  }
+
+  @Override
+  public boolean createIfAbsent(final MemberProfilePicture profilePicture) {
+    return jdbcTemplate.update(
+            INSERT_IF_ABSENT_SQL, profilePicture.getMemberId(), profilePicture.getResourceId())
+        > 0;
   }
 
   @Override

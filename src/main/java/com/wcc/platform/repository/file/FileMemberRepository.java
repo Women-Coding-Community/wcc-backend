@@ -150,8 +150,8 @@ public class FileMemberRepository implements MemberRepository {
   }
 
   @Override
-  public void lockById(final Long memberId) {
-    // The file-backed repository does not use database row locks.
+  public boolean lockById(final Long memberId) {
+    return findById(memberId).isPresent();
   }
 
   /**

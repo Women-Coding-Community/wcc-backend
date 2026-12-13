@@ -181,4 +181,32 @@ class PostgresMemberProfilePictureRepositoryTest {
     assertThat(sqlCaptor.getValue())
         .isEqualTo("INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?)");
   }
+
+  @Test
+  @DisplayName(
+      "Given the member has no picture, when creating if absent, then the row is inserted and"
+          + " true is returned")
+  void createIfAbsentShouldReturnTrueWhenInserted() {
+    MemberProfilePicture toCreate =
+        MemberProfilePicture.builder().memberId(MEMBER_ID).resourceId(resourceId).build();
+    when(jdbcTemplate.update(
+            "INSERT INTO member_profile_picture (member_id, resource_id) VALUES (?, ?)"
+                + " ON CONFLICT (member_id) DO NOTHING",
+            MEMBER_ID,
+            resourceId))
+        .thenReturn(1);
+
+    assertThat(repository.createIfAbsent(toCreate)).isTrue();
+  }
+
+  @Test
+  @DisplayName(
+      "Given the member already has a picture, when creating if absent, then false is returned")
+  void createIfAbsentShouldReturnFalseOnConflict() {
+    MemberProfilePicture toCreate =
+        MemberProfilePicture.builder().memberId(MEMBER_ID).resourceId(resourceId).build();
+    when(jdbcTemplate.update(anyString(), eq(MEMBER_ID), eq(resourceId))).thenReturn(0);
+
+    assertThat(repository.createIfAbsent(toCreate)).isFalse();
+  }
 }

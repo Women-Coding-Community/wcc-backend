@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,13 +54,34 @@ public class ResourceService {
     deleteResourceBy(id);
   }
 
-  /** Uploads a member's profile picture. */
+  /**
+   * Uploads a member's profile picture, replacing any existing one.
+   *
+   * <p>The file is uploaded before the member row is locked, so a slow upload does not block other
+   * writes to the member. The lock is then held only while the old picture is swapped for the new
+   * one. If the swap fails, the uploaded file is deleted from storage.
+   *
+   * @param memberId the member's identifier
+   * @param file the picture to upload
+   * @return the member's new profile picture
+   * @throws MemberNotFoundException if the member does not exist
+   */
   @Transactional
   public MemberProfilePicture uploadMemberProfilePicture(
       final Long memberId, final MultipartFile file) {
-    memberRepository.lockById(memberId);
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-    return uploadProfile(memberId, file);
+
+    final Resource resource =
+        saveAndUploadResource(
+            file, StringUtils.EMPTY, StringUtils.EMPTY, ResourceType.PROFILE_PICTURE);
+
+    try {
+      lockMember(memberId);
+      return replaceProfilePicture(memberId, resource);
+    } catch (DataAccessException | MemberNotFoundException e) {
+      fileStorageRepo.deleteFile(resource.getDriveFileId());
+      throw e;
+    }
   }
 
   /** Gets a resource by ID. */
@@ -105,17 +127,33 @@ public class ResourceService {
                     ImageType.DESKTOP));
   }
 
-  private MemberProfilePicture uploadProfile(final Long memberId, final MultipartFile file) {
+  /**
+   * Locks the member row so that concurrent profile picture writes for it are serialized.
+   *
+   * @param memberId the member's identifier
+   * @throws MemberNotFoundException if the member does not exist
+   */
+  private void lockMember(final Long memberId) {
+    if (!memberRepository.lockById(memberId)) {
+      throw new MemberNotFoundException(memberId);
+    }
+  }
+
+  /**
+   * Removes the member's current profile picture, if any, and links the given resource instead.
+   * Callers must hold the member row lock.
+   *
+   * @param memberId the member's identifier
+   * @param resource the stored resource to use as the new picture
+   * @return the member's new profile picture
+   */
+  private MemberProfilePicture replaceProfilePicture(final Long memberId, final Resource resource) {
     final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
 
     if (existingPicture.isPresent()) {
       deleteResourceBy(existingPicture.get().getResourceId());
       profilePicRepo.deleteByMemberId(memberId);
     }
-
-    final Resource resource =
-        saveAndUploadResource(
-            file, StringUtils.EMPTY, StringUtils.EMPTY, ResourceType.PROFILE_PICTURE);
 
     final MemberProfilePicture profilePicture =
         MemberProfilePicture.builder()
@@ -131,14 +169,7 @@ public class ResourceService {
   @Transactional
   public MemberProfilePicture saveExternalProfilePicture(
       final Long memberId, final String externalUrl) {
-    memberRepository.lockById(memberId);
-    memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
-
-    final Optional<MemberProfilePicture> existingPicture = profilePicRepo.findByMemberId(memberId);
-    if (existingPicture.isPresent()) {
-      deleteResourceBy(existingPicture.get().getResourceId());
-      profilePicRepo.deleteByMemberId(memberId);
-    }
+    lockMember(memberId);
 
     final Resource resource =
         Resource.builder()
@@ -152,16 +183,7 @@ public class ResourceService {
             .resourceType(ResourceType.PROFILE_PICTURE)
             .build();
 
-    final Resource savedResource = resourceRepo.create(resource);
-
-    final MemberProfilePicture profilePicture =
-        MemberProfilePicture.builder()
-            .memberId(memberId)
-            .resourceId(savedResource.getId())
-            .resource(savedResource)
-            .build();
-
-    return profilePicRepo.create(profilePicture);
+    return replaceProfilePicture(memberId, resourceRepo.create(resource));
   }
 
   private void deleteResourceBy(final UUID resourceId) {

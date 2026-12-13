@@ -60,6 +60,7 @@ public interface MemberRepository extends CrudRepository<Member, Long> {
    * Locks the member row for the duration of the current transaction.
    *
    * @param memberId the member's unique identifier
+   * @return {@code true} if the member exists and is now locked, {@code false} otherwise
    */
-  void lockById(Long memberId);
+  boolean lockById(Long memberId);
 }
