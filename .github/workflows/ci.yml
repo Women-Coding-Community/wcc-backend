@@ -109,3 +109,43 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  bruno:
+    name: Bruno API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: api-flows/package-lock.json
+
+      - name: Install Bruno dependencies
+        working-directory: api-flows
+        run: npm ci
+
+      - name: Start test backend
+        run: docker compose -f docker/docker-compose.qa.yml up -d --build --wait springboot-app
+
+      - name: Run Bruno API flow
+        working-directory: api-flows
+        env:
+          BASE_URL: http://localhost:8080
+          API_KEY: local
+          ADMIN_EMAIL: admin@wcc.dev
+          ADMIN_PASSWORD: wcc-admin
+        run: npx bru run -r --env local --sandbox=developer
+
+      - name: Stop test containers
+        if: always()
+        run: docker compose -f docker/docker-compose.qa.yml down

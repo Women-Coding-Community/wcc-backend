@@ -29,40 +29,43 @@ public class EventService {
   }
 
   /**
-   * Find Event Page in DB and convert to POJO paginated event page.
+   * Find Event Page in DB, or in the default init-data when it is not in the DB, and return the
+   * requested page of its events.
    *
-   * @return POJO eventsPage
+   * @param currentPage the page to return, starting at 1
+   * @param pageSize the number of events per page
+   * @return POJO eventsPage with the events of the requested page and its pagination metadata
    */
   public EventsPage getEvents(final int currentPage, final int pageSize) {
     final var pageOptional = pageRepository.findById(EVENTS.getId());
+    final EventsPage page;
     if (pageOptional.isPresent()) {
-      final EventsPage page;
       try {
         page = objectMapper.convertValue(pageOptional.get(), EventsPage.class);
       } catch (IllegalArgumentException e) {
         throw new PlatformInternalException(e.getMessage(), e);
       }
-
-      final var allEvents = page.data().items();
-      final List<Event> paginatedEvents =
-          PaginationUtil.getPaginatedResult(allEvents, currentPage, pageSize);
-
-      final Pagination paginationRecord =
-          new Pagination(
-              allEvents.size(),
-              PaginationUtil.getTotalPages(allEvents, pageSize),
-              currentPage,
-              pageSize);
-      final PageData<Event> eventPageData = new PageData<>(paginatedEvents);
-
-      return new EventsPage(
-          EVENTS.getId(),
-          new PageMetadata(paginationRecord),
-          page.heroSection(),
-          page.section(),
-          page.contact(),
-          eventPageData);
+    } else {
+      page = pageRepository.getFallback(EVENTS, EventsPage.class, objectMapper);
     }
-    return pageRepository.getFallback(EVENTS, EventsPage.class, objectMapper);
+
+    final var allEvents = page.data().items();
+    final List<Event> paginatedEvents =
+        PaginationUtil.getPaginatedResult(allEvents, currentPage, pageSize);
+
+    final Pagination paginationRecord =
+        new Pagination(
+            allEvents.size(),
+            PaginationUtil.getTotalPages(allEvents, pageSize),
+            currentPage,
+            pageSize);
+
+    return new EventsPage(
+        EVENTS.getId(),
+        new PageMetadata(paginationRecord),
+        page.heroSection(),
+        page.section(),
+        page.contact(),
+        new PageData<>(paginatedEvents));
   }
 }

@@ -6,6 +6,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,16 +32,19 @@ public class ApiKeyFilter extends OncePerRequestFilter {
   private final String apiKey;
 
   private final boolean securityEnabled;
+  private final List<String> allowedOrigins;
   private final ObjectMapper objectMapper;
 
   /** Constructor. */
   public ApiKeyFilter(
       @Value("${security.enabled}") final boolean securityEnabled,
       @Value("${security.api.key}") final String apiKey,
+      @Value("${app.cors.allowed-origins}") final List<String> allowedOrigins,
       final ObjectMapper objectMapper) {
     super();
     this.apiKey = apiKey;
     this.securityEnabled = securityEnabled;
+    this.allowedOrigins = allowedOrigins;
     this.objectMapper = objectMapper;
   }
 
@@ -52,7 +58,7 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
     final String requestUri = request.getRequestURI();
 
-    if (!securityEnabled) {
+    if (!securityEnabled || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
       filterChain.doFilter(request, response);
       return;
     }
@@ -60,17 +66,35 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     if (requestUri.startsWith("/api/cms/v1/") || requestUri.startsWith("/api/platform/v1/")) {
       String requestApiKey = request.getHeader(API_KEY_HEADER);
       if (requestApiKey == null || requestApiKey.isBlank()) {
-        // Fallback to query parameter for compatibility with public endpoints
-        requestApiKey = request.getParameter(API_KEY_QUERY);
+        // Fallback to query parameter without triggering servlet multipart/body parsing
+        requestApiKey = extractQueryParam(request, API_KEY_QUERY);
       }
       if (requestApiKey == null || !requestApiKey.equals(apiKey)) {
         final Map<String, String> errorBody = formatUnauthorizedError("Invalid API Key");
-        sendUnauthorizedResponse(response, errorBody);
+        sendUnauthorizedResponse(request, response, errorBody);
         return;
       }
     }
 
     filterChain.doFilter(request, response);
+  }
+
+  private String extractQueryParam(final HttpServletRequest request, final String paramName) {
+    final String queryString = request.getQueryString();
+    if (queryString == null || queryString.isBlank()) {
+      return null;
+    }
+    for (final String pair : queryString.split("&")) {
+      final int idx = pair.indexOf('=');
+      if (idx > 0 && pair.substring(0, idx).trim().equals(paramName)) {
+        try {
+          return URLDecoder.decode(pair.substring(idx + 1).trim(), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException exception) {
+          return null;
+        }
+      }
+    }
+    return null;
   }
 
   private Map<String, String> formatUnauthorizedError(final String errorMessage) {
@@ -82,8 +106,16 @@ public class ApiKeyFilter extends OncePerRequestFilter {
   }
 
   private void sendUnauthorizedResponse(
-      final HttpServletResponse response, final Map<String, String> errorResponse)
+      final HttpServletRequest request,
+      final HttpServletResponse response,
+      final Map<String, String> errorResponse)
       throws IOException {
+    final String origin = request.getHeader("Origin");
+    if (origin != null && allowedOrigins.contains(origin)) {
+      response.setHeader("Access-Control-Allow-Origin", origin);
+      response.setHeader("Vary", "Origin");
+      response.setHeader("Access-Control-Allow-Credentials", "true");
+    }
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");

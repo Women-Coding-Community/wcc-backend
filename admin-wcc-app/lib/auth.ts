@@ -34,11 +34,12 @@ export function clearToken() {
 /**
  * Checks if the provided token is expired by first attempting to validate
  * against a stored expiration value. If unavailable or invalid, it falls back
- * to checking the `exp` claim for JWT tokens. Assumes the token is not expired
- * if no valid expiration data can be determined.
+ * to checking the `exp` claim for JWT tokens. If no expiration data can be
+ * determined (opaque token without stored expiry, or JWT without `exp`), the
+ * token is treated as expired so the user re-authenticates.
  *
  * @param {string} token - The token to be checked for expiration. Could be a JSON Web Token (JWT) or another token format.
- * @return {boolean} `true` if the token is expired, otherwise `false`.
+ * @return {boolean} `true` if the token is expired or its expiry is unknown, otherwise `false`.
  */
 export function isTokenExpired(token: string): boolean {
   try {
@@ -55,10 +56,10 @@ export function isTokenExpired(token: string): boolean {
 
   try {
     const decoded = jwtDecode<DecodedToken>(token);
-    if (!decoded.exp) return false;
+    if (!decoded.exp) return true;
     const nowSec = Math.floor(Date.now() / 1000);
     return decoded.exp < nowSec;
   } catch {
-    return false;
+    return true;
   }
 }

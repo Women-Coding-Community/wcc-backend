@@ -56,12 +56,9 @@ public class PostgresMenteeRepository implements MenteeRepository {
   private static final String SQL_UNMATCHED_MENTEES =
       "SELECT m.* FROM mentees m "
           + "LEFT JOIN mentorship_matches mm ON m.mentee_id = mm.mentee_id "
-          + "AND mm.cycle_id = ? AND mm.match_status = '"
-          + MatchStatus.ACTIVE.getValue()
-          + "' WHERE m.mentees_profile_status = "
-          + ProfileStatus.ACTIVE.getStatusId()
-          + " GROUP BY m.mentee_id "
-          + "HAVING COUNT(mm.match_id) = 0";
+          + "AND mm.cycle_id = ? AND mm.match_status = ?::match_status "
+          + "WHERE m.mentees_profile_status = ? "
+          + "GROUP BY m.mentee_id HAVING COUNT(mm.match_id) = 0";
 
   private final JdbcTemplate jdbc;
   private final MenteeMapper menteeMapper;
@@ -180,7 +177,11 @@ public class PostgresMenteeRepository implements MenteeRepository {
   @Cacheable(value = "unmatchedMentees", key = "#cycleId")
   public List<Mentee> findUnmatchedMenteesForCycle(final Long cycleId) {
     return jdbc.query(
-        SQL_UNMATCHED_MENTEES, (rs, rowNum) -> menteeMapper.mapRowToMentee(rs), cycleId);
+        SQL_UNMATCHED_MENTEES,
+        (rs, rowNum) -> menteeMapper.mapRowToMentee(rs),
+        cycleId,
+        MatchStatus.ACTIVE.getValue(),
+        ProfileStatus.ACTIVE.getStatusId());
   }
 
   @Override

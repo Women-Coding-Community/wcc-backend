@@ -9,3 +9,15 @@ headers {
 auth {
   mode: inherit
 }
+
+script:pre-request {
+  if (req.getName() !== "Admin Login") {
+    const token = bru.getVar("authToken");
+
+    if (!token) {
+      throw new Error("Missing Bearer token. Admin Login must run first.");
+    }
+
+    req.setHeader("Authorization", `Bearer ${token}`);
+  }
+}

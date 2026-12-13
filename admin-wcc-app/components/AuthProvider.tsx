@@ -1,7 +1,7 @@
 'use client';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, getErrorStatus } from '@/lib/api';
 import {
   clearToken,
   getStoredToken,
@@ -9,6 +9,9 @@ import {
   storeToken,
   storeTokenExpiry,
 } from '@/lib/auth';
+
+/** Pages that must stay reachable without a session, so a stale token must not redirect away from them. */
+const PUBLIC_ROUTES = ['/login', '/reset-password'];
 
 interface Member {
   id?: string;
@@ -42,7 +45,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setRoles(data.roles);
           setMember(data.member);
         })
-        .catch(() => {});
+        .catch((error: unknown) => {
+          if (getErrorStatus(error) === 401) {
+            if (getStoredToken() !== token) return; // a newer login replaced the token
+            clearToken();
+            setToken(null);
+            if (!PUBLIC_ROUTES.includes(router.pathname)) {
+              router.replace('/login');
+            }
+            return;
+          }
+          console.error('Failed to load the current user', error);
+        });
     } else {
       clearToken();
     }
