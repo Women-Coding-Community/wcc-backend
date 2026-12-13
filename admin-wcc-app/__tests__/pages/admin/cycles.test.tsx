@@ -262,7 +262,7 @@ describe('CyclesPage', () => {
       await screen.findByText('March 2026');
       await user.click(screen.getByRole('button', { name: 'New cycle' }));
       const dialog = await screen.findByRole('dialog');
-      fireEvent.change(within(dialog).getByLabelText('Year'), {
+      fireEvent.change(within(dialog).getByLabelText(/^year/i), {
         target: { value: String(nextYear) },
       });
       await user.click(within(dialog).getByRole('combobox', { name: /month/i }));
