@@ -6,6 +6,7 @@ import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
+import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.ResourceRepository;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 /**
@@ -37,6 +39,7 @@ public class MemberProfilePictureAspect {
 
   private final ResourceRepository resourceRepository;
   private final MemberProfilePictureRepository profilePicRepo;
+  private final MemberRepository memberRepository;
 
   /**
    * After a member is created, save their profile picture if images are provided.
@@ -44,6 +47,7 @@ public class MemberProfilePictureAspect {
    * @param member the member that was created
    * @param memberId the ID of the created member (returned by addMember)
    */
+  @Transactional
   @AfterReturning(
       pointcut =
           "execution(* com.wcc.platform.repository.postgres.component.MemberMapper.addMember(..)) "
@@ -51,7 +55,7 @@ public class MemberProfilePictureAspect {
       returning = "memberId")
   public void afterMemberCreation(final Member member, final Long memberId) {
     log.debug("Aspect triggered: afterMemberCreation for memberId={}", memberId);
-    saveProfilePicture(memberId, member.getImages());
+    saveProfilePicture(memberId, member.getImages(), false);
   }
 
   /**
@@ -60,6 +64,7 @@ public class MemberProfilePictureAspect {
    * @param member the member that was updated
    * @param memberId the ID of the updated member
    */
+  @Transactional
   @AfterReturning(
       pointcut =
           "execution(* com.wcc.platform.repository.postgres.component."
@@ -76,7 +81,8 @@ public class MemberProfilePictureAspect {
    * @param images the list of images provided in the member creation request
    */
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  private void saveProfilePicture(final Long memberId, final List<Image> images) {
+  private void saveProfilePicture(
+      final Long memberId, final List<Image> images, final boolean memberLockHeld) {
     if (CollectionUtils.isEmpty(images)) {
       return;
     }
@@ -87,6 +93,9 @@ public class MemberProfilePictureAspect {
     }
 
     try {
+      if (!memberLockHeld) {
+        memberRepository.lockById(memberId);
+      }
       final Resource resource =
           Resource.builder()
               .id(UUID.randomUUID())
@@ -134,6 +143,7 @@ public class MemberProfilePictureAspect {
     }
 
     try {
+      memberRepository.lockById(memberId);
       final var existingPicture = profilePicRepo.findByMemberId(memberId);
 
       if (existingPicture.isPresent()) {
@@ -150,7 +160,7 @@ public class MemberProfilePictureAspect {
         deleteExistingProfilePicture(memberId);
       }
 
-      saveProfilePicture(memberId, images);
+      saveProfilePicture(memberId, images, true);
     } catch (Exception e) {
       log.error("Failed to update profile picture for member {}: {}", memberId, e.getMessage(), e);
     }

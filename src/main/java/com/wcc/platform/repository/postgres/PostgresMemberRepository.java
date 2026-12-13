@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Implementation of the MembersRepository interface for managing Member entities using PostgreSQL
@@ -36,6 +37,7 @@ public class PostgresMemberRepository implements MemberRepository {
   private final MemberMapper memberMapper;
 
   @Override
+  @Transactional
   public Member create(final Member entity) {
     final Long memberId = memberMapper.addMember(entity);
 
