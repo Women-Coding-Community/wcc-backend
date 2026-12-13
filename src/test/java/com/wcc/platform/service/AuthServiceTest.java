@@ -192,7 +192,7 @@ class AuthServiceTest {
 
     assertThat(result).isEmpty();
     verify(passwordEncoder).matches(eq(password), any());
-    verify(passwordEncoder, never()).matches(eq(password), eq("hash"));
+    verify(passwordEncoder, never()).matches(password, "hash");
   }
 
   @Test
