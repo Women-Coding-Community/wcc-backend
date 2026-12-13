@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
  * authentication, token management, and member retrieval.
  */
 @Service
-@RequiredArgsConstructor
 @SuppressWarnings("PMD.TooManyMethods")
 public class AuthService {
 
@@ -53,10 +51,34 @@ public class AuthService {
   private final MemberRepository memberRepository;
   private final PasswordEncoder passwordEncoder;
 
+  /**
+   * Hash verified against when no enabled account matches the email, so that the login response
+   * time does not reveal whether the account exists or is enabled.
+   */
+  private final String dummyHash;
+
   @Value("${security.token.ttl-minutes}")
   private int tokenTtlMinutes;
 
-  private String dummyHash;
+  /**
+   * Creates the service and precomputes the dummy hash used to equalize login timing.
+   *
+   * @param userAccountRepository repository for user accounts
+   * @param userTokenRepository repository for issued tokens
+   * @param memberRepository repository for members
+   * @param passwordEncoder encoder used to hash and verify passwords
+   */
+  public AuthService(
+      final UserAccountRepository userAccountRepository,
+      final UserTokenRepository userTokenRepository,
+      final MemberRepository memberRepository,
+      final PasswordEncoder passwordEncoder) {
+    this.userAccountRepository = userAccountRepository;
+    this.userTokenRepository = userTokenRepository;
+    this.memberRepository = memberRepository;
+    this.passwordEncoder = passwordEncoder;
+    this.dummyHash = passwordEncoder.encode(generateToken());
+  }
 
   public Optional<UserAccount> findUserByEmail(final String email) {
     return userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
@@ -130,16 +152,15 @@ public class AuthService {
    */
   @Transactional
   public Optional<UserToken> authenticateAndIssueToken(final String email, final String password) {
-    final Optional<UserAccount> userOpt =
-        userAccountRepository.findByEmail(email.toLowerCase(Locale.ENGLISH));
-    if (userOpt.isEmpty() || !userOpt.get().isEnabled()) {
-      if (dummyHash == null) {
-        dummyHash = passwordEncoder.encode(generateToken());
-      }
+    final Optional<UserAccount> enabledUser =
+        userAccountRepository
+            .findByEmail(email.toLowerCase(Locale.ENGLISH))
+            .filter(UserAccount::isEnabled);
+    if (enabledUser.isEmpty()) {
       passwordEncoder.matches(password, dummyHash);
       return Optional.empty();
     }
-    final UserAccount user = userOpt.get();
+    final UserAccount user = enabledUser.get();
     if (!passwordEncoder.matches(password, user.getPasswordHash())) {
       return Optional.empty();
     }
