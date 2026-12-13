@@ -10,6 +10,7 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
+import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.utils.PaginationUtil;
@@ -160,5 +161,24 @@ public class CmsAboutUsService {
     }
 
     return pageRepository.getFallback(PageType.PARTNERS, PartnersPage.class, objectMapper);
+  }
+
+  /**
+   * Find Volunteer page in DB and convert to Pojo VolunteerPage.
+   *
+   * @return Pojo VolunteerPage.
+   */
+  public VolunteerPage getVolunteer() {
+    final var page = pageRepository.findById(PageType.VOLUNTEER.getId());
+
+    if (page.isPresent()) {
+      try {
+        return objectMapper.convertValue(page.get(), VolunteerPage.class);
+      } catch (IllegalArgumentException e) {
+        throw new PlatformInternalException(e.getMessage(), e);
+      }
+    }
+
+    return pageRepository.getFallback(PageType.VOLUNTEER, VolunteerPage.class, objectMapper);
   }
 }

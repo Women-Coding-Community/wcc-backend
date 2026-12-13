@@ -6,6 +6,7 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
+import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
 import com.wcc.platform.service.CmsAboutUsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -112,5 +113,17 @@ public class AboutController {
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<PartnersPage> getPartnersPage() {
     return ResponseEntity.ok(cmsService.getPartners());
+  }
+
+  /**
+   * API to retrieve information about the "Volunteer" page.
+   *
+   * @return Volunteer page content.
+   */
+  @GetMapping("/volunteer")
+  @Operation(summary = "API to retrieve information about the Volunteer page")
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<VolunteerPage> getVolunteerPage() {
+    return ResponseEntity.ok(cmsService.getVolunteer());
   }
 }

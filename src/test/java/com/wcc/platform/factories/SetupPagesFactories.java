@@ -26,6 +26,7 @@ import com.wcc.platform.domain.cms.pages.aboutus.AboutUsPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
+import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
 import com.wcc.platform.domain.platform.SocialNetwork;
 import com.wcc.platform.domain.platform.SocialNetworkType;
 import com.wcc.platform.domain.platform.member.MemberDto;
@@ -200,6 +201,21 @@ public class SetupPagesFactories {
       return OBJECT_MAPPER.readValue(content, CelebrateHerPage.class);
     } catch (JsonProcessingException e) {
       return createCelebrateHerPageTest();
+    }
+  }
+
+  /**
+   * Volunteer page factory for testing, loaded from the given init-data file.
+   *
+   * @param fileName init-data file to read
+   * @return VolunteerPage parsed from the file
+   */
+  public static VolunteerPage createVolunteerPageTest(final String fileName) {
+    try {
+      final String content = FileUtil.readFileAsString(fileName);
+      return OBJECT_MAPPER.readValue(content, VolunteerPage.class);
+    } catch (JsonProcessingException e) {
+      throw new IllegalStateException("Unable to read " + fileName, e);
     }
   }
 }
