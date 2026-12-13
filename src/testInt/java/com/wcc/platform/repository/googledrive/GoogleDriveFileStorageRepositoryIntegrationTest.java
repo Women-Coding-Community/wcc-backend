@@ -10,11 +10,13 @@ import static org.mockito.Mockito.when;
 
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
-import com.google.api.services.drive.model.FileList;
 import com.google.api.services.drive.model.Permission;
 import com.wcc.platform.config.TestGoogleDriveConfig;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
+import com.wcc.platform.domain.platform.filestorage.FileStorageItem;
+import com.wcc.platform.domain.platform.filestorage.FileStoragePage;
 import com.wcc.platform.properties.FolderStorageProperties;
+import com.wcc.platform.repository.FileStorageRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import java.io.IOException;
 import java.util.List;
@@ -28,9 +30,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@TestPropertySource(
+    properties = {
+      "storage.type=google",
+      "spring.main.allow-bean-definition-overriding=true"
+    })
 @Import({
   TestGoogleDriveConfig.class,
   com.wcc.platform.config.TestGoogleDriveRepositoryConfig.class
@@ -47,6 +55,7 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
   private static final byte[] TEST_FILE_DATA = "test file content".getBytes();
 
   @Autowired private GoogleDriveFileStorageRepository googleDriveRepository;
+  @Autowired private FileStorageRepository fileStorageRepository;
   @Autowired private Drive mockDriveService;
   @Autowired private FolderStorageProperties properties;
 
@@ -69,11 +78,20 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
     return GoogleDriveTestUtils.createMockFile(TEST_FILE_ID, TEST_FILE_NAME, WEB_VIEW_LINK);
   }
 
-  private FileList createTestFileList() {
-    FileList fileList = new FileList();
+  private com.google.api.services.drive.model.FileList createTestFileList() {
+    com.google.api.services.drive.model.FileList fileList =
+        new com.google.api.services.drive.model.FileList();
     fileList.setFiles(List.of(createTestFile()));
     fileList.setNextPageToken("next-page-token");
     return fileList;
+  }
+
+  @Test
+  @DisplayName(
+      "Given Google storage configuration, when resolving storage, then use Google Drive repository")
+  void shouldUseGoogleDriveRepositoryWhenGoogleStorageIsSelected() {
+    assertThat(fileStorageRepository).isInstanceOf(GoogleDriveFileStorageRepository.class);
+    assertThat(fileStorageRepository).isSameAs(googleDriveRepository);
   }
 
   @Nested
@@ -148,8 +166,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
                   googleDriveRepository.uploadFile(
                       TEST_FILE_NAME, TEST_CONTENT_TYPE, TEST_FILE_DATA, TEST_FOLDER_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessageContaining(
-              "Failure to upload resources to google drive in respective folder id.");
+          .hasMessage("Failed to upload file")
+          .hasRootCauseMessage("Upload failed");
     }
 
     @Test
@@ -167,8 +185,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.uploadFile(multipartFile, TEST_FOLDER_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessageContaining(
-              "Failure to upload resources to google drive in respective folder id.");
+          .hasMessage("Failed to upload file")
+          .hasRootCauseMessage("Failed to read file");
     }
   }
 
@@ -181,12 +199,14 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
     void shouldDeleteFileSuccessfully() throws IOException {
       // Given
       when(mockFiles.delete(TEST_FILE_ID)).thenReturn(mockDelete);
+      when(mockDelete.setSupportsAllDrives(true)).thenReturn(mockDelete);
 
       // When
       googleDriveRepository.deleteFile(TEST_FILE_ID);
 
       // Then
       verify(mockFiles).delete(TEST_FILE_ID);
+      verify(mockDelete).setSupportsAllDrives(true);
       verify(mockDelete).execute();
     }
 
@@ -195,12 +215,14 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
     void shouldThrowExceptionWhenDeletionFails() throws IOException {
       // Given
       when(mockFiles.delete(TEST_FILE_ID)).thenReturn(mockDelete);
+      when(mockDelete.setSupportsAllDrives(true)).thenReturn(mockDelete);
       doThrow(new IOException("Deletion failed")).when(mockDelete).execute();
 
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.deleteFile(TEST_FILE_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessageContaining("Failed to delete file from Google Drive");
+          .hasMessage("Failed to delete file")
+          .hasRootCauseMessage("Deletion failed");
     }
   }
 
@@ -214,16 +236,18 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // Given
       File expectedFile = createTestFile();
       when(mockFiles.get(TEST_FILE_ID)).thenReturn(mockGet);
+      when(mockGet.setSupportsAllDrives(true)).thenReturn(mockGet);
       when(mockGet.setFields(any(String.class))).thenReturn(mockGet);
       when(mockGet.execute()).thenReturn(expectedFile);
 
       // When
-      File result = googleDriveRepository.getFile(TEST_FILE_ID);
+      FileStorageItem result = googleDriveRepository.getFile(TEST_FILE_ID);
 
       // Then
       assertThat(result).isNotNull();
-      assertThat(result.getId()).isEqualTo(TEST_FILE_ID);
-      assertThat(result.getName()).isEqualTo(TEST_FILE_NAME);
+      assertThat(result.id()).isEqualTo(TEST_FILE_ID);
+      assertThat(result.name()).isEqualTo(TEST_FILE_NAME);
+      verify(mockGet).setSupportsAllDrives(true);
       verify(mockGet).setFields("id, name, webViewLink");
     }
 
@@ -232,13 +256,15 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
     void shouldThrowExceptionWhenGetFileFails() throws IOException {
       // Given
       when(mockFiles.get(TEST_FILE_ID)).thenReturn(mockGet);
+      when(mockGet.setSupportsAllDrives(true)).thenReturn(mockGet);
       when(mockGet.setFields(any(String.class))).thenReturn(mockGet);
       when(mockGet.execute()).thenThrow(new IOException("Get file failed"));
 
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.getFile(TEST_FILE_ID))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessageContaining("Failed to get file from Google Drive");
+          .hasMessage("Failed to get file")
+          .hasRootCauseMessage("Get file failed");
     }
   }
 
@@ -251,18 +277,22 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
     void shouldListFilesSuccessfully() throws IOException {
       // Given
       int pageSize = 10;
-      FileList expectedFileList = createTestFileList();
+      com.google.api.services.drive.model.FileList expectedFileList = createTestFileList();
       when(mockFiles.list()).thenReturn(mockList);
+      when(mockList.setSupportsAllDrives(true)).thenReturn(mockList);
+      when(mockList.setIncludeItemsFromAllDrives(true)).thenReturn(mockList);
       when(mockList.setPageSize(pageSize)).thenReturn(mockList);
       when(mockList.setFields(any(String.class))).thenReturn(mockList);
       when(mockList.execute()).thenReturn(expectedFileList);
 
       // When
-      FileList result = googleDriveRepository.listFiles(pageSize);
+      FileStoragePage result = googleDriveRepository.listFiles(pageSize);
 
       // Then
       assertThat(result).isNotNull();
-      assertThat(result.getFiles()).hasSize(1);
+      assertThat(result.items()).hasSize(1);
+      verify(mockList).setSupportsAllDrives(true);
+      verify(mockList).setIncludeItemsFromAllDrives(true);
       verify(mockList).setPageSize(pageSize);
       verify(mockList).setFields("nextPageToken, files(id, name, webViewLink)");
     }
@@ -273,6 +303,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // Given
       int pageSize = 10;
       when(mockFiles.list()).thenReturn(mockList);
+      when(mockList.setSupportsAllDrives(true)).thenReturn(mockList);
+      when(mockList.setIncludeItemsFromAllDrives(true)).thenReturn(mockList);
       when(mockList.setPageSize(pageSize)).thenReturn(mockList);
       when(mockList.setFields(any(String.class))).thenReturn(mockList);
       when(mockList.execute()).thenThrow(new IOException("List files failed"));
@@ -280,7 +312,8 @@ class GoogleDriveFileStorageRepositoryIntegrationTest extends DefaultDatabaseSet
       // When & Then
       assertThatThrownBy(() -> googleDriveRepository.listFiles(pageSize))
           .isInstanceOf(PlatformInternalException.class)
-          .hasMessageContaining("Failed to list files from Google Drive");
+          .hasMessage("Failed to list files")
+          .hasRootCauseMessage("List files failed");
     }
   }
 }

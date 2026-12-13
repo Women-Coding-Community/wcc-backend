@@ -1,11 +1,29 @@
-import { approveMentor, rejectMentor } from '@/services/mentorService';
 import { apiFetch } from '@/lib/api';
+import {
+  approveMentor,
+  formatDriveImageUrl,
+  rejectMentor,
+} from '@/services/mentorService';
 
 jest.mock('@/lib/api', () => ({
   apiFetch: jest.fn(),
   getErrorMessage: (error: unknown, fallback = 'Something went wrong') =>
     error instanceof Error && error.message ? error.message : fallback,
 }));
+
+describe('formatDriveImageUrl', () => {
+  it('Given a Drive file URL, when formatting it, then use the thumbnail endpoint', () => {
+    expect(formatDriveImageUrl('https://drive.google.com/file/d/file_123/view')).toBe(
+      'https://drive.google.com/thumbnail?id=file_123&sz=w400'
+    );
+  });
+
+  it('Given an external URL with an id query parameter, when formatting it, then preserve it', () => {
+    const externalUrl = 'https://example.com/avatar?id=123';
+
+    expect(formatDriveImageUrl(externalUrl)).toBe(externalUrl);
+  });
+});
 
 describe('mentorService', () => {
   const token = 'fake-token';
