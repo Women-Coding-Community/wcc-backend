@@ -4,7 +4,7 @@
 -- with two member_profile_picture rows. Every later read then threw
 -- IncorrectResultSizeDataAccessException, which was swallowed to Optional.empty(), so the
 -- member's picture silently and permanently vanished from all responses. Combined with the
--- ON CONFLICT upsert in PostgresMemberProfilePictureRepository.create, this guarantees at
+-- member row lock taken in ResourceService before replacing a picture, this guarantees at
 -- most one row per member.
 -- Keep one row per member before enforcing uniqueness.
 DELETE FROM public.member_profile_picture a
