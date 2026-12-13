@@ -17,7 +17,11 @@ describe('isTokenExpired', () => {
     expect(isTokenExpired('opaque-token')).toBe(true);
   });
 
-  it('treats non-JWT tokens as not expired when no stored expiry', () => {
-    expect(isTokenExpired('not-a-jwt')).toBe(false);
+  it('treats non-JWT tokens as expired when no stored expiry', () => {
+    expect(isTokenExpired('not-a-jwt')).toBe(true);
+  });
+
+  it('treats opaque tokens as expired when stored expiry is missing', () => {
+    expect(isTokenExpired('opaque-token')).toBe(true);
   });
 });
