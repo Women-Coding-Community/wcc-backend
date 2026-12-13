@@ -131,7 +131,7 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
   @Override
   public void deleteFile(final String fileId) {
     if (StringUtils.isBlank(fileId) || !DRIVE_FILE_ID.matcher(fileId).matches()) {
-      log.info("Skipping Drive delete for non-Drive file ID {}", fileId);
+      log.info("Skipping Drive delete for a file ID that is not a Drive ID");
       return;
     }
     try {
