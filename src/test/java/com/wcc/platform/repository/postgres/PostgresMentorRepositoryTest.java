@@ -162,7 +162,7 @@ class PostgresMentorRepositoryTest {
 
     verify(jdbc)
         .query(
-            "SELECT * FROM mentors ORDER BY mentor_id",
+            eq("SELECT * FROM mentors ORDER BY mentor_id"),
             any(org.springframework.jdbc.core.RowMapper.class));
   }
 
