@@ -2,7 +2,7 @@
   "id": "page:FOOTER",
   "title": "Follow Us",
   "subtitle": "Join us on social media and stay tuned.",
-  "description": "Women Coding Community is a not-for-profit organisation. © 2024 Women Coding Community",
+  "description": "© 2026 Women Coding Community CIC — a limited company registered in England and Wales\n\nNot-for-profit organisation. Company No. 16752036.",
   "network": [
     {
       "type": "linkedin",
@@ -10,24 +10,39 @@
     },
     {
       "type": "github",
-      "link": "https://github.com/WomenCodingCommunity"
+      "link": "https://github.com/Women-Coding-Community"
+    },
+    {
+      "type": "luma",
+      "link": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+    },
+    {
+      "type": "youtube",
+      "link": "https://www.youtube.com/@WomenCodingCommunity"
     },
     {
       "type": "instagram",
       "link": "https://www.instagram.com/women_coding_community"
     },
     {
-      "type": "email",
-      "link": "london@womencodingcommunity.com"
+      "type": "slack",
+      "link": "https://bit.ly/WCC-invite-to-Slack"
     },
     {
-      "type": "slack",
-      "link": "https://join.slack.com/t/womencodingcommunity/shared_invite/zt-2hpjwpx7l-rgceYBIWp6pCiwc0hVsX8A"
+      "type": "meetup",
+      "link": "https://www.meetup.com/women-coding-community/"
+    },
+    {
+      "type": "email",
+      "link": "london@womencodingcommunity.com"
     }
   ],
   "link": {
     "title": "Experiencing Technical Issues?",
     "label": "Send us a report",
-    "uri": "https://github.com/WomenCodingCommunity/WomenCodingCommunity.github.io/issues/new?template=bug_report.md&title=bug%20title"
+    "uri": "https://github.com/Women-Coding-Community/wcc-frontend/issues/new"
+  },
+  "partners": {
+    "title": "Community Partners"
   }
 }
