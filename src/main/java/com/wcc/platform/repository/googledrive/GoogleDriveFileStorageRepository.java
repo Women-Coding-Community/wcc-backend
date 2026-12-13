@@ -15,6 +15,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,12 @@ import org.springframework.web.multipart.MultipartFile;
     havingValue = "google",
     matchIfMissing = true)
 public class GoogleDriveFileStorageRepository implements FileStorageRepository {
+
+  /**
+   * Characters a Drive file ID can contain. IDs stored by other storage types, such as absolute
+   * paths from local storage, never match.
+   */
+  private static final Pattern DRIVE_FILE_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
   private final Drive driveService;
   private final FolderStorageProperties folders;
@@ -114,16 +121,19 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
   /**
    * Deletes a file from Google Drive.
    *
-   * <p>Every Drive error, including {@code 404 Not Found}, is propagated. Drive also answers 404
-   * when the service account has lost access to a file that still exists, so a 404 cannot prove
-   * the file is gone. Propagating keeps the caller's transaction from removing the database
-   * record of a file that may still be publicly reachable.
+   * <p>Every Drive error, 404 included, is propagated: Drive also answers 404 when access to an
+   * existing file is lost. IDs that cannot be Drive IDs, such as legacy local storage paths, are
+   * skipped because no Drive file can exist for them.
    *
    * @param fileId the Drive file ID to delete
    * @throws PlatformInternalException if Drive rejects the deletion or the request fails
    */
   @Override
   public void deleteFile(final String fileId) {
+    if (StringUtils.isBlank(fileId) || !DRIVE_FILE_ID.matcher(fileId).matches()) {
+      log.info("Skipping Drive delete for non-Drive file ID {}", fileId);
+      return;
+    }
     try {
       files().delete(fileId).setSupportsAllDrives(true).execute();
     } catch (IOException e) {
