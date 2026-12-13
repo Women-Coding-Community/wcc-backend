@@ -1,10 +1,7 @@
 package com.wcc.platform.configuration;
 
 import static com.wcc.platform.factories.SetupUserAccountFactories.createAdminUserTest;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -72,11 +69,11 @@ class TokenAuthFilterTest {
     verify(authService).authenticateByTokenWithMember(token);
     verify(filterChain).doFilter(request, response);
 
-    assertNotNull(authentication);
-    assertTrue(authentication.isAuthenticated());
-    assertEquals(user, authentication.getPrincipal());
+    assertThat(authentication).isNotNull();
+    assertThat(authentication.isAuthenticated()).isTrue();
+    assertThat(authentication.getPrincipal()).isEqualTo(user);
     final var authorities = authentication.getAuthorities();
-    assertTrue(authorities.stream().anyMatch(a -> a.getAuthority().equals("ADMIN")));
+    assertThat(authorities.stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))).isTrue();
   }
 
   @Test
@@ -90,7 +87,7 @@ class TokenAuthFilterTest {
 
     verify(authService, never()).authenticateByTokenWithMember(anyString());
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
   @Test
@@ -107,7 +104,7 @@ class TokenAuthFilterTest {
 
     verify(authService).authenticateByTokenWithMember(invalidToken);
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 
   @Test
@@ -122,6 +119,37 @@ class TokenAuthFilterTest {
 
     verify(authService, never()).authenticateByTokenWithMember(anyString());
     verify(filterChain).doFilter(request, response);
-    assertNull(SecurityContextHolder.getContext().getAuthentication());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given duplicate Bearer prefix When filter executes Then stripped token is authenticated")
+  void givenDuplicateBearerPrefixWhenDoFilterInternalThenAuthenticationIsSet()
+      throws ServletException, IOException {
+    final String token = "validToken123";
+    final String authHeader = "Bearer Bearer " + token;
+
+    when(request.getHeader("Authorization")).thenReturn(authHeader);
+
+    UserAccount mockUser = createAdminUserTest();
+    Member member =
+        Member.builder()
+            .id(1L)
+            .fullName("Admin WCC")
+            .memberTypes(List.of(MemberType.DIRECTOR))
+            .build();
+    UserAccount.User user = new UserAccount.User(mockUser, member);
+
+    when(authService.authenticateByTokenWithMember(token)).thenReturn(Optional.of(user));
+
+    tokenAuthFilter.doFilterInternal(request, response, filterChain);
+
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    verify(authService).authenticateByTokenWithMember(token);
+    verify(filterChain).doFilter(request, response);
+
+    assertThat(authentication).isNotNull();
+    assertThat(authentication.isAuthenticated()).isTrue();
   }
 }

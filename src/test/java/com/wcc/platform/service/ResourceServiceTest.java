@@ -8,12 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
+import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.filestorage.FileStored;
 import com.wcc.platform.domain.platform.member.Member;
@@ -41,6 +43,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("PMD.TooManyMethods")
 class ResourceServiceTest {
 
   @Mock private ResourceRepository resourceRepository;
@@ -443,5 +446,51 @@ class ResourceServiceTest {
     verify(fileStorageRepository, times(1)).uploadFile(any(MultipartFile.class), anyString());
     verify(resourceRepository, times(1)).create(any(Resource.class));
     verify(repository, times(1)).create(any(MemberProfilePicture.class));
+  }
+
+  @Test
+  @DisplayName(
+      "Given old profile picture cleanup fails, "
+          + "when replacing profile picture, "
+          + "then return a provider-neutral error and preserve the cause")
+  void shouldHideStorageFailureWhenReplacingProfilePicture() {
+    var uploadedResource = resource.toBuilder().id(UUID.randomUUID()).driveFileId("new-id").build();
+    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(fileStorageRepository.uploadFile(any(MultipartFile.class), anyString()))
+        .thenReturn(fileStored);
+    when(resourceRepository.create(any(Resource.class))).thenReturn(uploadedResource);
+    when(memberRepository.lockById(memberId)).thenReturn(true);
+    when(repository.findByMemberId(memberId)).thenReturn(Optional.of(profilePicture));
+    when(resourceRepository.findById(resourceId)).thenReturn(Optional.of(resource));
+    var storageFailure =
+        new PlatformInternalException("Failed to delete file", new IllegalStateException("details"));
+    doThrow(storageFailure).when(fileStorageRepository).deleteFile("drive-file-id");
+
+    assertThatThrownBy(() -> resourceService.uploadMemberProfilePicture(memberId, multipartFile))
+        .isInstanceOf(PlatformInternalException.class)
+        .hasMessage("Failed to update profile picture")
+        .hasCause(storageFailure);
+    verify(fileStorageRepository).deleteFile("new-id");
+  }
+
+  @Test
+  @DisplayName(
+      "Given the swap fails and deleting the uploaded file also fails, "
+          + "when uploading a picture, "
+          + "then the original failure is kept and the cleanup failure is suppressed")
+  void shouldKeepOriginalFailureWhenUploadedFileCleanupFails() {
+    var swapFailure = new IllegalStateException("lookup failed");
+    var cleanupFailure = new PlatformInternalException("Failed to delete file", null);
+    when(memberRepository.findById(memberId)).thenReturn(Optional.of(member));
+    when(fileStorageRepository.uploadFile(any(MultipartFile.class), anyString()))
+        .thenReturn(fileStored);
+    when(resourceRepository.create(any(Resource.class))).thenReturn(resource);
+    when(memberRepository.lockById(memberId)).thenReturn(true);
+    when(repository.findByMemberId(memberId)).thenThrow(swapFailure);
+    doThrow(cleanupFailure).when(fileStorageRepository).deleteFile("drive-file-id");
+
+    assertThatThrownBy(() -> resourceService.uploadMemberProfilePicture(memberId, multipartFile))
+        .isSameAs(swapFailure)
+        .satisfies(e -> assertThat(e.getSuppressed()).containsExactly(cleanupFailure));
   }
 }
