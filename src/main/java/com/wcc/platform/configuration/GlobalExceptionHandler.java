@@ -14,6 +14,7 @@ import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicatedException;
 import com.wcc.platform.domain.exceptions.EmailSendException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
+import com.wcc.platform.domain.exceptions.FeedbackNotFoundException;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.InvalidCycleStatusTransitionException;
 import com.wcc.platform.domain.exceptions.InvalidMentorshipTypeException;
@@ -63,6 +64,7 @@ public class GlobalExceptionHandler {
     MemberNotFoundException.class,
     MentorNotFoundException.class,
     ApplicationNotFoundException.class,
+    FeedbackNotFoundException.class,
     ResourceNotFoundException.class
   })
   @ResponseStatus(NOT_FOUND)
