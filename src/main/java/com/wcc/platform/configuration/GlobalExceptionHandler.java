@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.CycleNotFoundException;
 import com.wcc.platform.domain.exceptions.DuplicatedException;
@@ -111,13 +112,17 @@ public class GlobalExceptionHandler {
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
   }
 
-  /** Receive {@link DataIntegrityViolationException} then return {@link HttpStatus#CONFLICT}. */
+  /**
+   * Receive {@link DataIntegrityViolationException} and application withdrawals that are no longer
+   * allowed, then return {@link HttpStatus#CONFLICT}.
+   */
   @ExceptionHandler({
     MentorStatusException.class,
     MentorCapacityExceededException.class,
     InvalidCycleStatusTransitionException.class,
     DataIntegrityViolationException.class,
-    DuplicatedException.class
+    DuplicatedException.class,
+    ApplicationWithdrawNotAllowedException.class
   })
   @ResponseStatus(HttpStatus.CONFLICT)
   public ResponseEntity<ErrorDetails> handleConflicts(
