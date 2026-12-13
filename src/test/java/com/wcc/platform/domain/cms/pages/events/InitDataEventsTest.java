@@ -104,8 +104,7 @@ class InitDataEventsTest {
               assertThat(profile.uri()).contains("linkedin.com/in/");
               assertThat(profile.label()).doesNotContain("&", " and ");
               assertThat(profile.label().chars().filter(c -> c == ',').count()).isLessThan(2);
-            });
-    assertThat(linkedProfiles)
+            })
         .anySatisfy(
             profile -> {
               assertThat(profile.label()).isEqualTo("Madhura Chaganty");
