@@ -13,6 +13,7 @@ import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
+import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.ResourceRepository;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +27,7 @@ class MemberProfilePictureAspectTest {
 
   @Mock private ResourceRepository resourceRepository;
   @Mock private MemberProfilePictureRepository profilePicRepo;
+  @Mock private MemberRepository memberRepository;
 
   private MemberProfilePictureAspect profilePictureAspect;
 
@@ -35,7 +37,8 @@ class MemberProfilePictureAspectTest {
   @BeforeEach
   void setUp() {
     MockitoAnnotations.openMocks(this);
-    profilePictureAspect = new MemberProfilePictureAspect(resourceRepository, profilePicRepo);
+    profilePictureAspect =
+        new MemberProfilePictureAspect(resourceRepository, profilePicRepo, memberRepository);
     member = createMemberTest(MemberType.DIRECTOR);
     resource = createResourceTest();
   }
@@ -53,6 +56,7 @@ class MemberProfilePictureAspectTest {
 
     profilePictureAspect.afterMemberCreation(memberWithImage, 1L);
 
+    verify(memberRepository).lockById(1L);
     verify(resourceRepository).create(any());
     verify(profilePicRepo).create(any());
   }
@@ -111,6 +115,7 @@ class MemberProfilePictureAspectTest {
 
     profilePictureAspect.afterMemberUpdate(memberWithImage, 1L);
 
+    verify(memberRepository).lockById(1L);
     verify(resourceRepository).create(any());
     verify(profilePicRepo).create(any());
   }
