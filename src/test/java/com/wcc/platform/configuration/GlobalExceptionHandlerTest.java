@@ -12,6 +12,7 @@ import static org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.ErrorDetails;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
@@ -55,6 +56,19 @@ class GlobalExceptionHandlerTest {
     var response = globalExceptionHandler.handleConflicts(exception, webRequest);
 
     var expectation = new ErrorDetails(CONFLICT.value(), "Record already exists: Error", DETAILS);
+    assertEquals(CONFLICT, response.getStatusCode());
+    assertEquals(expectation, response.getBody());
+  }
+
+  @Test
+  @DisplayName(
+      "Given withdrawal is not allowed, when handling, then return CONFLICT with the message")
+  void shouldReturnConflictWhenWithdrawNotAllowed() {
+    var exception = new ApplicationWithdrawNotAllowedException("Cannot withdraw");
+
+    var response = globalExceptionHandler.handleConflicts(exception, webRequest);
+
+    var expectation = new ErrorDetails(CONFLICT.value(), "Cannot withdraw", DETAILS);
     assertEquals(CONFLICT, response.getStatusCode());
     assertEquals(expectation, response.getBody());
   }
