@@ -17,6 +17,11 @@ bin/*
 
 application-prod.yml
 
+# Local database backup dumps and encryption keys (see docs/db_backup_setup.md)
+*.dump
+*.dump.age
+wcc-backup-key.txt
+
 # Integration Test
 integration-test/node_modules/*
 integration-test/test-results/*
