@@ -65,7 +65,7 @@ public class MentorshipAdminMatchesController {
    * @return Recommended matches
    */
   @GetMapping("/matches/recommendations")
-  @RequiresRole({RoleType.ADMIN, RoleType.LEADER})
+  @RequiresRole({RoleType.ADMIN, RoleType.LEADER, RoleType.MENTORSHIP_ADMIN})
   @Operation(
       summary = "Get suggested mentee matches for unmatched mentors",
       security = {@SecurityRequirement(name = BEARER_AUTH)})
