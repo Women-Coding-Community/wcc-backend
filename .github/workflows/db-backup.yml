@@ -29,8 +29,22 @@ jobs:
         with:
           version: 0.5.24
 
-      - name: Install PostgreSQL client tools and age
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client age
+      - name: Install PostgreSQL client tools
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      # Ubuntu's apt package of age is too old for post-quantum (age1pq1...)
+      # recipients, so install the pinned official release and verify its checksum.
+      - name: Install age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          curl -sSLf -o age.tar.gz "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  age.tar.gz" | sha256sum --check -
+          tar -xzf age.tar.gz -C "${RUNNER_TEMP}"
+          rm -f age.tar.gz
+          echo "${RUNNER_TEMP}/age" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/age/age" --version
 
       - name: Run database backup
         id: backup
