@@ -137,6 +137,43 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
+      "Given mentor with long-term mentorship and zero mentees, when creating, then throw"
+          + " IllegalArgumentException instead of ArithmeticException")
+  void shouldRejectLongTermMentorWithZeroMentees() {
+    var mentor = mock(Mentor.class);
+    var menteeSection = mock(MenteeSection.class);
+    when(mentor.getId()).thenReturn(2L);
+    when(mentor.getMenteeSection()).thenReturn(menteeSection);
+    when(menteeSection.longTerm()).thenReturn(new LongTermMentorship(0, 4));
+    when(mentorRepository.findById(2L)).thenReturn(Optional.empty());
+
+    assertThrows(IllegalArgumentException.class, () -> service.create(mentor));
+
+    verify(mentorRepository, never()).create(any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor with long-term mentorship and null hours, when creating, then throw"
+          + " IllegalArgumentException instead of NullPointerException")
+  void shouldRejectLongTermMentorWithNullHours() {
+    var mentor = mock(Mentor.class);
+    var menteeSection = mock(MenteeSection.class);
+    when(mentor.getId()).thenReturn(2L);
+    when(mentor.getMenteeSection()).thenReturn(menteeSection);
+    when(menteeSection.longTerm()).thenReturn(new LongTermMentorship(1, null));
+    when(mentorRepository.findById(2L)).thenReturn(Optional.empty());
+
+    var exception = assertThrows(IllegalArgumentException.class, () -> service.create(mentor));
+    assertEquals(
+        "Long-term mentorship requires at least 1 mentee and a number of hours.",
+        exception.getMessage());
+
+    verify(mentorRepository, never()).create(any());
+  }
+
+  @Test
+  @DisplayName(
       "Given mentor with ad-hoc mentorship only, when creating, then create mentor and return it")
   void testCreateAdHocOnlyMentor() {
     var mentor = mock(Mentor.class);
