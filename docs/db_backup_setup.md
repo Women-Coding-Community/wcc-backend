@@ -53,7 +53,8 @@ out in the workflow file. Run it manually before risky migrations or deploys (se
  │  1. Checkout code             (actions/checkout)             │
  │  2. Install flyctl            (superfly/flyctl-actions,      │
  │                                pinned to a commit SHA)       │
- │  3. Install postgresql-client and age (apt-get)              │
+ │  3. Install postgresql-client (apt-get) and age v1.4.0       │
+ │       (official release, checksum-verified)                  │
  │  4. Run scripts/db-backup.sh                                 │
  │       a. Validate required secrets are present               │
  │       b. Open `flyctl proxy` tunnel to the Fly Postgres app  │
@@ -89,8 +90,9 @@ to the run log, and an unencrypted dump is never uploaded.
 
 ### Job steps
 
-The job has a single `backup` job with six steps, in order: checkout,
-install `flyctl`, install `postgresql-client` and `age`, run
+The job has a single `backup` job with seven steps, in order: checkout,
+install `flyctl`, install `postgresql-client`, install `age` (pinned official
+release, verified against its SHA-256 checksum), run
 `scripts/db-backup.sh` (with DB and Fly credentials injected as `env` from
 repository secrets), encrypt the resulting `.dump` file, then upload the
 encrypted `.dump.age` file as an artifact. See
@@ -123,6 +125,11 @@ and authentication tables, so it is encrypted with
   existing backups cannot be recovered.
 - If `BACKUP_AGE_RECIPIENT` is not set, the job deletes the plaintext dump and
   fails instead of uploading it unencrypted.
+- The key is a post-quantum hybrid key (public key starts with `age1pq1`), the
+  default for `age-keygen` v1.4.0. Older `age` releases, including the one in
+  Ubuntu's apt repository, cannot use it — they fail with
+  `couldn't start plugin: exec: "age-plugin-pq"`. Always use age v1.4.0 or
+  later, both in the workflow and for decrypting.
 
 ### Storage and retention
 
@@ -170,10 +177,11 @@ logs.
 Do this once, on a maintainer's machine, **outside the repository folder**:
 
 ```bash
-# Install age: https://github.com/FiloSottile/age#installation
+# Install age v1.4.0 or later: https://github.com/FiloSottile/age#installation
 #   Windows: winget install FiloSottile.age   (then open a new terminal)
 #   macOS:   brew install age
-#   Linux:   sudo apt-get install age
+#   Linux:   download the release from https://github.com/FiloSottile/age/releases
+#            (the apt package is too old for post-quantum keys)
 
 age-keygen -o wcc-backup-key.txt
 # Output: Public key: age1...
@@ -239,7 +247,8 @@ gh run watch --exit-status
 ## Downloading and decrypting a backup
 
 You need the age private key (`wcc-backup-key.txt`) from the maintainers'
-vault. Work in a folder **outside the repository**, and delete the decrypted
+vault, and age v1.4.0 or later (`age --version`; older releases cannot decrypt
+post-quantum keys). Work in a folder **outside the repository**, and delete the decrypted
 `.dump` and the key file when you are done — the decrypted dump contains
 production personal data.
 
@@ -305,6 +314,8 @@ check which step failed:
 | `Backup file ... was not created or is empty` | `pg_dump` produced a zero-byte file despite exiting 0 (rare) | Re-run; if it repeats, check runner disk space |
 | `BACKUP_AGE_RECIPIENT repository variable is not set` | The encryption public key variable is missing | Set the `BACKUP_AGE_RECIPIENT` repository variable (Variables tab, not Secrets) |
 | `age: error: ... recipient` | `BACKUP_AGE_RECIPIENT` is not a valid age public key | Re-copy the `age1...` public key printed by `age-keygen` |
+| `couldn't start plugin: exec: "age-plugin-pq"` | An `age` older than v1.4.0 was used with a post-quantum (`age1pq1...`) key | Use the pinned age v1.4.0 install step; don't install age from apt |
+| `sha256sum: WARNING: 1 computed checksum did NOT match` | The downloaded age release does not match the pinned checksum | Do not bypass. When upgrading age, update `AGE_VERSION` and `AGE_SHA256` together from the release's published digest |
 | Upload step fails after a successful dump | GitHub Actions storage issue | Re-run the job |
 
 The workflow never retries automatically — re-run manually via
