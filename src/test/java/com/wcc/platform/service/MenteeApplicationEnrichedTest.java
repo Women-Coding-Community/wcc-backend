@@ -2,12 +2,17 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.utils.MenteeApplicationTestBuilder.pending;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.platform.SocialNetwork;
 import com.wcc.platform.domain.platform.SocialNetworkType;
+import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentee;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
+import com.wcc.platform.domain.platform.mentorship.MenteeApplicationAdminResponse;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplicationResponse;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MenteeApplicationRepository;
@@ -28,6 +33,7 @@ class MenteeApplicationEnrichedTest {
 
   private static final Long MENTEE_ID = 10L;
   private static final Long MENTOR_ID = 20L;
+  private static final Long CYCLE_ID = 1L;
 
   @Mock private MenteeApplicationRepository applicationRepository;
   @Mock private MentorRepository mentorRepository;
@@ -107,6 +113,22 @@ class MenteeApplicationEnrichedTest {
     assertThat(result.get(0).menteeLinkedIn()).isNull();
     assertThat(result.get(0).menteeBio()).isNull();
     assertThat(result.get(0).mentee()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given no applications match the statuses, when getting admin applications, "
+          + "then empty list is returned without querying mentees")
+  void shouldReturnEmptyAdminApplicationsWithoutQueryingMenteesWhenNoneMatch() {
+    final List<ApplicationStatus> statuses =
+        List.of(ApplicationStatus.PENDING, ApplicationStatus.MENTOR_REVIEWING);
+    when(applicationRepository.findByCycleAndStatuses(CYCLE_ID, statuses)).thenReturn(List.of());
+
+    final List<MenteeApplicationAdminResponse> result =
+        service.getApplicationsForAdmin(CYCLE_ID, statuses, null);
+
+    assertThat(result).isEmpty();
+    verify(menteeRepository, never()).findAllById(anyList());
   }
 
   @Test
