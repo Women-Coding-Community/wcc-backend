@@ -25,10 +25,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+        with:
+          version: 0.5.24
 
-      - name: Install PostgreSQL client tools
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Install PostgreSQL client tools and age
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client age
 
       - name: Run database backup
         id: backup
@@ -42,10 +44,28 @@ jobs:
           PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_BACKUP }}
 
-      - name: Upload backup artifact
+      # The repository is public, so workflow artifacts can be downloaded by any
+      # signed-in GitHub user. Only the age public key is available here; the
+      # plaintext dump is deleted and never uploaded.
+      - name: Encrypt backup
+        id: encrypt
+        env:
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          PLAIN_FILE: ${{ steps.backup.outputs.file }}
+        run: |
+          if [ -z "${BACKUP_AGE_RECIPIENT}" ]; then
+            echo "BACKUP_AGE_RECIPIENT repository variable is not set; refusing to upload an unencrypted backup" >&2
+            rm -f "${PLAIN_FILE}"
+            exit 1
+          fi
+          age --encrypt --recipient "${BACKUP_AGE_RECIPIENT}" --output "${PLAIN_FILE}.age" "${PLAIN_FILE}"
+          rm -f "${PLAIN_FILE}"
+          echo "file=${PLAIN_FILE}.age" >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.backup.outputs.file }}
-          path: ${{ steps.backup.outputs.file }}
+          name: ${{ steps.encrypt.outputs.file }}
+          path: ${{ steps.encrypt.outputs.file }}
           retention-days: 30
           if-no-files-found: error
