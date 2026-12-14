@@ -498,12 +498,19 @@ public class MenteeWorkflowService {
 
   /**
    * Forwards to the next priority mentor by finding the next pending application with a higher
-   * priority order and moves it to MENTOR_REVIEWING status.
+   * priority order and moves it to MENTOR_REVIEWING status. Applications without a priority order
+   * (manually assigned by an admin) are not part of the priority chain, so they neither forward nor
+   * receive forwarding.
    *
    * @param currentApplication the application that was just rejected/declined
    * @return true if forwarding succeeded, false if no next mentor available
    */
   private boolean forwardToNextPriorityMentor(final MenteeApplication currentApplication) {
+    final Integer currentPriority = currentApplication.getPriorityOrder();
+    if (currentPriority == null) {
+      return false;
+    }
+
     final List<MenteeApplication> allApplications =
         applicationRepository.findByMenteeAndCycleOrderByPriority(
             currentApplication.getMenteeId(), currentApplication.getCycleId());
@@ -511,7 +518,8 @@ public class MenteeWorkflowService {
     final var nextApplication =
         allApplications.stream()
             .filter(app -> app.getStatus() == ApplicationStatus.PENDING)
-            .filter(app -> app.getPriorityOrder() > currentApplication.getPriorityOrder())
+            .filter(app -> app.getPriorityOrder() != null)
+            .filter(app -> app.getPriorityOrder() > currentPriority)
             .findFirst();
 
     if (nextApplication.isPresent()) {

@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.utils.MenteeApplicationTestBuilder.baseBuilder;
 import static com.wcc.platform.utils.MenteeApplicationTestBuilder.declined;
+import static com.wcc.platform.utils.MenteeApplicationTestBuilder.pending;
 import static com.wcc.platform.utils.MenteeApplicationTestBuilder.reviewing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -104,5 +105,45 @@ class MenteeWorkflowDeclineApplicationTest {
     service.declineApplication(1L, DECLINE_REASON);
 
     verify(applicationRepository, never()).create(any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given a manually assigned application with null priority and a lower-priority PENDING "
+          + "application, when mentor declines, then the decline is saved without NPE and no "
+          + "forwarding occurs")
+  void shouldDeclineManuallyAssignedApplicationWithoutForwardingWhenPriorityIsNull() {
+    final MenteeApplication manualApp =
+        MenteeApplication.builder()
+            .applicationId(1L)
+            .menteeId(MENTEE_ID)
+            .mentorId(30L)
+            .cycleId(CYCLE_ID)
+            .priorityOrder(null)
+            .status(ApplicationStatus.MENTOR_REVIEWING)
+            .build();
+    final MenteeApplication declinedApp =
+        MenteeApplication.builder()
+            .applicationId(1L)
+            .menteeId(MENTEE_ID)
+            .mentorId(30L)
+            .cycleId(CYCLE_ID)
+            .priorityOrder(null)
+            .status(ApplicationStatus.MENTOR_DECLINED)
+            .build();
+    final MenteeApplication pendingApp = pending(2L, MENTEE_ID, 2);
+
+    when(applicationRepository.findById(1L)).thenReturn(Optional.of(manualApp));
+    when(applicationRepository.updateStatus(1L, ApplicationStatus.MENTOR_DECLINED, DECLINE_REASON))
+        .thenReturn(declinedApp);
+    when(applicationRepository.findByMenteeAndCycleOrderByPriority(MENTEE_ID, CYCLE_ID))
+        .thenReturn(List.of(declinedApp, pendingApp));
+
+    service.declineApplication(1L, DECLINE_REASON);
+
+    verify(applicationRepository)
+        .updateStatus(1L, ApplicationStatus.MENTOR_DECLINED, DECLINE_REASON);
+    verify(applicationRepository, never())
+        .updateStatus(2L, ApplicationStatus.MENTOR_REVIEWING, "[Next Priority]");
   }
 }
