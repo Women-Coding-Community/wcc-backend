@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.auth.UserAccount;
@@ -16,6 +17,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -151,5 +154,49 @@ class TokenAuthFilterTest {
 
     assertThat(authentication).isNotNull();
     assertThat(authentication.isAuthenticated()).isTrue();
+  }
+
+  @Test
+  @DisplayName(
+      "Given expired Bearer token When filter executes "
+          + "Then 401 with session expired message is written and chain is stopped")
+  void givenExpiredBearerTokenWhenDoFilterInternalThenSessionExpiredResponseIsWritten()
+      throws ServletException, IOException {
+    final String expiredToken = "expiredToken123";
+    when(request.getHeader("Authorization")).thenReturn("Bearer " + expiredToken);
+    when(authService.authenticateByTokenWithMember(expiredToken)).thenReturn(Optional.empty());
+    when(authService.authenticateByToken(expiredToken)).thenReturn(Optional.empty());
+    when(authService.isExpiredToken(expiredToken)).thenReturn(true);
+    final StringWriter body = new StringWriter();
+    when(response.getWriter()).thenReturn(new PrintWriter(body));
+
+    tokenAuthFilter.doFilterInternal(request, response, filterChain);
+
+    verify(response).setStatus(401);
+    verifyNoInteractions(filterChain);
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    assertThat(body.toString())
+        .contains("\"status\":401")
+        .contains("\"message\":\"Session expired. Please log in again.\"");
+  }
+
+  @Test
+  @DisplayName(
+      "Given expired Bearer token on a public path When filter executes "
+          + "Then the filter chain continues unauthenticated")
+  void givenExpiredBearerTokenOnPublicPathWhenDoFilterInternalThenChainContinues()
+      throws ServletException, IOException {
+    final String expiredToken = "expiredToken123";
+    when(request.getHeader("Authorization")).thenReturn("Bearer " + expiredToken);
+    when(request.getRequestURI()).thenReturn("/api/cms/v1/landing");
+    when(authService.authenticateByTokenWithMember(expiredToken)).thenReturn(Optional.empty());
+    when(authService.authenticateByToken(expiredToken)).thenReturn(Optional.empty());
+
+    tokenAuthFilter.doFilterInternal(request, response, filterChain);
+
+    verify(filterChain).doFilter(request, response);
+    verify(response, never()).setStatus(401);
+    verify(authService, never()).isExpiredToken(anyString());
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
   }
 }

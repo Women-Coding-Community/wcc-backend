@@ -10,6 +10,15 @@ public interface UserTokenRepository {
 
   Optional<UserToken> findValidByToken(String token, OffsetDateTime now);
 
+  /**
+   * Finds a non-revoked token regardless of its expiry, so callers can tell an expired session
+   * apart from an unknown token.
+   *
+   * @param token the token value to look up
+   * @return the stored token if it exists and is not revoked, otherwise empty
+   */
+  Optional<UserToken> findByToken(String token);
+
   void revoke(String token);
 
   void purgeExpired(OffsetDateTime now);

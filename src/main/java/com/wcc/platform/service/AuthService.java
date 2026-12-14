@@ -187,6 +187,20 @@ public class AuthService {
     return userAccountRepository.findById(retrievedToken.getUserId());
   }
 
+  /**
+   * Checks whether the given token belongs to a session that has expired (and was not revoked).
+   *
+   * @param token the authentication token presented by the client
+   * @return {@code true} if the token exists, is not revoked and its expiry is in the past
+   */
+  public boolean isExpiredToken(final String token) {
+    final OffsetDateTime now = OffsetDateTime.now();
+    return userTokenRepository
+        .findByToken(token)
+        .map(stored -> !stored.getExpiresAt().isAfter(now))
+        .orElse(false);
+  }
+
   private String generateToken() {
     final byte[] bytes = new byte[48];
     RANDOM.nextBytes(bytes);
