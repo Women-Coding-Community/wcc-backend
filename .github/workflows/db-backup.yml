@@ -44,9 +44,6 @@ jobs:
           PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_BACKUP }}
 
-      # The repository is public, so workflow artifacts can be downloaded by any
-      # signed-in GitHub user. Only the age public key is available here; the
-      # plaintext dump is deleted and never uploaded.
       - name: Encrypt backup
         id: encrypt
         env:
