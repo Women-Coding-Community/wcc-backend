@@ -31,7 +31,6 @@ export const mentorSchema = z.object({
   city: z.string().optional().default(''),
   country: countrySchema.refine((val) => val !== null, { message: 'Country is required' }),
   memberTypes: z.array(z.string()).min(1, 'At least one member type is required'),
-  profileStatus: z.string().min(1, 'Profile status is required'),
   bio: z.string().min(1, 'Bio is required'),
   spokenLanguages: z.array(z.string()).default([]),
   yearsExperience: z
