@@ -413,6 +413,15 @@ No GitHub CLI or open PR is required — it works entirely on your local diff.
 
 * [Deployment Guideline](docs/deployment.md)
 
+## Database Backups
+
+The production Postgres database is backed up on demand by the `DB Backup`
+GitHub Actions workflow (`.github/workflows/db-backup.yml`), which encrypts
+each backup with an age public key and stores it as a 30-day-retention
+workflow artifact. To run a backup (e.g. before a risky migration), decrypt
+and restore one, or troubleshoot a failed run, see
+[Production Database Backup Workflow](docs/db_backup_setup.md).
+
 ## Frontend (Administration Platform)
 
 A Next.js + MUI frontend is included under `admin-wcc-app/` to allow authenticated admins to manage

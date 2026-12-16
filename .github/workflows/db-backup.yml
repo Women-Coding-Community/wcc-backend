@@ -1,0 +1,82 @@
+name: "DB Backup"
+
+on:
+  ## schedule:
+  ##  - cron: '0 3 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Optional reason for this manual run (recorded in the run log for audit)'
+        required: false
+        type: string
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+        with:
+          version: 0.5.24
+
+      - name: Install PostgreSQL client tools
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      # Ubuntu's apt package of age is too old for post-quantum (age1pq1...)
+      # recipients, so install the pinned official release and verify its checksum.
+      - name: Install age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          curl -sSLf -o age.tar.gz "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  age.tar.gz" | sha256sum --check -
+          tar -xzf age.tar.gz -C "${RUNNER_TEMP}"
+          rm -f age.tar.gz
+          echo "${RUNNER_TEMP}/age" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/age/age" --version
+
+      - name: Run database backup
+        id: backup
+        run: |
+          file="$(./scripts/db-backup.sh)"
+          echo "file=${file}" >> "$GITHUB_OUTPUT"
+        env:
+          PROD_DB_HOST: ${{ secrets.PROD_DB_HOST }}
+          PROD_DB_NAME: ${{ secrets.PROD_DB_NAME }}
+          PROD_DB_USER: ${{ secrets.PROD_DB_USER }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_BACKUP }}
+
+      - name: Encrypt backup
+        id: encrypt
+        env:
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          PLAIN_FILE: ${{ steps.backup.outputs.file }}
+        run: |
+          if [ -z "${BACKUP_AGE_RECIPIENT}" ]; then
+            echo "BACKUP_AGE_RECIPIENT repository variable is not set; refusing to upload an unencrypted backup" >&2
+            rm -f "${PLAIN_FILE}"
+            exit 1
+          fi
+          age --encrypt --recipient "${BACKUP_AGE_RECIPIENT}" --output "${PLAIN_FILE}.age" "${PLAIN_FILE}"
+          rm -f "${PLAIN_FILE}"
+          echo "file=${PLAIN_FILE}.age" >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.encrypt.outputs.file }}
+          path: ${{ steps.encrypt.outputs.file }}
+          retention-days: 30
+          if-no-files-found: error
