@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,7 @@ public class MentorController {
 
   private final MentorshipService mentorshipService;
   private final AuthService authService;
+  private final Validator validator;
 
   /**
    * API to retrieve information about mentors.
@@ -91,6 +93,7 @@ public class MentorController {
   @Operation(summary = "API to submit mentor registration")
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<MentorDto> createMentor(@Valid @RequestBody final MentorDto mentorDto) {
+    validateAdHocAvailability(mentorDto);
     final var savedMentor = mentorshipService.create(mentorDto.toMentor());
     return new ResponseEntity<>(savedMentor.toDto(), HttpStatus.CREATED);
   }
@@ -110,6 +113,7 @@ public class MentorController {
   public ResponseEntity<Mentor> updateMentor(
       @Valid @PathVariable final Long mentorId, @RequestBody final MentorDto mentorDto) {
     authService.requireSelfOrRoles(mentorId, RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN);
+    validateAdHocAvailability(mentorDto);
     return new ResponseEntity<>(mentorshipService.updateMentor(mentorId, mentorDto), HttpStatus.OK);
   }
 
@@ -178,5 +182,23 @@ public class MentorController {
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Mentor> disableMentor(@Valid @PathVariable final Long mentorId) {
     return new ResponseEntity<>(mentorshipService.disableMentor(mentorId), HttpStatus.OK);
+  }
+
+  /**
+   * Validates only the ad-hoc availability entries of a mentor update payload. The update body is
+   * not validated as a whole, so partial updates without the other mentor fields keep working.
+   *
+   * @param mentorDto mentor payload received on update
+   * @throws IllegalArgumentException when an ad-hoc entry breaks its constraints, listing each
+   *     violation as {@code path: message}
+   */
+  private void validateAdHocAvailability(final MentorDto mentorDto) {
+    if (mentorDto.getMenteeSection() == null) {
+      return;
+    }
+    final String violations = mentorDto.getMenteeSection().adHocViolations(validator);
+    if (!violations.isEmpty()) {
+      throw new IllegalArgumentException(violations);
+    }
   }
 }

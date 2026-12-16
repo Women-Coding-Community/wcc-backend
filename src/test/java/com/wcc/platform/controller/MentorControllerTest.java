@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.wcc.platform.configuration.SecurityConfig;
 import com.wcc.platform.configuration.TestConfig;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
@@ -152,6 +153,56 @@ class MentorControllerTest {
             jsonPath(
                 "$.menteeSection.adHoc[0].month",
                 is(updatedMentor.getMenteeSection().adHoc().get(0).month().toString())));
+  }
+
+  @Test
+  @DisplayName(
+      "Given an ad-hoc entry with zero hours, when creating mentor, then return 400 Bad Request")
+  void shouldRejectZeroAdHocHoursOnCreate() throws Exception {
+    final ObjectNode body = objectMapper.valueToTree(createMentorDtoTest(1L, MemberType.MENTOR));
+    body.putObject("menteeSection")
+        .putArray("adHoc")
+        .addObject()
+        .put("month", "JUNE")
+        .put("hours", 0);
+
+    mockMvc.perform(postRequest(API_MENTORS, body)).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @DisplayName(
+      "Given an ad-hoc entry with zero hours, when updating mentor, then return 400 Bad Request")
+  void shouldRejectZeroAdHocHoursOnUpdate() throws Exception {
+    Long mentorId = 1L;
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.put(API_MENTORS + "/" + mentorId)
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content(
+                    "{\"menteeSection\":{\"idealMentee\":\"anyone\",\"additional\":\"\","
+                        + "\"adHoc\":[{\"month\":\"JUNE\",\"hours\":0}]}}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @DisplayName(
+      "Given a partial update without personal details, when updating mentor, then return 200 OK")
+  void shouldAcceptPartialUpdateWithoutMemberFieldsOnUpdate() throws Exception {
+    Long mentorId = 1L;
+    when(mentorshipService.updateMentor(eq(mentorId), any(MentorDto.class)))
+        .thenReturn(createMentorTest());
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.put(API_MENTORS + "/" + mentorId)
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content(
+                    "{\"menteeSection\":{\"idealMentee\":\"anyone\",\"additional\":\"\","
+                        + "\"adHoc\":[{\"month\":\"JUNE\",\"hours\":4}]}}"))
+        .andExpect(status().isOk());
   }
 
   @Test
