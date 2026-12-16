@@ -164,10 +164,10 @@ class MentorshipServiceTest {
     when(menteeSection.longTerm()).thenReturn(new LongTermMentorship(1, null));
     when(mentorRepository.findById(2L)).thenReturn(Optional.empty());
 
-    var exception = assertThrows(IllegalArgumentException.class, () -> service.create(mentor));
+    var thrown = assertThrows(IllegalArgumentException.class, () -> service.create(mentor));
     assertEquals(
         "Long-term mentorship requires at least 1 mentee and a number of hours.",
-        exception.getMessage());
+        thrown.getMessage());
 
     verify(mentorRepository, never()).create(any());
   }
