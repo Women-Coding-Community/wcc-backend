@@ -1,4 +1,4 @@
-import { TextField, Chip, Autocomplete, Typography } from '@mui/material';
+import { TextField, Chip, Autocomplete, Typography, MenuItem } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { Controller } from 'react-hook-form';
 import { SPOKEN_LANGUAGES } from '@/lib/languages';
@@ -11,6 +11,18 @@ export default function ProfileSection({ control, errors }: FormSectionProps) {
         Profile Information
       </Typography>
       <Grid container spacing={3}>
+        <Grid size={12}>
+          <Controller
+            name="profileStatus"
+            control={control}
+            render={({ field }) => (
+              <TextField {...field} select fullWidth label="Profile Status">
+                <MenuItem value="ACTIVE">Active</MenuItem>
+                <MenuItem value="PENDING">Pending</MenuItem>
+              </TextField>
+            )}
+          />
+        </Grid>
         <Grid size={12}>
           <Controller
             name="bio"
