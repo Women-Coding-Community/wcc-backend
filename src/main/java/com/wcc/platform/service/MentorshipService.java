@@ -419,7 +419,16 @@ public class MentorshipService {
 
     if (menteeSection.longTerm() != null) {
       final var longTerm = menteeSection.longTerm();
-      final int hoursPerMentee = longTerm.hours() / longTerm.numMentee();
+      final String requiredMessage =
+          "Long-term mentorship requires at least 1 mentee and a number of hours.";
+      final int numMentee =
+          Optional.ofNullable(longTerm.numMentee())
+              .filter(mentees -> mentees >= 1)
+              .orElseThrow(() -> new IllegalArgumentException(requiredMessage));
+      final int hours =
+          Optional.ofNullable(longTerm.hours())
+              .orElseThrow(() -> new IllegalArgumentException(requiredMessage));
+      final int hoursPerMentee = hours / numMentee;
       if (hoursPerMentee < MINIMUM_HOURS) {
         throw new IllegalArgumentException(
             "Long-term mentorship requires at least 2 hours per mentee.");
