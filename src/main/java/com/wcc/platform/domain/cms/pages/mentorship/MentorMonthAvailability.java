@@ -8,8 +8,10 @@ import java.time.Month;
  * Availability of the mentor per month.
  *
  * @param month which months eg: MAY, JUNE (required)
- * @param hours number of hours available eg: 2 (must be greater than 0)
+ * @param hours number of hours available eg: 2 (required and must be greater than 0)
  */
 public record MentorMonthAvailability(
     @NotNull(message = "month is required") Month month,
-    @Min(value = 1, message = "hours must be greater than 0") Integer hours) {}
+    @NotNull(message = "hours is required")
+        @Min(value = 1, message = "hours must be greater than 0")
+        Integer hours) {}

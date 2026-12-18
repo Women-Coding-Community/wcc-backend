@@ -26,7 +26,7 @@ class MenteeSectionValidationTest {
 
   @Test
   @DisplayName(
-      "Given ad-hoc entries with a null month and zero hours, when validating the section, then"
+      "Given ad-hoc entries with missing values and zero hours, when validating the section, then"
           + " each invalid field is reported with its message")
   void shouldRejectInvalidAdHocEntriesWithFieldMessages() {
     final MenteeSection section =
@@ -36,14 +36,17 @@ class MenteeSectionValidationTest {
             null,
             List.of(
                 new MentorMonthAvailability(null, 5),
-                new MentorMonthAvailability(Month.JUNE, 0)));
+                new MentorMonthAvailability(Month.JUNE, 0),
+                new MentorMonthAvailability(Month.JUNE, null)));
 
     final Set<ConstraintViolation<MenteeSection>> violations = validator.validate(section);
 
     assertThat(violations)
         .extracting(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
         .containsExactlyInAnyOrder(
-            "adHoc[0].month: month is required", "adHoc[1].hours: hours must be greater than 0");
+            "adHoc[0].month: month is required",
+            "adHoc[1].hours: hours must be greater than 0",
+            "adHoc[2].hours: hours is required");
   }
 
   @Test
