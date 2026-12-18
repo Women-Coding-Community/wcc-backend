@@ -108,6 +108,18 @@ class MentorshipAdminMatchesControllerTest {
     assertThat(annotation.value()).containsExactly(RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN);
   }
 
+  @Test
+  @DisplayName(
+      "Given the recommendations endpoint, when checking its roles, then it should allow MENTORSHIP_ADMIN")
+  void shouldAllowMentorshipAdminForMatchRecommendations() throws NoSuchMethodException {
+    final var method =
+        MentorshipAdminMatchesController.class.getDeclaredMethod("getMatchRecommendations");
+    final var annotation = method.getAnnotation(RequiresRole.class);
+
+    assertThat(annotation).isNotNull();
+    assertThat(annotation.value()).contains(RoleType.MENTORSHIP_ADMIN);
+  }
+
   private MentorshipCycleCreateRequest request() {
     return new MentorshipCycleCreateRequest(
         Year.of(2026),
