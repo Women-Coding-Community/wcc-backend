@@ -185,7 +185,6 @@ class TokenAuthFilterTest {
     MockHttpServletRequest request =
         new MockHttpServletRequest("GET", "/api/platform/v1/events");
     request.addHeader("Authorization", "Bearer " + expiredToken);
-    when(authService.authenticateByTokenWithMember(expiredToken)).thenReturn(Optional.empty());
     when(authService.isExpiredToken(expiredToken)).thenReturn(true);
 
     tokenAuthFilter.doFilterInternal(request, response, filterChain);
