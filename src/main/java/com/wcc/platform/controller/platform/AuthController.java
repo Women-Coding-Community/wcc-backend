@@ -100,6 +100,7 @@ public class AuthController {
   public ResponseEntity<LoginResponse> currentUser() {
     final var auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
+      authService.throwIfSessionExpiredRequest();
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
     if (!(auth.getPrincipal() instanceof UserAccount.User user)) {

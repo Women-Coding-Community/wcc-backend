@@ -64,6 +64,11 @@ public class CachingUserTokenRepository implements UserTokenRepository {
   }
 
   @Override
+  public Optional<UserToken> findByToken(final String token) {
+    return delegate.findByToken(token);
+  }
+
+  @Override
   public void revoke(final String token) {
     delegate.revoke(token);
     cache.evictIfPresent(token);

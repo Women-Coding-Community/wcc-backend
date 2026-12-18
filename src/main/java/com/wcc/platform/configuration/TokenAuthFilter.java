@@ -63,10 +63,7 @@ public class TokenAuthFilter extends OncePerRequestFilter {
 
     final String authHeader = request.getHeader(AUTHORIZATION);
     if (StringUtils.hasText(authHeader) && authHeader.startsWith(BEARER)) {
-      String token = authHeader.substring(AUTH_TOKEN_START).trim();
-      while (token.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
-        token = token.substring(AUTH_TOKEN_START).trim();
-      }
+      final String token = extractToken(authHeader);
       final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
       if (userOpt.isPresent()) {
         final UserAccount.User user = userOpt.get();
@@ -90,9 +87,26 @@ public class TokenAuthFilter extends OncePerRequestFilter {
               new UsernamePasswordAuthenticationToken(
                   new UserAccount.User(account, null), null, authorities);
           SecurityContextHolder.getContext().setAuthentication(authentication);
+        } else if (authService.isExpiredToken(token)) {
+          request.setAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE, Boolean.TRUE);
         }
       }
     }
     filterChain.doFilter(request, response);
   }
+
+  /**
+   * Strips the Bearer prefix, including any duplicated prefixes, from the Authorization header.
+   *
+   * @param authHeader the Authorization header value starting with "Bearer "
+   * @return the raw token value
+   */
+  private static String extractToken(final String authHeader) {
+    String token = authHeader.substring(AUTH_TOKEN_START).trim();
+    while (token.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
+      token = token.substring(AUTH_TOKEN_START).trim();
+    }
+    return token;
+  }
+
 }

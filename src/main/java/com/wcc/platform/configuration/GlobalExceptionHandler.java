@@ -30,6 +30,7 @@ import com.wcc.platform.domain.exceptions.MentorshipCycleClosedException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.exceptions.TemplateValidationException;
+import com.wcc.platform.domain.exceptions.UnauthorizedException;
 import com.wcc.platform.repository.file.FileRepositoryException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
@@ -185,6 +186,17 @@ public class GlobalExceptionHandler {
             extractReadableMessage(ex),
             request.getDescription(false));
     return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+  }
+
+  /** Return 401 Unauthorized for UnauthorizedException. */
+  @ExceptionHandler(UnauthorizedException.class)
+  public ResponseEntity<ErrorDetails> handleUnauthorizedException(
+      final UnauthorizedException ex, final WebRequest request) {
+    final var errorResponse =
+        new ErrorDetails(
+            HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), request.getDescription(false));
+
+    return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
   }
 
   /** Return 403 Forbidden for ForbiddenException. */
