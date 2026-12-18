@@ -45,6 +45,12 @@ export interface MentorResources {
   links?: { title?: string; label?: string; uri: string }[];
 }
 
+export interface MentorImage {
+  path: string;
+  alt?: string;
+  type?: string;
+}
+
 export interface MentorItem {
   id: number | string;
   fullName: string;
@@ -55,7 +61,7 @@ export interface MentorItem {
   country?: MentorCountry;
   city?: string;
   companyName?: string;
-  images?: string[];
+  images?: MentorImage[];
   network?: SocialNetwork[];
   skills?: MentorSkills;
   spokenLanguages?: string[];
