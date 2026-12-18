@@ -28,7 +28,7 @@ const linkSchema = z.object({
   uri: z.string(),
 });
 
-export const editMentorSchema = z.object({
+const baseEditMentorSchema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
   email: z.email('Invalid email format'),
   position: z.string().min(1, 'Position is required'),
@@ -65,6 +65,22 @@ export const editMentorSchema = z.object({
       })
     )
     .default([]),
+});
+
+/**
+ * Form validation for the mentor edit form. Long-term commitments must give each
+ * mentee at least 2 hours, so `longTermHours / longTermNumMentee` must be >= 2.
+ * Only checked when the long-term mentorship type is selected.
+ */
+export const editMentorSchema = baseEditMentorSchema.superRefine((data, ctx) => {
+  if (!data.mentorshipType.includes('LONG_TERM')) return;
+  if (data.longTermHours < 2 * data.longTermNumMentee) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['longTermHours'],
+      message: 'Hours must be at least 2 per mentee (e.g. 3 mentees need 6 hours)',
+    });
+  }
 });
 
 export type EditMentorFormData = z.input<typeof editMentorSchema>;
