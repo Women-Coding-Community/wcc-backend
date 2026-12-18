@@ -19,6 +19,16 @@ export async function getMentorshipRecommendations(
   );
 }
 
+/**
+ * Fetches the mentorship cycle that is currently open.
+ *
+ * @param {string} token - Admin bearer token.
+ * @return {Promise<MentorshipCycle>} The open cycle; rejects when no cycle is open.
+ */
+export async function getCurrentCycle(token: string): Promise<MentorshipCycle> {
+  return apiFetch<MentorshipCycle>(`${MENTORSHIP_ADMIN_PATH}/cycles/current`, { token });
+}
+
 export async function getMenteeApplications(
   cycleId: number,
   statuses: string[],
