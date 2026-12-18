@@ -19,6 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wcc.platform.configuration.SecurityConfig;
 import com.wcc.platform.configuration.TestConfig;
+import com.wcc.platform.domain.cms.pages.mentorship.LongTermMentorship;
+import com.wcc.platform.domain.cms.pages.mentorship.MentorMonthAvailability;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorStatusException;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
@@ -27,6 +29,7 @@ import com.wcc.platform.domain.platform.mentorship.MentorDto;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.service.AuthService;
 import com.wcc.platform.service.MentorshipService;
+import java.time.Month;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +68,48 @@ class MentorControllerTest {
         .andExpect(jsonPath("$.length()", is(1)))
         .andExpect(jsonPath("$[0].id", is(1)))
         .andExpect(jsonPath("$[0].fullName", is("Jane")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given long-term mentorship with zero mentees, when creating mentor, then return 400 Bad"
+          + " Request")
+  void shouldReturnBadRequestWhenLongTermMentorHasZeroMentees() throws Exception {
+    var mentorRequestBody =
+        createMentorDtoTest(
+            1L,
+            MemberType.MENTOR,
+            new LongTermMentorship(0, 4),
+            List.of(new MentorMonthAvailability(Month.JANUARY, 2)));
+    var message = "Long-term mentorship requires at least 1 mentee and a number of hours.";
+    when(mentorshipService.create(any(Mentor.class)))
+        .thenThrow(new IllegalArgumentException(message));
+
+    mockMvc
+        .perform(postRequest(API_MENTORS, mentorRequestBody))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message", is(message)));
+  }
+
+  @Test
+  @DisplayName(
+      "Given long-term mentorship with null hours, when creating mentor, then return 400 Bad"
+          + " Request")
+  void shouldReturnBadRequestWhenLongTermMentorHasNullHours() throws Exception {
+    var mentorRequestBody =
+        createMentorDtoTest(
+            1L,
+            MemberType.MENTOR,
+            new LongTermMentorship(1, null),
+            List.of(new MentorMonthAvailability(Month.JANUARY, 2)));
+    var message = "Long-term mentorship requires at least 1 mentee and a number of hours.";
+    when(mentorshipService.create(any(Mentor.class)))
+        .thenThrow(new IllegalArgumentException(message));
+
+    mockMvc
+        .perform(postRequest(API_MENTORS, mentorRequestBody))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message", is(message)));
   }
 
   @Test
