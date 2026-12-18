@@ -1,17 +1,7 @@
-import {
-  TextField,
-  MenuItem,
-  Chip,
-  FormControl,
-  InputLabel,
-  Select,
-  Autocomplete,
-  Typography,
-} from '@mui/material';
+import { TextField, Chip, Autocomplete, Typography, MenuItem } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { Controller } from 'react-hook-form';
 import { SPOKEN_LANGUAGES } from '@/lib/languages';
-import { PROFILE_STATUSES } from '@/lib/profileStatuses';
 import { FormSectionProps } from './types';
 
 export default function ProfileSection({ control, errors }: FormSectionProps) {
@@ -26,25 +16,13 @@ export default function ProfileSection({ control, errors }: FormSectionProps) {
             name="profileStatus"
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth required error={!!errors.profileStatus}>
-                <InputLabel>Profile Status</InputLabel>
-                <Select {...field} label="Profile Status">
-                  {PROFILE_STATUSES.map((status) => (
-                    <MenuItem key={status.value} value={status.value}>
-                      {status.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.profileStatus && (
-                  <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 1.5 }}>
-                    {errors.profileStatus.message}
-                  </Typography>
-                )}
-              </FormControl>
+              <TextField {...field} select fullWidth label="Profile Status">
+                <MenuItem value="ACTIVE">Active</MenuItem>
+                <MenuItem value="PENDING">Pending</MenuItem>
+              </TextField>
             )}
           />
         </Grid>
-
         <Grid size={12}>
           <Controller
             name="bio"

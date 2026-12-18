@@ -32,15 +32,6 @@ const fillRequiredFields = async (user: ReturnType<typeof userEvent.setup>) => {
   const countryOption = await screen.findByRole('option', { name: /united states \(us\)/i });
   await user.click(countryOption);
 
-  const profileStatusLabel = screen.getByText('Profile Status');
-  const profileStatusFormControl = profileStatusLabel.closest('.MuiFormControl-root');
-  const profileStatusSelect = profileStatusFormControl?.querySelector(
-    '[role="combobox"]'
-  ) as HTMLElement;
-  fireEvent.mouseDown(profileStatusSelect);
-  const activeOption = await screen.findByRole('option', { name: /active/i });
-  await user.click(activeOption);
-
   // Select first technical area
   await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   const areaLabels = screen.getAllByText('Area');
@@ -93,6 +84,14 @@ describe('CreateMentorForm', () => {
 
     await screen.findByText(errorMessage);
     expect(mockApiFetch).not.toHaveBeenCalled();
+  });
+
+  it('renders only the supported profile status options on create', () => {
+    render(<CreateMentorForm />);
+
+    expect(screen.getByLabelText('Profile Status')).toBeInTheDocument();
+    expect(screen.queryByText('Disabled')).not.toBeInTheDocument();
+    expect(screen.queryByText('Banned')).not.toBeInTheDocument();
   });
 
   it('shows email validation error for invalid email format', async () => {
@@ -178,7 +177,7 @@ describe('CreateMentorForm', () => {
           countryName: 'United States',
         },
         memberTypes: ['MENTOR'],
-        profileStatus: 'ACTIVE',
+        profileStatus: 'PENDING',
         bio: 'Experienced developer',
         skills: {
           yearsExperience: 5,
