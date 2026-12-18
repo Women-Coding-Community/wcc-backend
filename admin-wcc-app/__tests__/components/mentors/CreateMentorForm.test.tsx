@@ -86,10 +86,12 @@ describe('CreateMentorForm', () => {
     expect(mockApiFetch).not.toHaveBeenCalled();
   });
 
-  it('does not render a profile status control on create', () => {
+  it('renders only the supported profile status options on create', () => {
     render(<CreateMentorForm />);
 
-    expect(screen.queryByText('Profile Status')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Profile Status')).toBeInTheDocument();
+    expect(screen.queryByText('Disabled')).not.toBeInTheDocument();
+    expect(screen.queryByText('Banned')).not.toBeInTheDocument();
   });
 
   it('shows email validation error for invalid email format', async () => {

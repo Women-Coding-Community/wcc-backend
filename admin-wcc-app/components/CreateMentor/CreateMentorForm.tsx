@@ -24,6 +24,7 @@ const defaultValues: MentorFormData = {
   city: '',
   country: null,
   memberTypes: ['MENTOR'],
+  profileStatus: 'PENDING',
   bio: '',
   spokenLanguages: [],
   yearsExperience: '',
@@ -70,7 +71,7 @@ export default function CreateMentorForm() {
     memberTypes: data.memberTypes,
     images: data.images,
     network: data.network,
-    profileStatus: 'PENDING',
+    profileStatus: data.profileStatus,
     bio: data.bio.trim(),
     spokenLanguages: data.spokenLanguages,
     skills: {
