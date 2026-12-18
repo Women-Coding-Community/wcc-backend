@@ -7,12 +7,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.wcc.platform.domain.auth.UserToken;
+import com.wcc.platform.repository.MemberRepository;
+import com.wcc.platform.repository.UserAccountRepository;
+import com.wcc.platform.repository.UserTokenRepository;
 import com.wcc.platform.service.AuthService;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,24 +36,39 @@ class TokenAuthFilterHttpTest {
 
   @BeforeEach
   void setUp() {
-    final AuthService authService = mock(AuthService.class);
-    when(authService.authenticateByTokenWithMember(EXPIRED_TOKEN)).thenReturn(Optional.empty());
-    when(authService.authenticateByToken(EXPIRED_TOKEN)).thenReturn(Optional.empty());
-    when(authService.isExpiredToken(EXPIRED_TOKEN)).thenReturn(true);
+    final UserTokenRepository userTokenRepository = mock(UserTokenRepository.class);
+    final OffsetDateTime now = OffsetDateTime.now();
+    when(userTokenRepository.findByToken(EXPIRED_TOKEN))
+        .thenReturn(
+            Optional.of(
+                UserToken.builder()
+                    .token(EXPIRED_TOKEN)
+                    .userId(1)
+                    .issuedAt(now.minusHours(1))
+                    .expiresAt(now.minusMinutes(1))
+                    .revoked(false)
+                    .build()));
+    final AuthService authService =
+        new AuthService(
+            mock(UserAccountRepository.class),
+            userTokenRepository,
+            mock(MemberRepository.class),
+            mock(PasswordEncoder.class));
     mockMvc =
-        MockMvcBuilders.standaloneSetup(new StubController())
+        MockMvcBuilders.standaloneSetup(new StubController(authService))
+            .setControllerAdvice(new GlobalExceptionHandler())
             .addFilters(new TokenAuthFilter(authService))
             .build();
   }
 
   @Test
   @DisplayName(
-      "Given expired Bearer token on a protected endpoint When requesting it Then 401 with session"
-          + " expired body is returned")
+      "Given expired Bearer token on an authentication-required endpoint, when requested, then "
+          + "401 with session-expired body is returned")
   void shouldReturnSessionExpiredBodyForProtectedEndpoint() throws Exception {
     mockMvc
         .perform(
-            get("/api/platform/v1/members")
+            get("/api/platform/v1/protected")
                 .header("Authorization", "Bearer " + EXPIRED_TOKEN)
                 .accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isUnauthorized())
@@ -55,6 +76,20 @@ class TokenAuthFilterHttpTest {
         .andExpect(
             content()
                 .string(containsString("\"message\":\"Session expired. Please log in again.\"")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given expired Bearer token on a public platform endpoint, when requested, then the request "
+          + "is served normally")
+  void shouldServePublicPlatformEndpointWhenBearerTokenIsExpired() throws Exception {
+    mockMvc
+        .perform(
+            get("/api/platform/v1/members")
+                .header("Authorization", "Bearer " + EXPIRED_TOKEN)
+                .accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isOk())
+        .andExpect(content().string("members"));
   }
 
   @Test
@@ -73,6 +108,18 @@ class TokenAuthFilterHttpTest {
 
   @RestController
   static class StubController {
+
+    private final AuthService authService;
+
+    StubController(final AuthService authService) {
+      this.authService = authService;
+    }
+
+    @GetMapping("/api/platform/v1/protected")
+    String protectedEndpoint() {
+      authService.getCurrentUser();
+      return "protected";
+    }
 
     @GetMapping("/api/platform/v1/members")
     String members() {

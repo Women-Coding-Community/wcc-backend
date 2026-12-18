@@ -16,6 +16,7 @@ import com.wcc.platform.domain.auth.Permission;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserToken;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
+import com.wcc.platform.domain.exceptions.UnauthorizedException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.repository.MemberRepository;
@@ -29,11 +30,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 class AuthServiceTest {
 
@@ -309,6 +313,26 @@ class AuthServiceTest {
     when(authentication.getPrincipal()).thenReturn("invalid-principal");
 
     assertThrows(ForbiddenException.class, authService::getCurrentUser);
+  }
+
+  @Test
+  @DisplayName(
+      "Given an expired session request, when getting the current user, then unauthorized is "
+          + "thrown with a session-expired message")
+  void shouldThrowUnauthorizedExceptionForExpiredSessionWhenGettingCurrentUser() {
+    SecurityContextHolder.clearContext();
+    final MockHttpServletRequest request = new MockHttpServletRequest();
+    request.setAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE, Boolean.TRUE);
+    RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+    try {
+      final UnauthorizedException exception =
+          assertThrows(UnauthorizedException.class, authService::getCurrentUser);
+      assertThat(exception).hasMessage("Session expired. Please log in again.");
+    } finally {
+      RequestContextHolder.resetRequestAttributes();
+      SecurityContextHolder.clearContext();
+    }
   }
 
   @Test
