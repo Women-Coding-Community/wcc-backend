@@ -3,6 +3,7 @@ import BioSection from '@/components/mentors/BioSection';
 import SkillsSection from '@/components/mentors/SkillsSection';
 import { MentorItem } from '@/types/mentor';
 import { MENTORSHIP_TYPES } from '@/lib/mentorshipTypes';
+import { formatDriveImageUrl } from '@/services/mentorService';
 
 interface MentorCardProps {
   mentor: MentorItem;
@@ -32,7 +33,11 @@ export default function MentorCard({ mentor }: MentorCardProps) {
   return (
     <Paper sx={{ p: 2, mb: 2 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="flex-start">
-        <Avatar sx={{ bgcolor: 'primary.main', width: 60, height: 60 }}>
+        <Avatar
+          src={formatDriveImageUrl(mentor.images?.[0]?.path) ?? undefined}
+          alt={mentor.fullName}
+          sx={{ bgcolor: 'primary.main', width: 60, height: 60 }}
+        >
           {(mentor.fullName || '?').substring(0, 1)}
         </Avatar>
         <Box sx={{ flex: 1 }}>

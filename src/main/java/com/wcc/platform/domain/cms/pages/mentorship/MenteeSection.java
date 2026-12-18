@@ -3,10 +3,14 @@ package com.wcc.platform.domain.cms.pages.mentorship;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycle;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Represents the Mentee Section of the Mentorship Page.
@@ -20,7 +24,7 @@ public record MenteeSection(
     @NotBlank String idealMentee,
     String additional,
     LongTermMentorship longTerm,
-    List<MentorMonthAvailability> adHoc) {
+    @Valid List<MentorMonthAvailability> adHoc) {
 
   /**
    * Determines the mentorship types based on data presence. This is for internal use only and is
@@ -73,5 +77,33 @@ public record MenteeSection(
             .filter(a -> a.hours() != null && a.hours() > 0)
             .toList();
     return new MenteeSection(idealMentee, additional, longTerm, filteredAdHoc);
+  }
+
+  /**
+   * Collects the constraint violations of each ad-hoc availability entry. Only the entries are
+   * checked, so a mentor update is not rejected for unrelated fields of the payload.
+   *
+   * @param validator validator used to check each entry
+   * @return violations as {@code adHoc[index].field: message} joined by {@code "; "}, or an empty
+   *     string when all entries are valid or there are none
+   */
+  public String adHocViolations(final Validator validator) {
+    if (adHoc == null) {
+      return "";
+    }
+    return IntStream.range(0, adHoc.size())
+        .boxed()
+        .flatMap(
+            index ->
+                validator.validate(adHoc.get(index)).stream()
+                    .map(
+                        violation ->
+                            "adHoc["
+                                + index
+                                + "]."
+                                + violation.getPropertyPath()
+                                + ": "
+                                + violation.getMessage()))
+        .collect(Collectors.joining("; "));
   }
 }

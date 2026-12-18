@@ -9,6 +9,7 @@ import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.platform.type.ProgramType;
 import com.wcc.platform.repository.PageRepository;
+import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,7 +61,9 @@ public class ProgrammeService {
   @SuppressWarnings("unchecked")
   public Object create(final ProgramType programType, final Object page) {
     try {
-      return pageRepository.create(objectMapper.convertValue(page, Map.class));
+      final var entity = new HashMap<>(objectMapper.convertValue(page, Map.class));
+      entity.put("id", programType.toPageId());
+      return pageRepository.create(entity);
     } catch (IllegalArgumentException e) {
       log.error("Error while creating page: {}, {}", programType, page.toString(), e);
       throw new PlatformInternalException(programType, e);

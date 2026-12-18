@@ -67,6 +67,10 @@ public class MenteeWorkflowService {
             ? applicationRepository.findByCycleAndStatusesAndMentor(cycleId, statuses, mentorId)
             : applicationRepository.findByCycleAndStatuses(cycleId, statuses);
 
+    if (applications.isEmpty()) {
+      return List.of();
+    }
+
     final Set<Long> menteeIds =
         applications.stream().map(MenteeApplication::getMenteeId).collect(Collectors.toSet());
 

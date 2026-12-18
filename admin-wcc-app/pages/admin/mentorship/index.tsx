@@ -10,7 +10,11 @@ import {
   Typography,
 } from '@mui/material';
 import AdminLayout from '@/components/AdminLayout';
-import { getMenteeApplications, getMentorshipRecommendations } from '@/services/mentorshipService';
+import {
+  getCurrentCycle,
+  getMenteeApplications,
+  getMentorshipRecommendations,
+} from '@/services/mentorshipService';
 import { MenteeApplicationItem, MentorshipRecommendationResponse } from '@/types/mentorship';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import { useRouter } from 'next/router';
@@ -47,6 +51,7 @@ export default function MentorshipAdminPage() {
   const [data, setData] = useState<MentorshipRecommendationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tabValue, setTabValue] = useState(0);
+  const [cycleId, setCycleId] = useState<number | null>(null);
 
   // Application tabs state
   const [pendingApps, setPendingApps] = useState<MenteeApplicationItem[]>([]);
@@ -71,15 +76,18 @@ export default function MentorshipAdminPage() {
         setError(err.message || 'Failed to fetch recommendations');
         setLoading(false);
       });
+
+    getCurrentCycle(token)
+      .then((cycle) => setCycleId(cycle.cycleId))
+      .catch((err) => setError(err.message || 'Failed to fetch the current mentorship cycle'));
   }, [router]);
 
   useEffect(() => {
-    if (tabValue < 3 || loading) return;
+    if (tabValue < 3 || loading || cycleId === null) return;
 
     const token = getStoredToken();
     if (!token) return;
 
-    const cycleId = 1; // Default to 1, in real scenario we would get it from data
     const statusMap: Record<number, string[]> = {
       3: ['PENDING', 'MENTOR_REVIEWING'],
       4: ['MENTOR_ACCEPTED', 'MATCHED'],
@@ -104,7 +112,7 @@ export default function MentorshipAdminPage() {
         .catch((err) => setAppsError((prev) => ({ ...prev, [tabValue]: err.message })))
         .finally(() => setAppsLoading((prev) => ({ ...prev, [tabValue]: false })));
     }
-  }, [tabValue, loading]);
+  }, [tabValue, loading, cycleId]);
 
   const respToRecommendationResponse = (resp: any): MentorshipRecommendationResponse => {
     return {
@@ -162,15 +170,16 @@ export default function MentorshipAdminPage() {
           </Box>
 
           <CustomTabPanel value={tabValue} index={0}>
-            {data?.matchedMentors.map((match, idx) => (
-              <MatchCard
-                key={match.mentor.id || idx}
-                match={match}
-                cycleId={1}
-                token={getStoredToken() || ''}
-                onMenteeMatched={handleMenteeMatched}
-              />
-            ))}
+            {cycleId !== null &&
+              data?.matchedMentors.map((match, idx) => (
+                <MatchCard
+                  key={match.mentor.id || idx}
+                  match={match}
+                  cycleId={cycleId}
+                  token={getStoredToken() || ''}
+                  onMenteeMatched={handleMenteeMatched}
+                />
+              ))}
             {data?.matchedMentors.length === 0 && (
               <Typography color="text.secondary" align="center">
                 No matches found.
