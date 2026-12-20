@@ -3,8 +3,6 @@ package com.wcc.platform.service;
 import static com.wcc.platform.factories.SetupFactories.createMemberDtoTest;
 import static com.wcc.platform.factories.SetupFactories.createMemberTest;
 import static com.wcc.platform.factories.SetupFactories.createUpdatedMemberTest;
-import static com.wcc.platform.factories.SetupMentorFactories.createMemberProfilePictureTest;
-import static com.wcc.platform.factories.SetupMentorFactories.createResourceTest;
 import static com.wcc.platform.factories.SetupUserAccountFactories.createUserAccountTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,7 +25,6 @@ import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.MemberDto;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.UserAccountRepository;
 import java.util.List;
@@ -42,7 +39,7 @@ class MemberServiceTest {
 
   @Mock private MemberRepository memberRepository;
   @Mock private UserAccountRepository userRepository;
-  @Mock private MemberProfilePictureRepository profilePicRepo;
+  @Mock private ProfilePictureEnricher profilePictureEnricher;
   @Mock private UserProvisionService userProvisionService;
 
   private MemberService service;
@@ -56,7 +53,8 @@ class MemberServiceTest {
   void setUp() {
     MockitoAnnotations.openMocks(this);
     service =
-        new MemberService(memberRepository, userRepository, profilePicRepo, userProvisionService);
+        new MemberService(
+            memberRepository, userRepository, profilePictureEnricher, userProvisionService);
     member = createMemberTest(MemberType.DIRECTOR);
     memberDto = createMemberDtoTest(MemberType.DIRECTOR);
     updatedMember = createUpdatedMemberTest(member, memberDto);
@@ -112,6 +110,8 @@ class MemberServiceTest {
   void testGetAllMembers() {
     List<Member> members = List.of(member);
     when(memberRepository.getAll()).thenReturn(members);
+    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
+        .thenReturn(Optional.empty());
 
     List<Member> result = service.getAllMembers();
 
@@ -189,17 +189,22 @@ class MemberServiceTest {
   void shouldMergeProfilePictureIntoImagesWhenMemberHasProfilePicture() {
     when(memberRepository.getAll()).thenReturn(List.of(member));
 
-    var resource = createResourceTest();
     var profilePicture =
-        createMemberProfilePictureTest(member.getId()).toBuilder().resource(resource).build();
-    when(profilePicRepo.findByMemberId(member.getId())).thenReturn(Optional.of(profilePicture));
+        new Image(
+            "https://example.com/profile.jpg",
+            "Profile picture",
+            ImageType.DESKTOP);
+
+    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
+        .thenReturn(Optional.of(profilePicture));
 
     var result = service.getAllMembers();
 
     assertThat(result).hasSize(1);
     var memberResult = result.getFirst();
-    assertThat(memberResult.getImages()).hasSize(1);
-    assertThat(memberResult.getImages().getFirst().path()).isEqualTo(resource.getDriveFileLink());
+    assertThat(memberResult.getImages()).containsExactly(profilePicture);
+    assertThat(memberResult.getImages().getFirst().path())
+        .isEqualTo("https://example.com/profile.jpg");
     assertThat(memberResult.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
   }
 
@@ -209,28 +214,13 @@ class MemberServiceTest {
           + " remain unchanged from original member")
   void shouldReturnOriginalImagesWhenMemberHasNoProfilePicture() {
     when(memberRepository.getAll()).thenReturn(List.of(member));
-    when(profilePicRepo.findByMemberId(member.getId())).thenReturn(Optional.empty());
+    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
+        .thenReturn(Optional.empty());
 
     var result = service.getAllMembers();
 
     assertThat(result).hasSize(1);
-    var memberResult = result.get(0);
-    assertThat(memberResult.getImages()).isEqualTo(member.getImages());
-  }
-
-  @Test
-  @DisplayName(
-      "Given profile picture fetch throws exception, when getAllMembers is called, then images"
-          + " should remain unchanged and exception should be logged")
-  void shouldHandleExceptionWhenFetchingProfilePictureFails() {
-    when(memberRepository.getAll()).thenReturn(List.of(member));
-    when(profilePicRepo.findByMemberId(member.getId()))
-        .thenThrow(new RuntimeException("Database error"));
-
-    var result = service.getAllMembers();
-
-    assertThat(result).hasSize(1);
-    var memberResult = result.get(0);
+    var memberResult = result.getFirst();
     assertThat(memberResult.getImages()).isEqualTo(member.getImages());
   }
 

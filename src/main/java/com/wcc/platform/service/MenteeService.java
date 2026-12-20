@@ -36,6 +36,7 @@ public class MenteeService {
   private final MentorRepository mentorRepository;
   private final UserProvisionService userProvisionService;
   private final MentorshipService mentorshipService;
+  private final ProfilePictureEnricher profilePictureEnricher;
 
   /**
    * Return all active mentees (status_id = 1).
@@ -44,7 +45,12 @@ public class MenteeService {
    */
   public List<Mentee> getAllMentees() {
     final var activeMentees = menteeRepository.findByStatus(ProfileStatus.ACTIVE);
-    return activeMentees == null ? List.of() : activeMentees;
+
+    return activeMentees == null
+        ? List.of()
+        : activeMentees.stream()
+            .map(this::enrichWithProfilePicture)
+            .toList();
   }
 
   /**
@@ -215,7 +221,8 @@ public class MenteeService {
       applications.forEach(app -> notifyMentorForAdHocApplication(app, cycle));
     }
 
-    return menteeRepository.findById(menteeId).orElseThrow();
+    return enrichWithProfilePicture(
+        menteeRepository.findById(menteeId).orElseThrow());
   }
 
   private void notifyMentorForAdHocApplication(
@@ -316,6 +323,41 @@ public class MenteeService {
     }
 
     return menteeRepository.findAllById(
-        pendingManualMatch.stream().map(MenteeApplication::getMenteeId).toList());
+            pendingManualMatch.stream()
+                .map(MenteeApplication::getMenteeId)
+                .toList())
+        .stream()
+        .map(this::enrichWithProfilePicture)
+        .toList();
+  }
+
+  private Mentee enrichWithProfilePicture(final Mentee mentee) {
+    final var profilePicture =
+        profilePictureEnricher.fetchProfilePicture(mentee.getId());
+
+    if (profilePicture.isEmpty()) {
+      return mentee;
+    }
+
+    return Mentee.menteeBuilder()
+        .id(mentee.getId())
+        .fullName(mentee.getFullName())
+        .position(mentee.getPosition())
+        .email(mentee.getEmail())
+        .slackDisplayName(mentee.getSlackDisplayName())
+        .country(mentee.getCountry())
+        .city(mentee.getCity())
+        .companyName(mentee.getCompanyName())
+        .images(List.of(profilePicture.get()))
+        .network(mentee.getNetwork())
+        .pronouns(mentee.getPronouns())
+        .pronounCategory(mentee.getPronounCategory())
+        .isWomen(mentee.getIsWomen())
+        .profileStatus(mentee.getProfileStatus())
+        .spokenLanguages(mentee.getSpokenLanguages())
+        .bio(mentee.getBio())
+        .skills(mentee.getSkills())
+        .availableHsMonth(mentee.getAvailableHsMonth())
+        .build();
   }
 }

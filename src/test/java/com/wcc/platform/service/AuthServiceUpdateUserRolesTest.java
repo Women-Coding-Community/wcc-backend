@@ -16,6 +16,7 @@ import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,16 +36,27 @@ class AuthServiceUpdateUserRolesTest {
   @Mock private PasswordEncoder passwordEncoder;
   @Mock private SecurityContext securityContext;
   @Mock private Authentication authentication;
+  @Mock private ProfilePictureEnricher profilePictureEnricher;
 
   private AuthService authService;
+  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
+    mocks = MockitoAnnotations.openMocks(this);
     authService =
         new AuthService(
-            userAccountRepository, userTokenRepository, memberRepository, passwordEncoder);
+            userAccountRepository,
+            userTokenRepository,
+            memberRepository,
+            passwordEncoder,
+            profilePictureEnricher);
     ReflectionTestUtils.setField(authService, "tokenTtlMinutes", 60);
+  }
+
+  @AfterEach
+  void tearDown() throws Exception {
+    mocks.close();
   }
 
   private void setCallerInContext(final UserAccount.User caller) {

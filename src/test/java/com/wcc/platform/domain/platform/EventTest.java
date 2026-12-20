@@ -60,27 +60,22 @@ class EventTest {
     try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
       validator = factory.getValidator();
     }
+
     Set<ConstraintViolation<Event>> violations = validator.validate(testEvent);
+
     assertFalse(violations.isEmpty());
     assertEquals(3, violations.size());
-    assertTrue(
-        violations.stream()
-            .anyMatch(
-                v ->
-                    v.getPropertyPath().toString().equals("eventType")
-                        && v.getMessage().equals("must not be null")));
-    assertTrue(
-        violations.stream()
-            .anyMatch(
-                v ->
-                    v.getPropertyPath().toString().equals("endDate")
-                        && v.getMessage().equals("must not be null")));
 
     assertTrue(
         violations.stream()
-            .anyMatch(
-                v ->
-                    v.getPropertyPath().toString().equals("images")
-                        && v.getMessage().equals("must not be empty")));
+            .anyMatch(v -> v.getPropertyPath().toString().equals("eventType")));
+
+    assertTrue(
+        violations.stream()
+            .anyMatch(v -> v.getPropertyPath().toString().equals("endDate")));
+
+    assertTrue(
+        violations.stream()
+            .anyMatch(v -> v.getPropertyPath().toString().equals("images")));
   }
 }

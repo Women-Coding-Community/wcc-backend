@@ -1,7 +1,6 @@
 package com.wcc.platform.service;
 
 import com.wcc.platform.domain.cms.attributes.Image;
-import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorAppliedFilters;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorsPage;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
@@ -16,9 +15,6 @@ import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.domain.resource.MemberProfilePicture;
-import com.wcc.platform.domain.resource.Resource;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
@@ -29,11 +25,9 @@ import java.util.Locale;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /** Platform Service. */
-@Slf4j
 @Service
 @AllArgsConstructor
 @SuppressWarnings({
@@ -52,7 +46,7 @@ public class MentorshipService {
 
   private final MentorshipCycleRepository cycleRepository;
   private final UserProvisionService userProvisionService;
-  private final MemberProfilePictureRepository profilePicRepo;
+  private final ProfilePictureEnricher profilePictureEnricher;
   @Getter private final MentorshipNotificationService notificationService;
 
   private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
@@ -199,7 +193,8 @@ public class MentorshipService {
   }
 
   private MentorDto enrichWithProfilePicture(final MentorDto dto) {
-    final Optional<Image> profilePicture = fetchProfilePicture(dto.getId());
+    final Optional<Image> profilePicture =
+        profilePictureEnricher.fetchProfilePicture(dto.getId());
 
     if (profilePicture.isEmpty()) {
       return dto;
@@ -234,7 +229,8 @@ public class MentorshipService {
   }
 
   private Mentor enrichMentorWithProfilePicture(final Mentor mentor) {
-    final Optional<Image> profilePicture = fetchProfilePicture(mentor.getId());
+    final Optional<Image> profilePicture =
+        profilePictureEnricher.fetchProfilePicture(mentor.getId());
 
     if (profilePicture.isEmpty()) {
       return mentor;
@@ -267,28 +263,6 @@ public class MentorshipService {
         .acceptPromotion(mentor.getAcceptPromotion())
         .meetingLink(mentor.getMeetingLink())
         .build();
-  }
-
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  private Optional<Image> fetchProfilePicture(final Long memberId) {
-    try {
-      return profilePicRepo
-          .findByMemberId(memberId)
-          .map(MemberProfilePicture::getResource)
-          .map(this::convertResourceToImage);
-    } catch (Exception e) {
-      // Catching generic exception intentionally to ensure profile picture fetch
-      // failures don't break the entire mentor retrieval operation
-      log.warn("Failed to fetch profile picture for member {}: {}", memberId, e.getMessage());
-      return Optional.empty();
-    }
-  }
-
-  private Image convertResourceToImage(final Resource resource) {
-    return new Image(
-        resource.getDriveFileLink(),
-        resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
-        ImageType.DESKTOP);
   }
 
   /**
@@ -376,7 +350,7 @@ public class MentorshipService {
   }
 
   /**
-   * Ban a mentor by setting their profile status to BANNED.
+   * Disable a mentor by setting their profile status to DISABLED.
    *
    * @param mentorId mentor's unique identifier
    * @return mentor with banned status

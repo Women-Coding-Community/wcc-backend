@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -43,6 +44,7 @@ import java.time.Month;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,13 +61,16 @@ class MenteeServiceTest {
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipService mentorshipService;
   @Mock private MentorshipNotificationService notificationService;
+  @Mock private ProfilePictureEnricher profilePictureEnricher;
 
   private MenteeService menteeService;
   private Mentee mentee;
+  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
+    mocks = MockitoAnnotations.openMocks(this);
+
     menteeService =
         new MenteeService(
             cycleRepository,
@@ -74,10 +79,21 @@ class MenteeServiceTest {
             memberRepository,
             mentorRepository,
             userProvisionService,
-            mentorshipService);
-    lenient().when(mentorshipService.getNotificationService()).thenReturn(notificationService);
+            mentorshipService,
+            profilePictureEnricher);
+
+    lenient()
+        .when(profilePictureEnricher.fetchProfilePicture(anyLong()))
+        .thenReturn(Optional.empty());
+
+    lenient()
+        .when(mentorshipService.getNotificationService())
+        .thenReturn(notificationService);
+
     mentee = createMenteeTest(null, "Test Mentee", "test@wcc.com");
-    when(mentorRepository.findById(any())).thenReturn(Optional.of(Mentor.mentorBuilder().build()));
+
+    when(mentorRepository.findById(any()))
+        .thenReturn(Optional.of(Mentor.mentorBuilder().build()));
 
     var openCycle =
         MentorshipCycleEntity.builder()
@@ -85,7 +101,13 @@ class MenteeServiceTest {
             .status(CycleStatus.OPEN)
             .mentorshipType(MentorshipType.AD_HOC)
             .build();
+
     when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(openCycle));
+  }
+
+  @AfterEach
+  void tearDown() throws Exception {
+    mocks.close();
   }
 
   @Test

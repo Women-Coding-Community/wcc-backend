@@ -1,6 +1,5 @@
 package com.wcc.platform.service;
 
-import static com.wcc.platform.factories.SetupMentorFactories.createMemberProfilePictureTest;
 import static com.wcc.platform.factories.SetupMentorFactories.createResourceTest;
 import static com.wcc.platform.service.MentorshipService.CLOSED_CYCLE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,13 +12,13 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
 import com.wcc.platform.domain.cms.attributes.ImageType;
+import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentor;
 import com.wcc.platform.domain.platform.mentorship.MentorDto;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
@@ -31,7 +30,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,13 +39,12 @@ class MentorshipServiceRetrievalTest {
   @Mock private MemberRepository memberRepository;
   @Mock private MentorshipCycleRepository cycleRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private MemberProfilePictureRepository profilePicRepo;
+  @Mock private ProfilePictureEnricher profilePictureEnricher;
   @Mock private MentorshipNotificationService notificationService;
   private MentorshipService service;
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
     service =
         spy(
             new MentorshipService(
@@ -55,7 +52,7 @@ class MentorshipServiceRetrievalTest {
                 memberRepository,
                 cycleRepository,
                 userProvisionService,
-                profilePicRepo,
+                profilePictureEnricher,
                 notificationService));
   }
 
@@ -63,10 +60,14 @@ class MentorshipServiceRetrievalTest {
   void whenGetAllMentorsGivenCycleClosedThenReturnDtos() {
     var mentor = mock(Mentor.class, withSettings().defaultAnswer(RETURNS_DEEP_STUBS));
     var dto = mock(MentorDto.class);
+
+    when(dto.getId()).thenReturn(1L);
     when(mentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
     when(mentor.toDto()).thenReturn(dto);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 
@@ -79,9 +80,14 @@ class MentorshipServiceRetrievalTest {
   void whenGetAllMentorsGivenAdHocCycleOpenThenReturnDtos() {
     var mentor = mock(Mentor.class, withSettings().defaultAnswer(RETURNS_DEEP_STUBS));
     var dto = mock(MentorDto.class);
+
+    when(dto.getId()).thenReturn(1L);
     when(mentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
     when(mentor.toDto(any())).thenReturn(dto);
-    when(dto.getId()).thenReturn(1L);
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
+
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
 
     var cycle =
@@ -89,6 +95,7 @@ class MentorshipServiceRetrievalTest {
             .mentorshipType(MentorshipType.AD_HOC)
             .cycleMonth(Month.MAY)
             .build();
+
     doReturn(cycle).when(service).getCurrentCycle();
 
     var result = service.getAllActiveMentors();
@@ -100,17 +107,21 @@ class MentorshipServiceRetrievalTest {
   void whenGetAllMentorsGivenLongTermCycleOpenThenReturnDtos() {
     var mentor = mock(Mentor.class, withSettings().defaultAnswer(RETURNS_DEEP_STUBS));
     var dto = mock(MentorDto.class);
+
     when(mentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
     when(mentor.toDto(any())).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
 
     var cycle =
         MentorshipCycleEntity.builder()
             .mentorshipType(MentorshipType.LONG_TERM)
             .cycleMonth(Month.MARCH)
             .build();
+
     doReturn(cycle).when(service).getCurrentCycle();
 
     var result = service.getAllActiveMentors();
@@ -160,11 +171,19 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+    .thenReturn(Optional.empty());
 
     var resource = createResourceTest();
-    var profilePicture = createMemberProfilePictureTest(1L).toBuilder().resource(resource).build();
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.of(profilePicture));
+
+    var profilePicture =
+        new Image(
+            resource.getDriveFileLink(),
+            resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
+            ImageType.DESKTOP);
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 
@@ -189,7 +208,8 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+    .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 
@@ -211,7 +231,8 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePicRepo.findByMemberId(1L)).thenThrow(new RuntimeException("Database error"));
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 
@@ -237,8 +258,15 @@ class MentorshipServiceRetrievalTest {
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
 
     var resource = createResourceTest();
-    var profilePicture = createMemberProfilePictureTest(1L).toBuilder().resource(resource).build();
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.of(profilePicture));
+
+    var profilePicture =
+        new Image(
+            resource.getDriveFileLink(),
+            resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
+            ImageType.DESKTOP);
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 
@@ -267,8 +295,15 @@ class MentorshipServiceRetrievalTest {
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
 
     var resource = createResourceTest();
-    var profilePicture = createMemberProfilePictureTest(1L).toBuilder().resource(resource).build();
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.of(profilePicture));
+
+    var profilePicture =
+        new Image(
+            resource.getDriveFileLink(),
+            resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
+            ImageType.DESKTOP);
+
+    when(profilePictureEnricher.fetchProfilePicture(1L))
+        .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
 

@@ -3,6 +3,7 @@ package com.wcc.platform.service;
 import com.wcc.platform.domain.auth.Permission;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserToken;
+import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
@@ -50,6 +51,7 @@ public class AuthService {
   private final UserTokenRepository userTokenRepository;
   private final MemberRepository memberRepository;
   private final PasswordEncoder passwordEncoder;
+  private final ProfilePictureEnricher profilePictureEnricher;
 
   /**
    * Hash verified against when no enabled account matches the email, so that the login response
@@ -67,16 +69,19 @@ public class AuthService {
    * @param userTokenRepository repository for issued tokens
    * @param memberRepository repository for members
    * @param passwordEncoder encoder used to hash and verify passwords
+   * @param profilePictureEnricher service responsible for retrieving member profile pictures
    */
   public AuthService(
       final UserAccountRepository userAccountRepository,
       final UserTokenRepository userTokenRepository,
       final MemberRepository memberRepository,
-      final PasswordEncoder passwordEncoder) {
+      final PasswordEncoder passwordEncoder,
+      final ProfilePictureEnricher profilePictureEnricher) {
     this.userAccountRepository = userAccountRepository;
     this.userTokenRepository = userTokenRepository;
     this.memberRepository = memberRepository;
     this.passwordEncoder = passwordEncoder;
+    this.profilePictureEnricher = profilePictureEnricher;
     this.dummyHash = passwordEncoder.encode(generateToken());
   }
 
@@ -137,7 +142,24 @@ public class AuthService {
       return null;
     }
 
-    return memberRepository.findById(memberId).map(Member::toDto).orElse(null);
+    return memberRepository
+        .findById(memberId)
+        .map(member -> {
+          final Optional<Image> profilePicture =
+              profilePictureEnricher.fetchProfilePicture(member.getId());
+
+          Member enrichedMember = member;
+
+          if (profilePicture.isPresent()) {
+            enrichedMember =
+                member.toBuilder()
+                    .images(List.of(profilePicture.get()))
+                    .build();
+          }
+
+          return enrichedMember.toDto();
+        })
+        .orElse(null);
   }
 
   /**
