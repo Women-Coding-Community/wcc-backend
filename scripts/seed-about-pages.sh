@@ -13,9 +13,9 @@
 #   PARTNERS         partnersPage.json        GET /api/cms/v1/partners
 #   CELEBRATE_HER    celebrateHerPage.json    GET /api/cms/v1/celebrateHer
 #
-# Without a database row the public API serves the static JSON fallback, but
-# the page cannot be edited (PUT /api/platform/v1/page returns 404), so the
-# admin portal has nothing to update until the page has been seeded.
+# Without a database row the public API returns 404 for the page, and it cannot
+# be edited either (PUT /api/platform/v1/page returns 404), so the admin portal
+# has nothing to update until the page has been seeded.
 #
 # Idempotent: a page that already exists (HTTP 409) is left untouched, so
 # local edits survive a re-run. Pass --force to overwrite them with the

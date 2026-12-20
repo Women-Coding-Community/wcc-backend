@@ -41,6 +41,8 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
   void testGetFooterPage() throws JsonProcessingException {
     var footerPage = createFooterTest(FOOTER.getFileName());
     pageRepository.create(objectMapper.convertValue(footerPage, Map.class));
+    var partnersPage = createPartnersPageTest(PARTNERS.getFileName());
+    pageRepository.create(objectMapper.convertValue(partnersPage, Map.class));
 
     var result = service.getFooter();
 
@@ -51,9 +53,7 @@ class CmsServiceIntegrationTest extends DefaultDatabaseSetup {
     assertEquals(footerPage.network().size(), result.network().size());
     assertEquals(footerPage.link(), result.link());
     assertEquals(footerPage.partners().title(), result.partners().title());
-    assertEquals(
-        createPartnersPageTest(PARTNERS.getFileName()).partners().items(),
-        result.partners().items());
+    assertEquals(partnersPage.partners().items(), result.partners().items());
   }
 
   @Test
