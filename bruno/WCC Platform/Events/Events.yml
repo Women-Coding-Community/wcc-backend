@@ -1,0 +1,28 @@
+info:
+  name: Events
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: {{host}}/api/cms/v1/events?currentPage=1&pageSize=10
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{API-KEY}}"
+  params:
+    - name: currentPage
+      value: "1"
+      type: query
+    - name: pageSize
+      value: "10"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

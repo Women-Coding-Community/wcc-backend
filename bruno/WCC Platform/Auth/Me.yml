@@ -1,0 +1,23 @@
+info:
+  name: Me
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: https://wcc-backend-prod.fly.dev/api/auth/me
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{API-KEY}}"
+    - name: Authorization
+      value: Bearer {{token}}
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
