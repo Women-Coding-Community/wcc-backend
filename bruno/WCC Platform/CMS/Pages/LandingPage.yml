@@ -5,12 +5,12 @@ info:
 
 http:
   method: GET
-  url: https://wcc-backend-prod.fly.dev/api/cms/v1/landingPage
+  url: "{{host}}/api/cms/v1/landingPage"
   headers:
     - name: accept
       value: "*/*"
     - name: X-API-KEY
-      value: "{{API-KEY}}"
+      value: "{{process.env.API_KEY}}"
   auth: inherit
 
 settings:
@@ -18,4 +18,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true
+  forwardAuthorizationHeader: false

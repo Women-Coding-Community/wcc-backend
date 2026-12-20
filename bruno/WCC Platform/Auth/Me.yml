@@ -5,12 +5,12 @@ info:
 
 http:
   method: GET
-  url: https://wcc-backend-prod.fly.dev/api/auth/me
+  url: "{{host}}/api/auth/me"
   headers:
     - name: accept
       value: "*/*"
     - name: X-API-KEY
-      value: "{{API-KEY}}"
+      value: "{{process.env.API_KEY}}"
     - name: Authorization
       value: Bearer {{token}}
   auth: inherit

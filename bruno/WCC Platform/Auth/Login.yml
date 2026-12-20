@@ -5,20 +5,31 @@ info:
 
 http:
   method: POST
-  url: https://wcc-backend-prod.fly.dev/api/auth/login
+  url: "{{host}}/api/auth/login"
   headers:
     - name: accept
       value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
     - name: Content-Type
       value: application/json
   body:
     type: json
     data: |-
       {
-        "email": "{{user}}",
-        "password": "{{pwd}}"
+        "email": "{{process.env.WCC_USER}}",
+        "password": "{{process.env.WCC_PASSWORD}}"
       }
   auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status !== 200 || !res.body || typeof res.body.token !== "string") {
+          throw new Error("Login failed or the response did not contain an access token");
+        }
+        bru.setVar("token", res.body.token);
 
 settings:
   encodeUrl: true

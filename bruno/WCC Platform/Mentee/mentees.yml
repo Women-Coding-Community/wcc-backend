@@ -5,14 +5,14 @@ info:
 
 http:
   method: GET
-  url: https://wcc-backend-prod.fly.dev/api/platform/v1/mentees
+  url: "{{host}}/api/platform/v1/mentees"
   headers:
     - name: accept
       value: "*/*"
     - name: Authorization
       value: Bearer {{token}}
     - name: X-API-KEY
-      value: "{{API-KEY}}"
+      value: "{{process.env.API_KEY}}"
   auth: inherit
 
 settings:

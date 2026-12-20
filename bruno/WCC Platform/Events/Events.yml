@@ -5,12 +5,12 @@ info:
 
 http:
   method: GET
-  url: {{host}}/api/cms/v1/events?currentPage=1&pageSize=10
+  url: "{{host}}/api/cms/v1/events?currentPage=1&pageSize=10"
   headers:
     - name: accept
       value: "*/*"
     - name: X-API-KEY
-      value: "{{API-KEY}}"
+      value: "{{process.env.API_KEY}}"
   params:
     - name: currentPage
       value: "1"

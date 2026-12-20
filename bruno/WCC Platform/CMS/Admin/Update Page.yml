@@ -5,14 +5,14 @@ info:
 
 http:
   method: PUT
-  url: https://wcc-backend-prod.fly.dev/api/platform/v1/page?pageType=LANDING_PAGE
+  url: "{{host}}/api/platform/v1/page?pageType=LANDING_PAGE"
   headers:
     - name: accept
       value: "*/*"
     - name: Authorization
       value: Bearer {{token}}
     - name: X-API-KEY
-      value: "{{API-KEY}}"
+      value: "{{process.env.API_KEY}}"
     - name: Content-Type
       value: application/json
   params:
@@ -255,4 +255,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true
+  forwardAuthorizationHeader: false
