@@ -5,7 +5,6 @@ import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserToken;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
-import com.wcc.platform.domain.exceptions.UnauthorizedException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.MemberDto;
 import com.wcc.platform.domain.platform.type.RoleType;
@@ -14,6 +13,7 @@ import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.EnumSet;
@@ -28,9 +28,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * Service class for handling authentication-related operations. Provides methods for user
@@ -40,9 +37,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @SuppressWarnings("PMD.TooManyMethods")
 public class AuthService {
 
-  public static final String SESSION_EXPIRED_ATTRIBUTE = "auth.sessionExpired";
-
-  private static final String SESSION_EXPIRED_MESSAGE = "Session expired. Please log in again.";
   private static final SecureRandom RANDOM = new SecureRandom();
 
   /**
@@ -201,7 +195,7 @@ public class AuthService {
    * @return {@code true} if the token exists, is not revoked and its expiry is in the past
    */
   public boolean isExpiredToken(final String token) {
-    final OffsetDateTime now = OffsetDateTime.now();
+    final OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     return userTokenRepository
         .findByToken(token)
         .map(stored -> !stored.getExpiresAt().isAfter(now))
@@ -284,13 +278,14 @@ public class AuthService {
    *
    * @return the authenticated User (UserAccount + Member)
    * @throws ForbiddenException if user is not authenticated or principal is invalid
-   * @throws UnauthorizedException if the request has an expired session
+   * @throws com.wcc.platform.domain.exceptions.UnauthorizedException if the request has an expired
+   *     session
    */
   public UserAccount.User getCurrentUser() {
     final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     if (authentication == null || !authentication.isAuthenticated()) {
-      throwIfSessionExpiredRequest();
+      SessionExpiry.throwIfExpiredRequest();
       throw new ForbiddenException("User is not authenticated");
     }
 
@@ -301,22 +296,6 @@ public class AuthService {
     }
 
     throw new ForbiddenException("Invalid authentication");
-  }
-
-  /**
-   * Throws when the current request was presented with an expired bearer token.
-   *
-   * @throws UnauthorizedException if the request's bearer token has expired
-   */
-  public void throwIfSessionExpiredRequest() {
-    final RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
-    if (requestAttributes instanceof ServletRequestAttributes servletRequestAttributes
-        && Boolean.TRUE.equals(
-            servletRequestAttributes
-                .getRequest()
-                .getAttribute(SESSION_EXPIRED_ATTRIBUTE))) {
-      throw new UnauthorizedException(SESSION_EXPIRED_MESSAGE);
-    }
   }
 
   /**

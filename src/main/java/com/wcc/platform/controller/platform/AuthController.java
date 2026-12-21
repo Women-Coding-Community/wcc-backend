@@ -12,6 +12,7 @@ import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.service.AuthService;
 import com.wcc.platform.service.MemberService;
 import com.wcc.platform.service.PasswordResetService;
+import com.wcc.platform.service.SessionExpiry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -100,7 +101,7 @@ public class AuthController {
   public ResponseEntity<LoginResponse> currentUser() {
     final var auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
-      authService.throwIfSessionExpiredRequest();
+      SessionExpiry.throwIfExpiredRequest();
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
     if (!(auth.getPrincipal() instanceof UserAccount.User user)) {

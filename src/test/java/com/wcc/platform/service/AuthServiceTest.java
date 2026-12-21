@@ -39,6 +39,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+@SuppressWarnings("PMD.TooManyMethods")
 class AuthServiceTest {
 
   @Mock private UserAccountRepository userAccountRepository;
@@ -322,7 +323,7 @@ class AuthServiceTest {
   void shouldThrowUnauthorizedExceptionForExpiredSessionWhenGettingCurrentUser() {
     SecurityContextHolder.clearContext();
     final MockHttpServletRequest request = new MockHttpServletRequest();
-    request.setAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE, Boolean.TRUE);
+    request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
     RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
     try {

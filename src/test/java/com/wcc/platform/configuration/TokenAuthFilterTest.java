@@ -11,6 +11,7 @@ import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.SessionExpiry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -168,7 +169,7 @@ class TokenAuthFilterTest {
 
     tokenAuthFilter.doFilterInternal(request, response, filterChain);
 
-    verify(request).setAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE, Boolean.TRUE);
+    verify(request).setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
     verify(authService).isExpiredToken(expiredToken);
     verify(filterChain).doFilter(request, response);
     verify(response, never()).setStatus(401);
@@ -189,7 +190,7 @@ class TokenAuthFilterTest {
 
     tokenAuthFilter.doFilterInternal(request, response, filterChain);
 
-    assertThat(request.getAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE)).isEqualTo(Boolean.TRUE);
+    assertThat(request.getAttribute(SessionExpiry.ATTRIBUTE)).isEqualTo(Boolean.TRUE);
     verify(filterChain).doFilter(request, response);
     verify(response, never()).setStatus(401);
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();

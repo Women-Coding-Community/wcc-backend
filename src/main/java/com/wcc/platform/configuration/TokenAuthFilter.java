@@ -3,6 +3,7 @@ package com.wcc.platform.configuration;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserAccount.User;
 import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.SessionExpiry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -88,7 +89,7 @@ public class TokenAuthFilter extends OncePerRequestFilter {
                   new UserAccount.User(account, null), null, authorities);
           SecurityContextHolder.getContext().setAuthentication(authentication);
         } else if (authService.isExpiredToken(token)) {
-          request.setAttribute(AuthService.SESSION_EXPIRED_ATTRIBUTE, Boolean.TRUE);
+          request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
         }
       }
     }
