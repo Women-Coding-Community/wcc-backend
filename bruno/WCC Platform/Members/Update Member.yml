@@ -1,0 +1,162 @@
+info:
+  name: Update Member
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{host}}/api/platform/v1/members/:memberId"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: memberId
+      value: "1"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "position": "string",
+        "slackDisplayName": "string",
+        "city": "string",
+        "companyName": "string",
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "pronounCategory": "Feminine",
+        "pronouns": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to update member data
+
+  `PUT /api/platform/v1/members/{memberId}`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `memberId` | path | integer (int64) | yes |  |
+
+  ## Request body
+
+  `application/json`: MemberDto
+
+  ### MemberDto
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `country` | Country | yes |  |
+  | `email` | string (email) | yes | min length `1` |
+  | `fullName` | string | yes | min length `1` |
+  | `position` | string | yes | min length `1` |
+  | `slackDisplayName` | string | yes | min length `1` |
+  | `city` | string | no |  |
+  | `companyName` | string | no |  |
+  | `images` | Image[] | no |  |
+  | `isWomen` | boolean | no |  |
+  | `network` | SocialNetwork[] | no |  |
+  | `pronounCategory` | string | no | Allowed: `Feminine`, `Masculine`, `Neutral`, `Multiple`, `Neopronouns`, `Any`, `Unspecified` |
+  | `pronouns` | string | no |  |
+
+  ### Country
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `countryCode` | string | yes | min length `1` |
+  | `countryName` | string | yes | min length `1` |
+
+  ### Image
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `alt` | string | yes | min length `1` |
+  | `path` | string | yes | min length `1` |
+  | `type` | string | yes | Allowed: `DESKTOP`, `MOBILE`, `TABLET` |
+
+  ### SocialNetwork
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `link` | string | yes | min length `1`; pattern `^(https?)://[^\s/$.?#].[^\s]*$` |
+  | `type` | string | yes | Allowed: `default_link`, `email`, `facebook`, `github`, `instagram`, `linkedin`, `meetup`, `medium`, `slack`, `unknown`, `website`, `youtube`, `luma` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Member |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "country": {
+      "countryCode": "string",
+      "countryName": "string"
+    },
+    "email": "user@example.com",
+    "fullName": "string",
+    "memberTypes": [
+      "DIRECTOR"
+    ],
+    "position": "string",
+    "slackDisplayName": "string",
+    "city": "string",
+    "companyName": "string",
+    "id": 1,
+    "images": [
+      {
+        "alt": "string",
+        "path": "string",
+        "type": "DESKTOP"
+      }
+    ],
+    "isWomen": true,
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "pronounCategory": "Feminine",
+    "pronouns": "string"
+  }
+  ```

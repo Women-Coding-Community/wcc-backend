@@ -1,0 +1,69 @@
+info:
+  name: Get Resources By Type
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/resources?resourceType=PROFILE_PICTURE"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: resourceType
+      value: PROFILE_PICTURE
+      type: query
+      description: Type of resources to get
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get resources by type
+
+  `GET /api/platform/v1/resources`
+
+  **Access:** `X-API-KEY` header
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `resourceType` | query | string | yes | Type of resources to get; Allowed: `PROFILE_PICTURE`, `EVENT_IMAGE`, `EVENT_PDF`, `EVENT_PRESENTATION`, `OTHER`, `MENTOR_RESOURCE`, `IMAGE`, `RESOURCE`, `MENTORSHIP` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Resource[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "contentType": "string",
+      "createdAt": "2026-01-31T10:00:00Z",
+      "description": "string",
+      "driveFileId": "string",
+      "driveFileLink": "string",
+      "fileName": "string",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "string",
+      "resourceType": "PROFILE_PICTURE",
+      "size": 1,
+      "updatedAt": "2026-01-31T10:00:00Z"
+    }
+  ]
+  ```

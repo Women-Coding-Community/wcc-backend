@@ -1,0 +1,81 @@
+info:
+  name: Save External Profile Picture
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/resources/member-profile-picture/link"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "externalUrl": "string",
+        "memberId": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Save a member's profile picture from an external URL
+
+  `POST /api/platform/v1/resources/member-profile-picture/link`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Request body
+
+  `application/json`: ExternalProfilePictureRequest
+
+  ### ExternalProfilePictureRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `externalUrl` | string | yes | min length `1` |
+  | `memberId` | integer (int64) | yes |  |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MemberProfilePicture |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "memberId": 1,
+    "resourceId": "00000000-0000-0000-0000-000000000001",
+    "resource": {
+      "contentType": "string",
+      "createdAt": "2026-01-31T10:00:00Z",
+      "description": "string",
+      "driveFileId": "string",
+      "driveFileLink": "string",
+      "fileName": "string",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "string",
+      "resourceType": "PROFILE_PICTURE",
+      "size": 1,
+      "updatedAt": "2026-01-31T10:00:00Z"
+    }
+  }
+  ```

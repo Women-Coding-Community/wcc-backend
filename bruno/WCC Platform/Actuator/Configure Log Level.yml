@@ -1,0 +1,51 @@
+info:
+  name: Configure Log Level
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{host}}/actuator/loggers/:name"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: name
+      value: string
+      type: path
+  body:
+    type: json
+    data: '"TRACE"'
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Actuator web endpoint 'loggers-name'
+
+  `POST /actuator/loggers/{name}`
+
+  **Access:** public
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `name` | path | string | yes |  |
+
+  ## Request body
+
+  `application/json`: string
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 204 | No Content |  |
+  | 400 | Bad Request |  |

@@ -1,0 +1,11 @@
+info:
+  name: Mentorship
+  type: folder
+  seq: 14
+
+request:
+  auth: inherit
+
+docs:
+  content: Public APIs for mentorship
+  type: text/markdown

@@ -1,0 +1,132 @@
+info:
+  name: Get Applications
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/admin/mentorship/cycles/:cycleId/applications?status=pending"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: cycleId
+      value: "1"
+      type: path
+      description: Cycle ID
+    - name: status
+      value: pending
+      type: query
+      description: Application statuses
+    - name: mentorId
+      value: "1"
+      type: query
+      description: Mentor ID filter
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Admin confirms a mentorship match from accepted application
+
+  `GET /api/platform/v1/admin/mentorship/cycles/{cycleId}/applications`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `cycleId` | path | integer (int64) | yes | Cycle ID |
+  | `status` | query | string[] | yes | Application statuses; Allowed: `pending`, `mentor_reviewing`, `mentor_accepted`, `mentor_declined`, `matched`, `dropped`, `rejected`, `expired`, `pending_manual_match`, `no_match_found` |
+  | `mentorId` | query | integer (int64) | no | Mentor ID filter |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | MenteeApplicationAdminResponse[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  [
+    {
+      "applicationId": 1,
+      "appliedAt": "2026-01-31T10:00:00Z",
+      "mentee": {
+        "availableHsMonth": 1,
+        "bio": "string",
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "memberTypes": [
+          "DIRECTOR"
+        ],
+        "position": "string",
+        "skills": {
+          "areas": [
+            {
+              "proficiencyLevel": "ADVANCED",
+              "technicalArea": "BACKEND"
+            }
+          ],
+          "mentorshipFocus": [
+            "SWITCH_CAREER_TO_IT"
+          ],
+          "yearsExperience": 1,
+          "languages": [
+            {
+              "language": "C_LANGUAGE",
+              "proficiencyLevel": "ADVANCED"
+            }
+          ]
+        },
+        "slackDisplayName": "string",
+        "spokenLanguages": [
+          "string"
+        ],
+        "city": "string",
+        "companyName": "string",
+        "id": 1,
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "profileStatus": "ACTIVE",
+        "pronounCategory": "Feminine",
+        "pronouns": "string"
+      },
+      "menteeId": 1,
+      "mentorId": 1,
+      "rejectionReason": "string",
+      "status": "pending"
+    }
+  ]
+  ```

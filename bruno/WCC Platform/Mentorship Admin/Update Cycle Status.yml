@@ -1,0 +1,77 @@
+info:
+  name: Update Cycle Status
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/admin/mentorship/cycles/status?cycleId=1&status=draft"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: cycleId
+      value: "1"
+      type: query
+      description: Cycle ID
+    - name: status
+      value: draft
+      type: query
+      description: New cycle status
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update the status of a mentorship cycle
+
+  `PATCH /api/platform/v1/admin/mentorship/cycles/status`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `cycleId` | query | integer (int64) | yes | Cycle ID |
+  | `status` | query | string | yes | New cycle status; Allowed: `draft`, `open`, `closed`, `in progress`, `completed`, `cancelled` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MentorshipCycleEntity |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "cycleMonth": "JANUARY",
+    "cycleStartDate": "2026-01-31",
+    "cycleYear": "string",
+    "mentorshipType": "Ad-Hoc",
+    "registrationEndDate": "2026-01-31",
+    "registrationStartDate": "2026-01-31",
+    "active": true,
+    "createdAt": "2026-01-31T10:00:00Z",
+    "cycleEndDate": "2026-01-31",
+    "cycleId": 1,
+    "description": "string",
+    "maxMenteesPerMentor": 1,
+    "registrationOpen": true,
+    "status": "draft",
+    "updatedAt": "2026-01-31T10:00:00Z"
+  }
+  ```

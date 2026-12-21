@@ -1,0 +1,141 @@
+info:
+  name: Get Mentor Applications
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/mentors/:mentorId/applications"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: mentorId
+      value: "1"
+      type: path
+      description: ID of the mentor
+    - name: status
+      value: pending
+      type: query
+      description: Filter by status (optional)
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get applications received by a mentor
+
+  `GET /api/platform/v1/mentors/{mentorId}/applications`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `mentorId` | path | integer (int64) | yes | ID of the mentor |
+  | `status` | query | string | no | Filter by status (optional); Allowed: `pending`, `mentor_reviewing`, `mentor_accepted`, `mentor_declined`, `matched`, `dropped`, `rejected`, `expired`, `pending_manual_match`, `no_match_found` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MenteeApplicationResponse[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "applicationId": 1,
+      "applicationMessage": "string",
+      "appliedAt": "2026-01-31T10:00:00Z",
+      "createdAt": "2026-01-31T10:00:00Z",
+      "cycleId": 1,
+      "daysSinceApplied": 1,
+      "matched": true,
+      "matchedAt": "2026-01-31T10:00:00Z",
+      "mentee": {
+        "availableHsMonth": 1,
+        "bio": "string",
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "memberTypes": [
+          "DIRECTOR"
+        ],
+        "position": "string",
+        "skills": {
+          "areas": [
+            {
+              "proficiencyLevel": "ADVANCED",
+              "technicalArea": "BACKEND"
+            }
+          ],
+          "mentorshipFocus": [
+            "SWITCH_CAREER_TO_IT"
+          ],
+          "yearsExperience": 1,
+          "languages": [
+            {
+              "language": "C_LANGUAGE",
+              "proficiencyLevel": "ADVANCED"
+            }
+          ]
+        },
+        "slackDisplayName": "string",
+        "spokenLanguages": [
+          "string"
+        ],
+        "city": "string",
+        "companyName": "string",
+        "id": 1,
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "profileStatus": "ACTIVE",
+        "pronounCategory": "Feminine",
+        "pronouns": "string"
+      },
+      "menteeBio": "string",
+      "menteeId": 1,
+      "menteeLinkedIn": "string",
+      "menteeName": "string",
+      "mentorId": 1,
+      "mentorResponse": "string",
+      "priorityOrder": 1,
+      "reviewed": true,
+      "reviewedAt": "2026-01-31T10:00:00Z",
+      "status": "pending",
+      "updatedAt": "2026-01-31T10:00:00Z",
+      "whyMentor": "string"
+    }
+  ]
+  ```

@@ -1,0 +1,11 @@
+info:
+  name: Applications
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
+
+docs:
+  content: Apis responsible to manage mentees applications including admins approval in the cycle, mentors approval/rejection and the mentee itself.
+  type: text/markdown

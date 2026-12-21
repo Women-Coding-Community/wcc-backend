@@ -1,0 +1,54 @@
+info:
+  name: Update Feedback Anonymous Status
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/feedback/:feedbackId/anonymous-status?isAnonymous=true"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: feedbackId
+      value: "1"
+      type: path
+      description: ID of the feedback
+    - name: isAnonymous
+      value: "true"
+      type: query
+      description: Is anonymous
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update feedback anonymous status (to hide/show reviewer name)
+
+  `PATCH /api/platform/v1/feedback/{feedbackId}/anonymous-status`
+
+  **Access:** `X-API-KEY` header
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `feedbackId` | path | integer (int64) | yes | ID of the feedback |
+  | `isAnonymous` | query | boolean | yes | Is anonymous |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK |  |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

@@ -1,0 +1,71 @@
+info:
+  name: Get Member Profile Picture
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/resources/member-profile-picture/:memberId"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: memberId
+      value: "1"
+      type: path
+      description: Id of the member
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get a member's profile picture
+
+  `GET /api/platform/v1/resources/member-profile-picture/{memberId}`
+
+  **Access:** `X-API-KEY` header
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `memberId` | path | integer (int64) | yes | Id of the member |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MemberProfilePicture |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "memberId": 1,
+    "resourceId": "00000000-0000-0000-0000-000000000001",
+    "resource": {
+      "contentType": "string",
+      "createdAt": "2026-01-31T10:00:00Z",
+      "description": "string",
+      "driveFileId": "string",
+      "driveFileLink": "string",
+      "fileName": "string",
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "string",
+      "resourceType": "PROFILE_PICTURE",
+      "size": 1,
+      "updatedAt": "2026-01-31T10:00:00Z"
+    }
+  }
+  ```

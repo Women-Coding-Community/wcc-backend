@@ -1,0 +1,259 @@
+info:
+  name: Create Mentee
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/mentees"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "applications": [
+          {
+            "mentorId": 1,
+            "priorityOrder": 1,
+            "whyMentor": "This mentor has skills I am looking forward to improve this year",
+            "applicationMessage": "I have applied many times and I could have a long-term mentor last years"
+          }
+        ],
+        "mentee": {
+          "availableHsMonth": 1,
+          "bio": "string",
+          "country": {
+            "countryCode": "string",
+            "countryName": "string"
+          },
+          "email": "user@example.com",
+          "fullName": "string",
+          "memberTypes": [
+            "DIRECTOR"
+          ],
+          "position": "string",
+          "skills": {
+            "areas": [
+              {
+                "proficiencyLevel": "ADVANCED",
+                "technicalArea": "BACKEND"
+              }
+            ],
+            "mentorshipFocus": [
+              "SWITCH_CAREER_TO_IT"
+            ],
+            "yearsExperience": 1,
+            "languages": [
+              {
+                "language": "C_LANGUAGE",
+                "proficiencyLevel": "ADVANCED"
+              }
+            ]
+          },
+          "slackDisplayName": "string",
+          "spokenLanguages": [
+            "string"
+          ],
+          "city": "string",
+          "companyName": "string",
+          "images": [
+            {
+              "alt": "string",
+              "path": "string",
+              "type": "DESKTOP"
+            }
+          ],
+          "isWomen": true,
+          "network": [
+            {
+              "link": "string",
+              "type": "default_link"
+            }
+          ],
+          "pronounCategory": "Feminine",
+          "pronouns": "string"
+        },
+        "mentorshipType": "Ad-Hoc",
+        "cycleYear": 1
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to submit mentee registration
+
+  `POST /api/platform/v1/mentees`
+
+  **Access:** `X-API-KEY` header
+
+  ## Request body
+
+  `application/json`: MenteeRegistration
+
+  ### MenteeRegistration
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `applications` | MenteeApplicationDto[] | yes | min items `1`; max items `5` |
+  | `mentee` | Mentee | yes |  |
+  | `mentorshipType` | string | yes | Allowed: `Ad-Hoc`, `Long-Term` |
+  | `cycleYear` | integer (int32) | no |  |
+
+  ### Mentee
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `availableHsMonth` | integer (int32) | yes | min `1` |
+  | `bio` | string | yes | min length `1` |
+  | `country` | Country | yes |  |
+  | `email` | string (email) | yes | min length `1` |
+  | `fullName` | string | yes | min length `1` |
+  | `memberTypes` | string[] | yes | Allowed: `DIRECTOR`, `COLLABORATOR`, `EVANGELIST`, `LEADER`, `MENTEE`, `MENTOR`, `MEMBER`, `PARTNER`, `SPEAKER`, `VOLUNTEER`; min items `1` |
+  | `position` | string | yes | min length `1` |
+  | `skills` | Skills | yes |  |
+  | `slackDisplayName` | string | yes | min length `1` |
+  | `spokenLanguages` | string[] | yes | min items `1` |
+  | `city` | string | no |  |
+  | `companyName` | string | no |  |
+  | `images` | Image[] | no |  |
+  | `isWomen` | boolean | no |  |
+  | `network` | SocialNetwork[] | no |  |
+  | `pronounCategory` | string | no | Allowed: `Feminine`, `Masculine`, `Neutral`, `Multiple`, `Neopronouns`, `Any`, `Unspecified` |
+  | `pronouns` | string | no |  |
+
+  ### MenteeApplicationDto
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `mentorId` | integer (int64) | yes |  |
+  | `priorityOrder` | integer (int32) | yes | min `1`; max `5` |
+  | `whyMentor` | string | yes | Why this mentor was selected and is a good match for the mentee; min length `1` |
+  | `applicationMessage` | string | no |  |
+
+  ### Country
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `countryCode` | string | yes | min length `1` |
+  | `countryName` | string | yes | min length `1` |
+
+  ### Skills
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `areas` | TechnicalAreaProficiency[] | yes | min items `1` |
+  | `mentorshipFocus` | string[] | yes | Allowed: `SWITCH_CAREER_TO_IT`, `GROW_BEGINNER_TO_MID`, `GROW_MID_TO_SENIOR`, `GROW_BEYOND_SENIOR`, `SWITCH_TO_MANAGEMENT`, `CHANGE_SPECIALISATION`; min items `1` |
+  | `yearsExperience` | integer (int32) | yes |  |
+  | `languages` | LanguageProficiency[] | no |  |
+
+  ### Image
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `alt` | string | yes | min length `1` |
+  | `path` | string | yes | min length `1` |
+  | `type` | string | yes | Allowed: `DESKTOP`, `MOBILE`, `TABLET` |
+
+  ### SocialNetwork
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `link` | string | yes | min length `1`; pattern `^(https?)://[^\s/$.?#].[^\s]*$` |
+  | `type` | string | yes | Allowed: `default_link`, `email`, `facebook`, `github`, `instagram`, `linkedin`, `meetup`, `medium`, `slack`, `unknown`, `website`, `youtube`, `luma` |
+
+  ### TechnicalAreaProficiency
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `proficiencyLevel` | string | yes | Proficiency level can be populated using the enum NAME (e.g., BEGINNER), description (e.g., Beginner), or id (e.g., 1).; Allowed: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`, `EXPERT` |
+  | `technicalArea` | string | yes | Allowed: `BACKEND`, `BUSINESS_ANALYSIS`, `CLOUD_ENGINEER`, `DATA_SCIENCE`, `DATA_ENGINEERING`, `DEVOPS`, `DISTRIBUTED_SYSTEMS`, `ENG_MANAGEMENT`, `FRONTEND`, `FULLSTACK`, `MACHINE_LEARNING`, `MOBILE_ANDROID`, `MOBILE_IOS`, `OTHER`, `PROD_MANAGEMENT`, `PROJ_MANAGEMENT`, `QA`, `SECURITY`, `SRE`, `NETWORK_ENGINEERING` |
+
+  ### LanguageProficiency
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `language` | string | yes | Allowed: `C_LANGUAGE`, `C_PLUS_PLUS`, `C_SHARP`, `GO`, `JAVA`, `JAVASCRIPT`, `KOTLIN`, `PHP`, `PYTHON`, `RUBY`, `RUST`, `TYPESCRIPT`, `OTHER`, `SCALA`, `SWIFT`, `DART`, `REGO`, `BASH`, `YAML`, `HCL`, `TERRAFORM`, `OPENTOFU` |
+  | `proficiencyLevel` | string | yes | Proficiency level can be populated using the enum NAME (e.g., BEGINNER), description (e.g., Beginner), or id (e.g., 1).; Allowed: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`, `EXPERT` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | Mentee |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "availableHsMonth": 1,
+    "bio": "string",
+    "country": {
+      "countryCode": "string",
+      "countryName": "string"
+    },
+    "email": "user@example.com",
+    "fullName": "string",
+    "memberTypes": [
+      "DIRECTOR"
+    ],
+    "position": "string",
+    "skills": {
+      "areas": [
+        {
+          "proficiencyLevel": "ADVANCED",
+          "technicalArea": "BACKEND"
+        }
+      ],
+      "mentorshipFocus": [
+        "SWITCH_CAREER_TO_IT"
+      ],
+      "yearsExperience": 1,
+      "languages": [
+        {
+          "language": "C_LANGUAGE",
+          "proficiencyLevel": "ADVANCED"
+        }
+      ]
+    },
+    "slackDisplayName": "string",
+    "spokenLanguages": [
+      "string"
+    ],
+    "city": "string",
+    "companyName": "string",
+    "id": 1,
+    "images": [
+      {
+        "alt": "string",
+        "path": "string",
+        "type": "DESKTOP"
+      }
+    ],
+    "isWomen": true,
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "profileStatus": "ACTIVE",
+    "pronounCategory": "Feminine",
+    "pronouns": "string"
+  }
+  ```

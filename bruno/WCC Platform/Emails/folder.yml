@@ -1,0 +1,11 @@
+info:
+  name: Emails
+  type: folder
+  seq: 11
+
+request:
+  auth: inherit
+
+docs:
+  content: Email APIs for sending emails and templates
+  type: text/markdown

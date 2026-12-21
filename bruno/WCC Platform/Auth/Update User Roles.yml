@@ -1,0 +1,86 @@
+info:
+  name: Update User Roles
+  type: http
+  seq: 9
+
+http:
+  method: PUT
+  url: "{{host}}/api/auth/users/:userId/roles"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: userId
+      value: "1"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "roles": [
+          "CONTRIBUTOR"
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update roles for an existing user account
+
+  `PUT /api/auth/users/{userId}/roles`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `userId` | path | integer (int32) | yes |  |
+
+  ## Request body
+
+  `application/json`: UpdateUserRolesRequest
+
+  ### UpdateUserRolesRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `roles` | string[] | yes | List of roles to assign. Must match enum names exactly.; Allowed: `ADMIN`, `MENTORSHIP_ADMIN`, `LEADER`, `MENTEE`, `MENTOR`, `CONTRIBUTOR`, `VIEWER`; min items `1` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | UserAccount |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "email": "string",
+    "enabled": true,
+    "id": 1,
+    "memberId": 1,
+    "permissions": [
+      "USER_READ"
+    ],
+    "roles": [
+      "Platform Administrator"
+    ]
+  }
+  ```

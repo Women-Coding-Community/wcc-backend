@@ -11,6 +11,7 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      collection: ${{ steps.filter.outputs.collection }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -27,6 +28,12 @@ jobs:
               - 'gradle.properties'
             frontend:
               - 'admin-wcc-app/**'
+            collection:
+              - 'src/main/**'
+              - 'build.gradle.kts'
+              - 'bruno/**'
+              - 'scripts/bruno-sync.sh'
+              - 'scripts/bruno_sync.py'
 
   migrations:
     name: Flyway migration versions
@@ -123,6 +130,30 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  bruno-collection:
+    name: Bruno collection up to date
+    needs: changes
+    if: needs.changes.outputs.collection == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Compare the collection with the API
+        run: ./scripts/bruno-sync.sh --check
 
   bruno:
     name: Bruno API Tests

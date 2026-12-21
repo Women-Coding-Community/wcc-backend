@@ -9,8 +9,6 @@ http:
   headers:
     - name: accept
       value: "*/*"
-    - name: Authorization
-      value: Bearer {{token}}
     - name: X-API-KEY
       value: "{{process.env.API_KEY}}"
     - name: Content-Type
@@ -19,6 +17,7 @@ http:
     - name: pageType
       value: LANDING_PAGE
       type: query
+      description: "Page Type, for example: ABOUT_US"
   body:
     type: json
     data: |-
@@ -256,3 +255,33 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+docs: |-
+  # Update page content by page type
+
+  `PUT /api/platform/v1/page`
+
+  Update the content of existent page.
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `pageType` | query | string | yes | Page Type, for example: ABOUT_US; Allowed: `FOOTER`, `LANDING_PAGE`, `MENTORSHIP`, `MENTORS`, `MENTORSHIP_FAQ`, `MENTORSHIP_CONDUCT`, `MENTORSHIP_RESOURCES`, `TIMELINE_LONG_TERM`, `TIMELINE_AD_HOC`, `STUDY_GROUPS`, `EVENTS`, `EVENT_FILTERS`, `CELEBRATE_HER`, `ABOUT_US`, `TEAM`, `COLLABORATOR`, `CODE_OF_CONDUCT`, `PARTNERS`, `PROGRAMMES`, `VOLUNTEER` |
+
+  ## Request body
+
+  `application/json`: object
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

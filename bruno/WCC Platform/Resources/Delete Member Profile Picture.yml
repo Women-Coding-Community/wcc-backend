@@ -1,0 +1,50 @@
+info:
+  name: Delete Member Profile Picture
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{host}}/api/platform/v1/resources/member-profile-picture/:memberId"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: memberId
+      value: "1"
+      type: path
+      description: Id of the member
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Delete a member's profile picture
+
+  `DELETE /api/platform/v1/resources/member-profile-picture/{memberId}`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `memberId` | path | integer (int64) | yes | Id of the member |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 204 | No Content |  |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

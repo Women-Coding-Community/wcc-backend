@@ -1,0 +1,156 @@
+info:
+  name: Create Member
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/members"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "memberTypes": [
+          "DIRECTOR"
+        ],
+        "position": "string",
+        "slackDisplayName": "string",
+        "city": "string",
+        "companyName": "string",
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "pronounCategory": "Feminine",
+        "pronouns": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to submit member registration
+
+  `POST /api/platform/v1/members`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Request body
+
+  `application/json`: Member
+
+  ### Member
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `country` | Country | yes |  |
+  | `email` | string (email) | yes | min length `1` |
+  | `fullName` | string | yes | min length `1` |
+  | `memberTypes` | string[] | yes | Allowed: `DIRECTOR`, `COLLABORATOR`, `EVANGELIST`, `LEADER`, `MENTEE`, `MENTOR`, `MEMBER`, `PARTNER`, `SPEAKER`, `VOLUNTEER`; min items `1` |
+  | `position` | string | yes | min length `1` |
+  | `slackDisplayName` | string | yes | min length `1` |
+  | `city` | string | no |  |
+  | `companyName` | string | no |  |
+  | `images` | Image[] | no |  |
+  | `isWomen` | boolean | no |  |
+  | `network` | SocialNetwork[] | no |  |
+  | `pronounCategory` | string | no | Allowed: `Feminine`, `Masculine`, `Neutral`, `Multiple`, `Neopronouns`, `Any`, `Unspecified` |
+  | `pronouns` | string | no |  |
+
+  ### Country
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `countryCode` | string | yes | min length `1` |
+  | `countryName` | string | yes | min length `1` |
+
+  ### Image
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `alt` | string | yes | min length `1` |
+  | `path` | string | yes | min length `1` |
+  | `type` | string | yes | Allowed: `DESKTOP`, `MOBILE`, `TABLET` |
+
+  ### SocialNetwork
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `link` | string | yes | min length `1`; pattern `^(https?)://[^\s/$.?#].[^\s]*$` |
+  | `type` | string | yes | Allowed: `default_link`, `email`, `facebook`, `github`, `instagram`, `linkedin`, `meetup`, `medium`, `slack`, `unknown`, `website`, `youtube`, `luma` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | Member |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "country": {
+      "countryCode": "string",
+      "countryName": "string"
+    },
+    "email": "user@example.com",
+    "fullName": "string",
+    "memberTypes": [
+      "DIRECTOR"
+    ],
+    "position": "string",
+    "slackDisplayName": "string",
+    "city": "string",
+    "companyName": "string",
+    "id": 1,
+    "images": [
+      {
+        "alt": "string",
+        "path": "string",
+        "type": "DESKTOP"
+      }
+    ],
+    "isWomen": true,
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "pronounCategory": "Feminine",
+    "pronouns": "string"
+  }
+  ```

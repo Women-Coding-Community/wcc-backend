@@ -1,0 +1,75 @@
+info:
+  name: Get All Cycles
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/admin/mentorship/cycles/all"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: year
+      value: string
+      type: query
+      description: Cycle year filter (YYYY)
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get all mentorship cycles
+
+  `GET /api/platform/v1/admin/mentorship/cycles/all`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `year` | query | string | no | Cycle year filter (YYYY) |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MentorshipCycleEntity[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "cycleMonth": "JANUARY",
+      "cycleStartDate": "2026-01-31",
+      "cycleYear": "string",
+      "mentorshipType": "Ad-Hoc",
+      "registrationEndDate": "2026-01-31",
+      "registrationStartDate": "2026-01-31",
+      "active": true,
+      "createdAt": "2026-01-31T10:00:00Z",
+      "cycleEndDate": "2026-01-31",
+      "cycleId": 1,
+      "description": "string",
+      "maxMenteesPerMentor": 1,
+      "registrationOpen": true,
+      "status": "draft",
+      "updatedAt": "2026-01-31T10:00:00Z"
+    }
+  ]
+  ```
