@@ -610,7 +610,7 @@ class FeedbackControllerTest {
     doThrow(new ForbiddenException("Not authorized"))
         .when(feedbackService)
         .validateModerationScope(
-            eq(2L), eq(Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM)));
+            2L, Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM));
 
     mockMvc
         .perform(

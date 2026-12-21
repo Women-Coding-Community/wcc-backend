@@ -501,11 +501,10 @@ class FeedbackServiceTest {
           + " ForbiddenException")
   void shouldThrowForbiddenWhenOutsideModerationScope() {
     when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
+    final Set<FeedbackType> allowedTypes =
+        Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM);
 
-    assertThatThrownBy(
-            () ->
-                service.validateModerationScope(
-                    2L, Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM)))
+    assertThatThrownBy(() -> service.validateModerationScope(2L, allowedTypes))
         .isInstanceOf(ForbiddenException.class);
   }
 }

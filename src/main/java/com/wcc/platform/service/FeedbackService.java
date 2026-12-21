@@ -21,6 +21,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class FeedbackService {
 
+  private static final String REVIEWER_ROLE = "Reviewer";
+  private static final String REVIEWEE_ROLE = "Reviewee";
+
   private static final Comparator<Feedback> NEWEST_FIRST =
       Comparator.comparing(Feedback::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
           .thenComparing(Feedback::getId, Comparator.nullsLast(Comparator.reverseOrder()));
@@ -40,11 +43,11 @@ public class FeedbackService {
    * @return created Feedback
    */
   public Feedback createFeedback(final FeedbackDto feedbackDto) {
-    validateMemberExists(feedbackDto.getReviewerId(), "Reviewer");
+    validateMemberExists(feedbackDto.getReviewerId(), REVIEWER_ROLE);
     final Feedback feedback = feedbackDto.merge();
 
     if (feedback.getRevieweeId() != null) {
-      validateMemberExists(feedback.getRevieweeId(), "Reviewee");
+      validateMemberExists(feedback.getRevieweeId(), REVIEWEE_ROLE);
     }
 
     log.info("Creating feedback of type {}", feedback.getFeedbackType());
@@ -62,7 +65,7 @@ public class FeedbackService {
         .findById(feedbackId)
         .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
 
-    validateMemberExists(feedbackDto.getReviewerId(), "Reviewer");
+    validateMemberExists(feedbackDto.getReviewerId(), REVIEWER_ROLE);
 
     final Feedback updatedFeedback = feedbackDto.merge();
 
@@ -72,7 +75,7 @@ public class FeedbackService {
     updatedFeedback.setIsAnonymous(feedbackDto.getIsAnonymous());
 
     if (updatedFeedback.getRevieweeId() != null) {
-      validateMemberExists(updatedFeedback.getRevieweeId(), "Reviewee");
+      validateMemberExists(updatedFeedback.getRevieweeId(), REVIEWEE_ROLE);
     }
 
     return feedbackRepository.update(feedbackId, updatedFeedback);
@@ -156,10 +159,10 @@ public class FeedbackService {
    */
   public List<Feedback> getAllFeedback(final FeedbackSearchCriteria criteria) {
     if (criteria != null && criteria.getReviewerId() != null) {
-      validateMemberExists(criteria.getReviewerId(), "Reviewer");
+      validateMemberExists(criteria.getReviewerId(), REVIEWER_ROLE);
     }
     if (criteria != null && criteria.getRevieweeId() != null) {
-      validateMemberExists(criteria.getRevieweeId(), "Reviewee");
+      validateMemberExists(criteria.getRevieweeId(), REVIEWEE_ROLE);
     }
 
     return feedbackRepository.getAll(criteria).stream()

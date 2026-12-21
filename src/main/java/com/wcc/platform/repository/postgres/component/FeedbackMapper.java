@@ -51,12 +51,8 @@ public class FeedbackMapper {
 
   /** Maps a database row to a Feedback object. */
   public Feedback mapRowToFeedback(final ResultSet rs) throws SQLException {
-    final boolean approved = rs.getBoolean(COL_IS_APPROVED);
-    final String rawStatus = rs.getString(COL_STATUS);
     final FeedbackStatus status =
-        rawStatus != null
-            ? FeedbackStatus.valueOf(rawStatus)
-            : approved ? FeedbackStatus.APPROVED : FeedbackStatus.PENDING;
+        resolveRowStatus(rs.getString(COL_STATUS), rs.getBoolean(COL_IS_APPROVED));
 
     return Feedback.builder()
         .id(rs.getLong(COL_ID))
@@ -123,6 +119,13 @@ public class FeedbackMapper {
         status == FeedbackStatus.APPROVED,
         status.name(),
         feedbackId);
+  }
+
+  private FeedbackStatus resolveRowStatus(final String rawStatus, final boolean approved) {
+    if (rawStatus != null) {
+      return FeedbackStatus.valueOf(rawStatus);
+    }
+    return approved ? FeedbackStatus.APPROVED : FeedbackStatus.PENDING;
   }
 
   private FeedbackStatus resolveStatus(final Feedback feedback) {
