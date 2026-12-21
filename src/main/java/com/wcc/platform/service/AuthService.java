@@ -5,10 +5,9 @@ import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserToken;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
-import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.MemberDto;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.repository.MemberRepository;
+import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.security.SecureRandom;
@@ -48,8 +47,8 @@ public class AuthService {
 
   private final UserAccountRepository userAccountRepository;
   private final UserTokenRepository userTokenRepository;
-  private final MemberRepository memberRepository;
   private final PasswordEncoder passwordEncoder;
+  private final MemberService memberService;
 
   /**
    * Hash verified against when no enabled account matches the email, so that the login response
@@ -65,17 +64,17 @@ public class AuthService {
    *
    * @param userAccountRepository repository for user accounts
    * @param userTokenRepository repository for issued tokens
-   * @param memberRepository repository for members
+   * @param memberService service responsible for retrieving members
    * @param passwordEncoder encoder used to hash and verify passwords
    */
   public AuthService(
       final UserAccountRepository userAccountRepository,
       final UserTokenRepository userTokenRepository,
-      final MemberRepository memberRepository,
+      final MemberService memberService,
       final PasswordEncoder passwordEncoder) {
     this.userAccountRepository = userAccountRepository;
     this.userTokenRepository = userTokenRepository;
-    this.memberRepository = memberRepository;
+    this.memberService = memberService;
     this.passwordEncoder = passwordEncoder;
     this.dummyHash = passwordEncoder.encode(generateToken());
   }
@@ -133,13 +132,11 @@ public class AuthService {
    *     member is found for the provided ID or if {@code memberId} is null
    */
   public MemberDto getMember(final Long memberId) {
-    if (memberId == null) {
-      return null;
-    }
-
-    return memberRepository.findById(memberId).map(Member::toDto).orElse(null);
+    return memberService
+        .getMemberWithProfilePicture(memberId)
+        .map(Member::toDto)
+        .orElse(null);
   }
-
   /**
    * Authenticates a user based on the provided email and password and issues a token if successful.
    * Only one token is ever active per user: a per-user advisory lock serializes concurrent logins,
@@ -234,7 +231,9 @@ public class AuthService {
       return Optional.empty();
     }
 
-    final Optional<Member> memberOpt = memberRepository.findById(userAccount.getMemberId());
+    final Optional<Member> memberOpt =
+        memberService.getMemberById(userAccount.getMemberId());
+
     return memberOpt.map(member -> new UserAccount.User(userAccount, member));
   }
 

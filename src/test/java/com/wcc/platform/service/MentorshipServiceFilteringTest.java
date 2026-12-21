@@ -27,7 +27,6 @@ import com.wcc.platform.domain.platform.mentorship.TechnicalAreaProficiency;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.factories.SetupFactories;
 import com.wcc.platform.factories.SetupMentorshipPagesFactories;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
@@ -46,9 +45,10 @@ class MentorshipServiceFilteringTest {
   @Mock private MentorRepository mentorRepository;
   @Mock private MemberRepository memberRepository;
   @Mock private MentorshipCycleRepository cycleRepository;
-  @Mock private MemberProfilePictureRepository profilePicRepo;
+  @Mock private ProfilePicture profilePicture;
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipNotificationService notificationService;
+
   private MentorshipService service;
   private Mentor mentor1;
   private MentorsPage mentorsPage;
@@ -62,7 +62,7 @@ class MentorshipServiceFilteringTest {
                 memberRepository,
                 cycleRepository,
                 userProvisionService,
-                profilePicRepo,
+                profilePicture,
                 notificationService));
     var cycle =
         MentorshipCycleEntity.builder()

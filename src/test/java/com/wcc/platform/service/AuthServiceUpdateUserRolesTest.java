@@ -11,11 +11,11 @@ import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,20 +31,29 @@ class AuthServiceUpdateUserRolesTest {
 
   @Mock private UserAccountRepository userAccountRepository;
   @Mock private UserTokenRepository userTokenRepository;
-  @Mock private MemberRepository memberRepository;
   @Mock private PasswordEncoder passwordEncoder;
   @Mock private SecurityContext securityContext;
   @Mock private Authentication authentication;
+  @Mock private MemberService memberService;
 
   private AuthService authService;
+  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
+    mocks = MockitoAnnotations.openMocks(this);
     authService =
         new AuthService(
-            userAccountRepository, userTokenRepository, memberRepository, passwordEncoder);
+            userAccountRepository,
+            userTokenRepository,
+            memberService,
+            passwordEncoder);
     ReflectionTestUtils.setField(authService, "tokenTtlMinutes", 60);
+  }
+
+  @AfterEach
+  void tearDown() throws Exception {
+    mocks.close();
   }
 
   private void setCallerInContext(final UserAccount.User caller) {

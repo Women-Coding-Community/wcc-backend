@@ -33,13 +33,13 @@ import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.mentorship.Skills;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
 import java.time.Month;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -56,13 +56,15 @@ class MentorshipServiceTest {
   @Mock private MentorRepository mentorRepository;
   @Mock private MemberRepository memberRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private MemberProfilePictureRepository profilePicRepo;
+  @Mock private ProfilePicture profilePicture;
   @Mock private MentorshipNotificationService notificationService;
   @Mock private MentorshipCycleRepository cycleRepository;
+
   private Mentor mentor;
   private Mentor updatedMentor;
   private MentorDto mentorDto;
   private MentorshipService service;
+  private AutoCloseable mocks;
 
   public MentorshipServiceTest() {
     super();
@@ -70,18 +72,24 @@ class MentorshipServiceTest {
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
+    mocks = MockitoAnnotations.openMocks(this);
     mentor = createMentorTest();
     mentorDto = createMentorDtoTest(1L, MemberType.DIRECTOR);
     updatedMentor = createUpdatedMentorTest(mentor, mentorDto);
+
     service =
         new MentorshipService(
             mentorRepository,
             memberRepository,
             cycleRepository,
             userProvisionService,
-            profilePicRepo,
+            profilePicture,
             notificationService);
+  }
+
+  @AfterEach
+  void tearDown() throws Exception {
+    mocks.close();
   }
 
   @Test
@@ -98,6 +106,7 @@ class MentorshipServiceTest {
     verify(mentorRepository, never()).create(any());
   }
 
+  @Test
   void whenCreateGivenMentorDoesNotExistThenCreateMentor() {
     var mentor = mock(Mentor.class);
     var menteeSection = mock(MenteeSection.class);
@@ -105,7 +114,9 @@ class MentorshipServiceTest {
     when(mentor.getMenteeSection()).thenReturn(menteeSection);
     when(mentor.getEmail()).thenReturn("newmentor@test.com");
     when(memberRepository.findByEmail("newmentor@test.com")).thenReturn(Optional.empty());
-    when(mentorRepository.findById(2L)).thenReturn(Optional.empty(), Optional.of(mentor));
+    when(mentorRepository.findById(2L))
+        .thenReturn(Optional.empty())
+        .thenReturn(Optional.of(mentor));
     when(mentorRepository.create(mentor)).thenReturn(mentor);
 
     var result = service.create(mentor);
@@ -594,7 +605,8 @@ class MentorshipServiceTest {
     when(activeMentor.toDto(any(MentorshipCycle.class))).thenReturn(activeMentorDto);
     when(activeMentorDto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(activeMentor, pendingMentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+    when(profilePicture.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
     when(cycleRepository.findOpenCycle()).thenReturn(openCycle);
 
     List<MentorDto> result = service.getAllActiveMentors();
@@ -616,7 +628,8 @@ class MentorshipServiceTest {
     when(activeMentor.toDto()).thenReturn(activeMentorDto);
     when(activeMentorDto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(activeMentor, pendingMentor));
-    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.empty());
+    when(profilePicture.fetchProfilePicture(1L))
+        .thenReturn(Optional.empty());
     when(cycleRepository.findOpenCycle()).thenReturn(Optional.empty());
 
     List<MentorDto> result = service.getAllActiveMentors();

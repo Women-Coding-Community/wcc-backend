@@ -36,6 +36,7 @@ public class MenteeService {
   private final MentorRepository mentorRepository;
   private final UserProvisionService userProvisionService;
   private final MentorshipService mentorshipService;
+  private final ProfilePicture profilePicture;
 
   /**
    * Return all active mentees (status_id = 1).
@@ -44,7 +45,12 @@ public class MenteeService {
    */
   public List<Mentee> getAllMentees() {
     final var activeMentees = menteeRepository.findByStatus(ProfileStatus.ACTIVE);
-    return activeMentees == null ? List.of() : activeMentees;
+
+    return activeMentees == null
+        ? List.of()
+        : activeMentees.stream()
+            .map(profilePicture::enrich)
+            .toList();
   }
 
   /**
@@ -215,7 +221,8 @@ public class MenteeService {
       applications.forEach(app -> notifyMentorForAdHocApplication(app, cycle));
     }
 
-    return menteeRepository.findById(menteeId).orElseThrow();
+    return profilePicture.enrich(
+        menteeRepository.findById(menteeId).orElseThrow());
   }
 
   private void notifyMentorForAdHocApplication(
@@ -316,6 +323,11 @@ public class MenteeService {
     }
 
     return menteeRepository.findAllById(
-        pendingManualMatch.stream().map(MenteeApplication::getMenteeId).toList());
+            pendingManualMatch.stream()
+                .map(MenteeApplication::getMenteeId)
+                .toList())
+        .stream()
+        .map(profilePicture::enrich)
+        .toList();
   }
 }

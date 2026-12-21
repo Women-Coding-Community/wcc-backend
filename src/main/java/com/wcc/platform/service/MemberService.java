@@ -1,35 +1,28 @@
 package com.wcc.platform.service;
 
 import com.wcc.platform.domain.auth.UserAccount;
-import com.wcc.platform.domain.cms.attributes.Image;
-import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.MemberDto;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.domain.resource.MemberProfilePicture;
-import com.wcc.platform.domain.resource.Resource;
-import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.UserAccountRepository;
 import java.util.List;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 /** Platform Service. */
-@Slf4j
 @Service
 @AllArgsConstructor
 public class MemberService {
 
   private final MemberRepository memberRepository;
   private final UserAccountRepository userRepository;
-  private final MemberProfilePictureRepository profilePicRepo;
+  private final ProfilePicture profilePicture;
   private final UserProvisionService userProvisionService;
 
   /**
@@ -53,7 +46,7 @@ public class MemberService {
           createdMember.getId(), createdMember.getEmail(), RoleType.VIEWER);
     }
 
-    return enrichWithProfilePicture(createdMember);
+    return profilePicture.enrich(createdMember);
   }
 
   /**
@@ -66,7 +59,7 @@ public class MemberService {
     if (allMembers == null) {
       return List.of();
     }
-    return allMembers.stream().map(this::enrichWithProfilePicture).toList();
+    return allMembers.stream().map(profilePicture::enrich).toList();
   }
 
   /**
@@ -100,7 +93,7 @@ public class MemberService {
 
     final Member updatedMember = memberDto.merge(member);
     final Member result = memberRepository.update(memberId, updatedMember);
-    return enrichWithProfilePicture(result);
+    return profilePicture.enrich(result);
   }
 
   /**
@@ -122,35 +115,25 @@ public class MemberService {
     return memberRepository.findByEmail(email);
   }
 
-  private Member enrichWithProfilePicture(final Member member) {
-    final Optional<Image> profilePicture = fetchProfilePicture(member.getId());
-
-    if (profilePicture.isEmpty()) {
-      return member;
-    }
-
-    return member.toBuilder().images(List.of(profilePicture.get())).build();
-  }
-
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  private Optional<Image> fetchProfilePicture(final Long memberId) {
-    try {
-      return profilePicRepo
-          .findByMemberId(memberId)
-          .map(MemberProfilePicture::getResource)
-          .map(this::convertResourceToImage);
-    } catch (Exception e) {
-      // Catching generic exception intentionally to ensure profile picture fetch
-      // failures don't break the entire member retrieval operation
-      log.warn("Failed to fetch profile picture for member {}: {}", memberId, e.getMessage());
+  /**
+   * Retrieves a member by ID, including their profile picture.
+   *
+   * @param memberId the ID of the member
+   * @return an Optional containing the enriched member, or empty if not found
+   */
+  public Optional<Member> getMemberWithProfilePicture(final Long memberId) {
+    if (memberId == null) {
       return Optional.empty();
     }
+
+    return memberRepository.findById(memberId).map(profilePicture::enrich);
   }
 
-  private Image convertResourceToImage(final Resource resource) {
-    return new Image(
-        resource.getDriveFileLink(),
-        resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
-        ImageType.DESKTOP);
+  public Optional<Member> getMemberById(final Long memberId) {
+    if (memberId == null) {
+      return Optional.empty();
+    }
+
+    return memberRepository.findById(memberId);
   }
 }
