@@ -180,13 +180,8 @@ public class FeedbackController {
   public ResponseEntity<Feedback> updateFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Valid @RequestBody final FeedbackDto feedbackDto) {
-    final Set<FeedbackType> allowedTypes = resolveModerationTypes();
-    feedbackService.validateModerationScope(feedbackId, allowedTypes);
-    if (!allowedTypes.contains(feedbackDto.getFeedbackType())) {
-      throw new ForbiddenException(
-          "Not authorized to moderate feedback of type " + feedbackDto.getFeedbackType());
-    }
-    final Feedback feedback = feedbackService.updateFeedback(feedbackId, feedbackDto);
+    final Feedback feedback =
+        feedbackService.updateFeedback(feedbackId, feedbackDto, resolveModerationTypes());
     return ResponseEntity.ok(feedback);
   }
 
@@ -204,8 +199,7 @@ public class FeedbackController {
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Void> approveFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
-    feedbackService.validateModerationScope(feedbackId, resolveModerationTypes());
-    feedbackService.approveFeedback(feedbackId);
+    feedbackService.approveFeedback(feedbackId, resolveModerationTypes());
     return ResponseEntity.ok().build();
   }
 
@@ -223,8 +217,7 @@ public class FeedbackController {
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Void> unpublishFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
-    feedbackService.validateModerationScope(feedbackId, resolveModerationTypes());
-    feedbackService.unpublishFeedback(feedbackId);
+    feedbackService.unpublishFeedback(feedbackId, resolveModerationTypes());
     return ResponseEntity.ok().build();
   }
 
@@ -244,8 +237,8 @@ public class FeedbackController {
   public ResponseEntity<Void> updateFeedbackAnonymousStatus(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Parameter(description = "Is anonymous") @RequestParam final Boolean isAnonymous) {
-    feedbackService.validateModerationScope(feedbackId, resolveModerationTypes());
-    feedbackService.updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    feedbackService.updateFeedbackAnonymousStatus(
+        feedbackId, isAnonymous, resolveModerationTypes());
     return ResponseEntity.ok().build();
   }
 
@@ -263,8 +256,7 @@ public class FeedbackController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
-    feedbackService.validateModerationScope(feedbackId, resolveModerationTypes());
-    feedbackService.deleteFeedback(feedbackId);
+    feedbackService.deleteFeedback(feedbackId, resolveModerationTypes());
     return ResponseEntity.noContent().build();
   }
 

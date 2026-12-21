@@ -172,7 +172,7 @@ class FeedbackControllerTest {
             .rating(4)
             .build();
 
-    when(feedbackService.updateFeedback(eq(feedbackId), any(FeedbackDto.class)))
+    when(feedbackService.updateFeedback(eq(feedbackId), any(FeedbackDto.class), any()))
         .thenReturn(updatedFeedback);
 
     mockMvc
@@ -193,7 +193,7 @@ class FeedbackControllerTest {
     Long nonExistentFeedbackId = 999L;
     FeedbackDto feedbackDto = createMentorReviewFeedbackDtoTest();
 
-    when(feedbackService.updateFeedback(eq(nonExistentFeedbackId), any(FeedbackDto.class)))
+    when(feedbackService.updateFeedback(eq(nonExistentFeedbackId), any(FeedbackDto.class), any()))
         .thenThrow(new FeedbackNotFoundException(nonExistentFeedbackId));
 
     mockMvc
@@ -209,7 +209,7 @@ class FeedbackControllerTest {
   @DisplayName("Given valid feedback ID, when approving feedback, then returns OK")
   void testApproveFeedbackReturnsOk() throws Exception {
     Long feedbackId = 1L;
-    doNothing().when(feedbackService).approveFeedback(feedbackId);
+    doNothing().when(feedbackService).approveFeedback(eq(feedbackId), any());
 
     mockMvc
         .perform(
@@ -217,7 +217,7 @@ class FeedbackControllerTest {
                 .header(API_KEY_HEADER, API_KEY_VALUE))
         .andExpect(status().isOk());
 
-    verify(feedbackService).approveFeedback(feedbackId);
+    verify(feedbackService).approveFeedback(eq(feedbackId), any());
   }
 
   @Test
@@ -226,7 +226,7 @@ class FeedbackControllerTest {
     Long nonExistentFeedbackId = 999L;
     doThrow(new FeedbackNotFoundException(nonExistentFeedbackId))
         .when(feedbackService)
-        .approveFeedback(nonExistentFeedbackId);
+        .approveFeedback(eq(nonExistentFeedbackId), any());
 
     mockMvc
         .perform(
@@ -241,7 +241,9 @@ class FeedbackControllerTest {
   void testUpdateFeedbackAnonymousStatusReturnsOk() throws Exception {
     Long feedbackId = 1L;
     Boolean isAnonymous = true;
-    doNothing().when(feedbackService).updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    doNothing()
+        .when(feedbackService)
+        .updateFeedbackAnonymousStatus(eq(feedbackId), eq(isAnonymous), any());
 
     mockMvc
         .perform(
@@ -250,7 +252,7 @@ class FeedbackControllerTest {
                 .param("isAnonymous", isAnonymous.toString()))
         .andExpect(status().isOk());
 
-    verify(feedbackService).updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    verify(feedbackService).updateFeedbackAnonymousStatus(eq(feedbackId), eq(isAnonymous), any());
   }
 
   @Test
@@ -259,7 +261,9 @@ class FeedbackControllerTest {
   void testUpdateFeedbackAnonymousStatusToFalseReturnsOk() throws Exception {
     Long feedbackId = 1L;
     Boolean isAnonymous = false;
-    doNothing().when(feedbackService).updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    doNothing()
+        .when(feedbackService)
+        .updateFeedbackAnonymousStatus(eq(feedbackId), eq(isAnonymous), any());
 
     mockMvc
         .perform(
@@ -268,14 +272,14 @@ class FeedbackControllerTest {
                 .param("isAnonymous", isAnonymous.toString()))
         .andExpect(status().isOk());
 
-    verify(feedbackService).updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    verify(feedbackService).updateFeedbackAnonymousStatus(eq(feedbackId), eq(isAnonymous), any());
   }
 
   @Test
   @DisplayName("Given valid feedback ID, when deleting feedback, then returns no content")
   void testDeleteFeedbackReturnsNoContent() throws Exception {
     Long feedbackId = 1L;
-    doNothing().when(feedbackService).deleteFeedback(feedbackId);
+    doNothing().when(feedbackService).deleteFeedback(eq(feedbackId), any());
 
     mockMvc
         .perform(
@@ -283,7 +287,7 @@ class FeedbackControllerTest {
                 .header(API_KEY_HEADER, API_KEY_VALUE))
         .andExpect(status().isNoContent());
 
-    verify(feedbackService).deleteFeedback(feedbackId);
+    verify(feedbackService).deleteFeedback(eq(feedbackId), any());
   }
 
   @Test
@@ -292,7 +296,7 @@ class FeedbackControllerTest {
     Long nonExistentFeedbackId = 999L;
     doThrow(new FeedbackNotFoundException(nonExistentFeedbackId))
         .when(feedbackService)
-        .deleteFeedback(nonExistentFeedbackId);
+        .deleteFeedback(eq(nonExistentFeedbackId), any());
 
     mockMvc
         .perform(
@@ -508,8 +512,7 @@ class FeedbackControllerTest {
   @DisplayName(
       "Given moderator, when unpublishing feedback, then validates scope and returns 200 OK")
   void testUnpublishFeedbackReturnsOk() throws Exception {
-    doNothing().when(feedbackService).validateModerationScope(eq(1L), any());
-    doNothing().when(feedbackService).unpublishFeedback(1L);
+    doNothing().when(feedbackService).unpublishFeedback(eq(1L), any());
 
     mockMvc
         .perform(
@@ -518,8 +521,7 @@ class FeedbackControllerTest {
                 .contentType(APPLICATION_JSON))
         .andExpect(status().isOk());
 
-    verify(feedbackService).validateModerationScope(eq(1L), any());
-    verify(feedbackService).unpublishFeedback(1L);
+    verify(feedbackService).unpublishFeedback(eq(1L), any());
   }
 
   @Test
@@ -609,8 +611,7 @@ class FeedbackControllerTest {
     when(authService.getCurrentUser()).thenReturn(userWithRoles(8L, RoleType.MENTORSHIP_ADMIN));
     doThrow(new ForbiddenException("Not authorized"))
         .when(feedbackService)
-        .validateModerationScope(
-            2L, Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM));
+        .unpublishFeedback(2L, Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM));
 
     mockMvc
         .perform(
@@ -637,8 +638,10 @@ class FeedbackControllerTest {
       "Given LEADER updating feedback with mentorship type, when updating, then returns 403")
   void testUpdateFeedbackRejectsOutOfScopeTypeReturnsForbidden() throws Exception {
     when(authService.getCurrentUser()).thenReturn(userWithRoles(5L, RoleType.LEADER));
-    doNothing().when(feedbackService).validateModerationScope(1L, Set.of(FeedbackType.COMMUNITY_GENERAL));
     final FeedbackDto mentorDto = createMentorReviewFeedbackDtoTest();
+    when(feedbackService.updateFeedback(
+            eq(1L), any(FeedbackDto.class), eq(Set.of(FeedbackType.COMMUNITY_GENERAL))))
+        .thenThrow(new ForbiddenException("Not authorized"));
 
     mockMvc
         .perform(
@@ -656,7 +659,7 @@ class FeedbackControllerTest {
     when(authService.getCurrentUser()).thenReturn(userWithRoles(5L, RoleType.LEADER));
     doThrow(new ForbiddenException("Not authorized"))
         .when(feedbackService)
-        .validateModerationScope(1L, Set.of(FeedbackType.COMMUNITY_GENERAL));
+        .updateFeedbackAnonymousStatus(1L, false, Set.of(FeedbackType.COMMUNITY_GENERAL));
 
     mockMvc
         .perform(

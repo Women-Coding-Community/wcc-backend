@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Feedback service. */
 @Slf4j
@@ -56,14 +57,21 @@ public class FeedbackService {
   }
 
   /**
-   * Update feedback. Resets approval/status to PENDING for re-review.
+   * Update feedback within the caller's moderation scope. Resets approval/status to PENDING for
+   * re-review.
    *
    * @return updated Feedback
    */
-  public Feedback updateFeedback(final Long feedbackId, final FeedbackDto feedbackDto) {
-    feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+  @Transactional
+  public Feedback updateFeedback(
+      final Long feedbackId,
+      final FeedbackDto feedbackDto,
+      final Set<FeedbackType> allowedTypes) {
+    findAndValidateScope(feedbackId, allowedTypes);
+    if (allowedTypes != null && !allowedTypes.contains(feedbackDto.getFeedbackType())) {
+      throw new ForbiddenException(
+          "Not authorized to moderate feedback of type " + feedbackDto.getFeedbackType());
+    }
 
     validateMemberExists(feedbackDto.getReviewerId(), REVIEWER_ROLE);
 
@@ -97,58 +105,47 @@ public class FeedbackService {
     return maskAnonymous(feedback);
   }
 
-  /** Approve feedback for public display. */
-  public void approveFeedback(final Long feedbackId) {
-    feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
-
+  /** Approve feedback for public display within the caller's moderation scope. */
+  @Transactional
+  public void approveFeedback(final Long feedbackId, final Set<FeedbackType> allowedTypes) {
+    findAndValidateScope(feedbackId, allowedTypes);
     feedbackRepository.approveFeedback(feedbackId);
   }
 
-  /** Mark feedback as NOT_PUBLISHED (reviewed, excluded from public website, not deleted). */
-  public void unpublishFeedback(final Long feedbackId) {
-    feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
-
+  /**
+   * Mark feedback as NOT_PUBLISHED (reviewed, excluded from public website, not deleted) within the
+   * caller's moderation scope.
+   */
+  @Transactional
+  public void unpublishFeedback(final Long feedbackId, final Set<FeedbackType> allowedTypes) {
+    findAndValidateScope(feedbackId, allowedTypes);
     feedbackRepository.updateStatus(feedbackId, FeedbackStatus.NOT_PUBLISHED);
   }
 
-  /**
-   * Verify that the feedback exists and belongs to the moderator's allowed feedback types.
-   *
-   * @param feedbackId feedback ID
-   * @param allowedTypes feedback types the caller may moderate
-   */
-  public void validateModerationScope(
-      final Long feedbackId, final Set<FeedbackType> allowedTypes) {
+  /** Update anonymous status of feedback (to hide/show reviewer name) within moderation scope. */
+  @Transactional
+  public void updateFeedbackAnonymousStatus(
+      final Long feedbackId, final Boolean isAnonymous, final Set<FeedbackType> allowedTypes) {
+    findAndValidateScope(feedbackId, allowedTypes);
+    feedbackRepository.updateAnonymousStatus(feedbackId, isAnonymous);
+  }
+
+  /** Delete feedback by ID within the caller's moderation scope. */
+  @Transactional
+  public void deleteFeedback(final Long feedbackId, final Set<FeedbackType> allowedTypes) {
+    findAndValidateScope(feedbackId, allowedTypes);
+    feedbackRepository.deleteById(feedbackId);
+  }
+
+  private void findAndValidateScope(final Long feedbackId, final Set<FeedbackType> allowedTypes) {
     final Feedback feedback =
         feedbackRepository
             .findById(feedbackId)
             .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
-    if (!allowedTypes.contains(feedback.getFeedbackType())) {
+    if (allowedTypes != null && !allowedTypes.contains(feedback.getFeedbackType())) {
       throw new ForbiddenException(
           "Not authorized to moderate feedback of type " + feedback.getFeedbackType());
     }
-  }
-
-  /** Update anonymous status of feedback (to hide/show reviewer name). */
-  public void updateFeedbackAnonymousStatus(final Long feedbackId, final Boolean isAnonymous) {
-    feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
-
-    feedbackRepository.updateAnonymousStatus(feedbackId, isAnonymous);
-  }
-
-  /** Delete feedback by ID. */
-  public void deleteFeedback(final Long feedbackId) {
-    feedbackRepository
-        .findById(feedbackId)
-        .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
-
-    feedbackRepository.deleteById(feedbackId);
   }
 
   /**

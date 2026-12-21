@@ -41,6 +41,8 @@ import org.mockito.MockitoAnnotations;
 @DisplayName("Feedback Service Tests")
 @SuppressWarnings("PMD.TooManyMethods")
 class FeedbackServiceTest {
+  private static final Set<FeedbackType> ALL_TYPES = Set.of(FeedbackType.values());
+
   @Mock private FeedbackRepository feedbackRepository;
   @Mock private MemberRepository memberRepository;
   private FeedbackService service;
@@ -155,10 +157,10 @@ class FeedbackServiceTest {
     when(memberRepository.findById(feedbackDto.getRevieweeId())).thenReturn(Optional.of(reviewee));
     when(feedbackRepository.update(eq(feedbackId), any(Feedback.class))).thenReturn(feedback);
 
-    Feedback result = service.updateFeedback(feedbackId, feedbackDto);
+    Feedback result = service.updateFeedback(feedbackId, feedbackDto, ALL_TYPES);
 
     assertThat(result.getId()).isEqualTo(feedbackId);
-    verify(feedbackRepository).findById(feedbackId);
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(memberRepository).findById(feedbackDto.getReviewerId());
     verify(memberRepository).findById(feedbackDto.getRevieweeId());
     final ArgumentCaptor<Feedback> updatedFeedbackCaptor =
@@ -175,7 +177,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.updateFeedback(feedbackId, feedbackDto))
+    assertThatThrownBy(() -> service.updateFeedback(feedbackId, feedbackDto, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).update(anyLong(), any(Feedback.class));
   }
@@ -231,8 +233,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.approveFeedback(feedbackId);
+    service.approveFeedback(feedbackId, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository).approveFeedback(feedbackId);
   }
 
@@ -243,7 +246,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.approveFeedback(feedbackId))
+    assertThatThrownBy(() -> service.approveFeedback(feedbackId, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).approveFeedback(anyLong());
   }
@@ -255,8 +258,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.updateFeedbackAnonymousStatus(feedbackId, true);
+    service.updateFeedbackAnonymousStatus(feedbackId, true, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository, times(1)).updateAnonymousStatus(feedbackId, true);
   }
 
@@ -266,8 +270,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.deleteFeedback(feedbackId);
+    service.deleteFeedback(feedbackId, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository).deleteById(feedbackId);
   }
 
@@ -278,7 +283,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.deleteFeedback(feedbackId))
+    assertThatThrownBy(() -> service.deleteFeedback(feedbackId, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).deleteById(anyLong());
   }
@@ -423,8 +428,9 @@ class FeedbackServiceTest {
   void shouldUnpublishFeedback() {
     when(feedbackRepository.findById(1L)).thenReturn(Optional.of(feedback));
 
-    service.unpublishFeedback(1L);
+    service.unpublishFeedback(1L, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(1L);
     verify(feedbackRepository).updateStatus(1L, FeedbackStatus.NOT_PUBLISHED);
   }
 
@@ -497,15 +503,27 @@ class FeedbackServiceTest {
 
   @Test
   @DisplayName(
-      "Given feedback outside moderator scope, when validating moderation scope, then throws"
-          + " ForbiddenException")
+      "Given feedback outside moderator scope, when unpublishing, then throws ForbiddenException")
   void shouldThrowForbiddenWhenOutsideModerationScope() {
     when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
     final Set<FeedbackType> allowedTypes =
         Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM);
 
-    assertThatThrownBy(() -> service.validateModerationScope(2L, allowedTypes))
+    assertThatThrownBy(() -> service.unpublishFeedback(2L, allowedTypes))
         .isInstanceOf(ForbiddenException.class);
+    verify(feedbackRepository, never()).updateStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given target feedbackType outside moderator scope, when updating, then throws Forbidden")
+  void shouldThrowForbiddenWhenUpdatingToOutOfScopeType() {
+    when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
+    final Set<FeedbackType> allowedTypes = Set.of(FeedbackType.COMMUNITY_GENERAL);
+
+    assertThatThrownBy(() -> service.updateFeedback(2L, feedbackDto, allowedTypes))
+        .isInstanceOf(ForbiddenException.class);
+    verify(feedbackRepository, never()).update(anyLong(), any());
   }
 
   @Test
