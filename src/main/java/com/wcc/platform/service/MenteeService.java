@@ -36,7 +36,7 @@ public class MenteeService {
   private final MentorRepository mentorRepository;
   private final UserProvisionService userProvisionService;
   private final MentorshipService mentorshipService;
-  private final ProfilePictureEnricher profilePictureEnricher;
+  private final ProfilePicture profilePicture;
 
   /**
    * Return all active mentees (status_id = 1).
@@ -49,7 +49,7 @@ public class MenteeService {
     return activeMentees == null
         ? List.of()
         : activeMentees.stream()
-            .map(this::enrichWithProfilePicture)
+            .map(profilePicture::enrich)
             .toList();
   }
 
@@ -221,7 +221,7 @@ public class MenteeService {
       applications.forEach(app -> notifyMentorForAdHocApplication(app, cycle));
     }
 
-    return enrichWithProfilePicture(
+    return profilePicture.enrich(
         menteeRepository.findById(menteeId).orElseThrow());
   }
 
@@ -327,37 +327,7 @@ public class MenteeService {
                 .map(MenteeApplication::getMenteeId)
                 .toList())
         .stream()
-        .map(this::enrichWithProfilePicture)
+        .map(profilePicture::enrich)
         .toList();
-  }
-
-  private Mentee enrichWithProfilePicture(final Mentee mentee) {
-    final var profilePicture =
-        profilePictureEnricher.fetchProfilePicture(mentee.getId());
-
-    if (profilePicture.isEmpty()) {
-      return mentee;
-    }
-
-    return Mentee.menteeBuilder()
-        .id(mentee.getId())
-        .fullName(mentee.getFullName())
-        .position(mentee.getPosition())
-        .email(mentee.getEmail())
-        .slackDisplayName(mentee.getSlackDisplayName())
-        .country(mentee.getCountry())
-        .city(mentee.getCity())
-        .companyName(mentee.getCompanyName())
-        .images(List.of(profilePicture.get()))
-        .network(mentee.getNetwork())
-        .pronouns(mentee.getPronouns())
-        .pronounCategory(mentee.getPronounCategory())
-        .isWomen(mentee.getIsWomen())
-        .profileStatus(mentee.getProfileStatus())
-        .spokenLanguages(mentee.getSpokenLanguages())
-        .bio(mentee.getBio())
-        .skills(mentee.getSkills())
-        .availableHsMonth(mentee.getAvailableHsMonth())
-        .build();
   }
 }

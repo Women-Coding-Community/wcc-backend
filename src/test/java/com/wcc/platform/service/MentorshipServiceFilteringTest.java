@@ -45,7 +45,7 @@ class MentorshipServiceFilteringTest {
   @Mock private MentorRepository mentorRepository;
   @Mock private MemberRepository memberRepository;
   @Mock private MentorshipCycleRepository cycleRepository;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private ProfilePicture profilePicture;
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipNotificationService notificationService;
 
@@ -62,7 +62,7 @@ class MentorshipServiceFilteringTest {
                 memberRepository,
                 cycleRepository,
                 userProvisionService,
-                profilePictureEnricher,
+                profilePicture,
                 notificationService));
     var cycle =
         MentorshipCycleEntity.builder()

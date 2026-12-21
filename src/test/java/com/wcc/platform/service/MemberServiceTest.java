@@ -3,7 +3,6 @@ package com.wcc.platform.service;
 import static com.wcc.platform.factories.SetupFactories.createMemberDtoTest;
 import static com.wcc.platform.factories.SetupFactories.createMemberTest;
 import static com.wcc.platform.factories.SetupFactories.createUpdatedMemberTest;
-import static com.wcc.platform.factories.SetupUserAccountFactories.createUserAccountTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,13 +32,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import static org.mockito.Mockito.lenient;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(MockitoExtension.class)
 class MemberServiceTest {
 
   @Mock private MemberRepository memberRepository;
   @Mock private UserAccountRepository userRepository;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private ProfilePicture profilePicture;
   @Mock private UserProvisionService userProvisionService;
 
   private MemberService service;
@@ -47,18 +49,20 @@ class MemberServiceTest {
   private Member member;
   private Member updatedMember;
   private MemberDto memberDto;
-  private UserAccount user;
 
   @BeforeEach
   void setUp() {
-    MockitoAnnotations.openMocks(this);
     service =
         new MemberService(
-            memberRepository, userRepository, profilePictureEnricher, userProvisionService);
+            memberRepository, userRepository, profilePicture, userProvisionService);
+
     member = createMemberTest(MemberType.DIRECTOR);
     memberDto = createMemberDtoTest(MemberType.DIRECTOR);
     updatedMember = createUpdatedMemberTest(member, memberDto);
-    user = createUserAccountTest(member);
+
+    lenient()
+        .when(profilePicture.enrich(any(Member.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
   }
 
   @Test
@@ -110,8 +114,6 @@ class MemberServiceTest {
   void testGetAllMembers() {
     List<Member> members = List.of(member);
     when(memberRepository.getAll()).thenReturn(members);
-    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
-        .thenReturn(Optional.empty());
 
     List<Member> result = service.getAllMembers();
 
@@ -189,23 +191,30 @@ class MemberServiceTest {
   void shouldMergeProfilePictureIntoImagesWhenMemberHasProfilePicture() {
     when(memberRepository.getAll()).thenReturn(List.of(member));
 
-    var profilePicture =
+    var profileImage =
         new Image(
             "https://example.com/profile.jpg",
             "Profile picture",
             ImageType.DESKTOP);
 
-    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
-        .thenReturn(Optional.of(profilePicture));
+    var memberWithProfilePicture =
+        member.toBuilder()
+            .images(List.of(profileImage))
+            .build();
+
+    when(profilePicture.enrich(member)).thenReturn(memberWithProfilePicture);
 
     var result = service.getAllMembers();
 
     assertThat(result).hasSize(1);
+
     var memberResult = result.getFirst();
-    assertThat(memberResult.getImages()).containsExactly(profilePicture);
+
+    assertThat(memberResult.getImages()).containsExactly(profileImage);
     assertThat(memberResult.getImages().getFirst().path())
         .isEqualTo("https://example.com/profile.jpg");
-    assertThat(memberResult.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
+    assertThat(memberResult.getImages().getFirst().type())
+        .isEqualTo(ImageType.DESKTOP);
   }
 
   @Test
@@ -214,13 +223,12 @@ class MemberServiceTest {
           + " remain unchanged from original member")
   void shouldReturnOriginalImagesWhenMemberHasNoProfilePicture() {
     when(memberRepository.getAll()).thenReturn(List.of(member));
-    when(profilePictureEnricher.fetchProfilePicture(member.getId()))
-        .thenReturn(Optional.empty());
 
     var result = service.getAllMembers();
 
     assertThat(result).hasSize(1);
     var memberResult = result.getFirst();
+
     assertThat(memberResult.getImages()).isEqualTo(member.getImages());
   }
 

@@ -56,7 +56,7 @@ class MentorshipServiceTest {
   @Mock private MentorRepository mentorRepository;
   @Mock private MemberRepository memberRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private ProfilePicture profilePicture;
   @Mock private MentorshipNotificationService notificationService;
   @Mock private MentorshipCycleRepository cycleRepository;
 
@@ -83,7 +83,7 @@ class MentorshipServiceTest {
             memberRepository,
             cycleRepository,
             userProvisionService,
-            profilePictureEnricher,
+            profilePicture,
             notificationService);
   }
 
@@ -605,7 +605,7 @@ class MentorshipServiceTest {
     when(activeMentor.toDto(any(MentorshipCycle.class))).thenReturn(activeMentorDto);
     when(activeMentorDto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(activeMentor, pendingMentor));
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
     when(cycleRepository.findOpenCycle()).thenReturn(openCycle);
 
@@ -628,7 +628,7 @@ class MentorshipServiceTest {
     when(activeMentor.toDto()).thenReturn(activeMentorDto);
     when(activeMentorDto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(activeMentor, pendingMentor));
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
     when(cycleRepository.findOpenCycle()).thenReturn(Optional.empty());
 

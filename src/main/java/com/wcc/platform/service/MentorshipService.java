@@ -46,7 +46,7 @@ public class MentorshipService {
 
   private final MentorshipCycleRepository cycleRepository;
   private final UserProvisionService userProvisionService;
-  private final ProfilePictureEnricher profilePictureEnricher;
+  private final ProfilePicture profilePicture;
   @Getter private final MentorshipNotificationService notificationService;
 
   private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
@@ -194,7 +194,7 @@ public class MentorshipService {
 
   private MentorDto enrichWithProfilePicture(final MentorDto dto) {
     final Optional<Image> profilePicture =
-        profilePictureEnricher.fetchProfilePicture(dto.getId());
+        this.profilePicture.fetchProfilePicture(dto.getId());
 
     if (profilePicture.isEmpty()) {
       return dto;
@@ -230,7 +230,7 @@ public class MentorshipService {
 
   private Mentor enrichMentorWithProfilePicture(final Mentor mentor) {
     final Optional<Image> profilePicture =
-        profilePictureEnricher.fetchProfilePicture(mentor.getId());
+        this.profilePicture.fetchProfilePicture(mentor.getId());
 
     if (profilePicture.isEmpty()) {
       return mentor;

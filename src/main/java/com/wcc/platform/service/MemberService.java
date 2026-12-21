@@ -1,7 +1,6 @@
 package com.wcc.platform.service;
 
 import com.wcc.platform.domain.auth.UserAccount;
-import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.exceptions.DuplicatedMemberException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
@@ -23,7 +22,7 @@ public class MemberService {
 
   private final MemberRepository memberRepository;
   private final UserAccountRepository userRepository;
-  private final ProfilePictureEnricher profilePictureEnricher;
+  private final ProfilePicture profilePicture;
   private final UserProvisionService userProvisionService;
 
   /**
@@ -47,7 +46,7 @@ public class MemberService {
           createdMember.getId(), createdMember.getEmail(), RoleType.VIEWER);
     }
 
-    return enrichWithProfilePicture(createdMember);
+    return profilePicture.enrich(createdMember);
   }
 
   /**
@@ -60,7 +59,7 @@ public class MemberService {
     if (allMembers == null) {
       return List.of();
     }
-    return allMembers.stream().map(this::enrichWithProfilePicture).toList();
+    return allMembers.stream().map(profilePicture::enrich).toList();
   }
 
   /**
@@ -94,7 +93,7 @@ public class MemberService {
 
     final Member updatedMember = memberDto.merge(member);
     final Member result = memberRepository.update(memberId, updatedMember);
-    return enrichWithProfilePicture(result);
+    return profilePicture.enrich(result);
   }
 
   /**
@@ -116,16 +115,25 @@ public class MemberService {
     return memberRepository.findByEmail(email);
   }
 
-  private Member enrichWithProfilePicture(final Member member) {
-    final Optional<Image> profilePicture =
-        profilePictureEnricher.fetchProfilePicture(member.getId());
-
-    if (profilePicture.isEmpty()) {
-      return member;
+  /**
+   * Retrieves a member by ID, including their profile picture.
+   *
+   * @param memberId the ID of the member
+   * @return an Optional containing the enriched member, or empty if not found
+   */
+  public Optional<Member> getMemberWithProfilePicture(final Long memberId) {
+    if (memberId == null) {
+      return Optional.empty();
     }
 
-    return member.toBuilder()
-        .images(List.of(profilePicture.get()))
-        .build();
+    return memberRepository.findById(memberId).map(profilePicture::enrich);
+  }
+
+  public Optional<Member> getMemberById(final Long memberId) {
+    if (memberId == null) {
+      return Optional.empty();
+    }
+
+    return memberRepository.findById(memberId);
   }
 }

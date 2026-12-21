@@ -61,7 +61,7 @@ class MenteeServiceTest {
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipService mentorshipService;
   @Mock private MentorshipNotificationService notificationService;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private ProfilePicture profilePicture;
 
   private MenteeService menteeService;
   private Mentee mentee;
@@ -80,17 +80,21 @@ class MenteeServiceTest {
             mentorRepository,
             userProvisionService,
             mentorshipService,
-            profilePictureEnricher);
+            profilePicture);
+
+    mentee = createMenteeTest(null, "Test Mentee", "test@wcc.com");
 
     lenient()
-        .when(profilePictureEnricher.fetchProfilePicture(anyLong()))
+        .when(profilePicture.enrich(any(Mentee.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+
+    lenient()
+        .when(profilePicture.fetchProfilePicture(anyLong()))
         .thenReturn(Optional.empty());
 
     lenient()
         .when(mentorshipService.getNotificationService())
         .thenReturn(notificationService);
-
-    mentee = createMenteeTest(null, "Test Mentee", "test@wcc.com");
 
     when(mentorRepository.findById(any()))
         .thenReturn(Optional.of(Mentor.mentorBuilder().build()));

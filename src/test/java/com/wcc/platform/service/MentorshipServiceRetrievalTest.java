@@ -39,7 +39,7 @@ class MentorshipServiceRetrievalTest {
   @Mock private MemberRepository memberRepository;
   @Mock private MentorshipCycleRepository cycleRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private ProfilePicture profilePicture;
   @Mock private MentorshipNotificationService notificationService;
   private MentorshipService service;
 
@@ -52,7 +52,7 @@ class MentorshipServiceRetrievalTest {
                 memberRepository,
                 cycleRepository,
                 userProvisionService,
-                profilePictureEnricher,
+                profilePicture,
                 notificationService));
   }
 
@@ -66,7 +66,7 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
@@ -85,7 +85,7 @@ class MentorshipServiceRetrievalTest {
     when(mentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
     when(mentor.toDto(any())).thenReturn(dto);
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
 
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
@@ -113,7 +113,7 @@ class MentorshipServiceRetrievalTest {
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
 
     var cycle =
@@ -171,7 +171,7 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
     .thenReturn(Optional.empty());
 
     var resource = createResourceTest();
@@ -182,7 +182,7 @@ class MentorshipServiceRetrievalTest {
             resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
             ImageType.DESKTOP);
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(this.profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
@@ -208,7 +208,7 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
     .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
@@ -231,7 +231,7 @@ class MentorshipServiceRetrievalTest {
     when(mentor.toDto()).thenReturn(dto);
     when(dto.getId()).thenReturn(1L);
     when(mentorRepository.getAll()).thenReturn(List.of(mentor));
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.empty());
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
@@ -265,7 +265,7 @@ class MentorshipServiceRetrievalTest {
             resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
             ImageType.DESKTOP);
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(this.profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
@@ -302,7 +302,7 @@ class MentorshipServiceRetrievalTest {
             resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
             ImageType.DESKTOP);
 
-    when(profilePictureEnricher.fetchProfilePicture(1L))
+    when(this.profilePicture.fetchProfilePicture(1L))
         .thenReturn(Optional.of(profilePicture));
 
     doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();

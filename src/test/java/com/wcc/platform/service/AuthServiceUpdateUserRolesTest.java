@@ -11,7 +11,6 @@ import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.RoleType;
-import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.util.List;
@@ -32,11 +31,10 @@ class AuthServiceUpdateUserRolesTest {
 
   @Mock private UserAccountRepository userAccountRepository;
   @Mock private UserTokenRepository userTokenRepository;
-  @Mock private MemberRepository memberRepository;
   @Mock private PasswordEncoder passwordEncoder;
   @Mock private SecurityContext securityContext;
   @Mock private Authentication authentication;
-  @Mock private ProfilePictureEnricher profilePictureEnricher;
+  @Mock private MemberService memberService;
 
   private AuthService authService;
   private AutoCloseable mocks;
@@ -48,9 +46,8 @@ class AuthServiceUpdateUserRolesTest {
         new AuthService(
             userAccountRepository,
             userTokenRepository,
-            memberRepository,
-            passwordEncoder,
-            profilePictureEnricher);
+            memberService,
+            passwordEncoder);
     ReflectionTestUtils.setField(authService, "tokenTtlMinutes", 60);
   }
 
