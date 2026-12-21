@@ -1,0 +1,161 @@
+info:
+  name: Mentors
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/mentors"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve a list of all mentors with access to restricted area
+
+  `GET /api/platform/v1/mentors`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MentorDto[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "country": {
+        "countryCode": "string",
+        "countryName": "string"
+      },
+      "email": "user@example.com",
+      "fullName": "string",
+      "position": "string",
+      "slackDisplayName": "string",
+      "acceptMale": true,
+      "acceptPromotion": true,
+      "bio": "string",
+      "calendlyLink": "string",
+      "city": "string",
+      "companyName": "string",
+      "feedbackSection": {
+        "feedbacks": [
+          {
+            "feedback": "string",
+            "name": "string",
+            "date": "string",
+            "memberType": "DIRECTOR",
+            "rating": "string",
+            "type": "string",
+            "year": "string"
+          }
+        ],
+        "title": "string"
+      },
+      "id": 1,
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "isWomen": true,
+      "meetingLink": "string",
+      "memberTypes": [
+        "DIRECTOR"
+      ],
+      "menteeSection": {
+        "idealMentee": "string",
+        "adHoc": [
+          {
+            "hours": 1,
+            "month": "JANUARY"
+          }
+        ],
+        "additional": "string",
+        "longTerm": {
+          "hours": 2,
+          "numMentee": 1
+        }
+      },
+      "network": [
+        {
+          "link": "string",
+          "type": "default_link"
+        }
+      ],
+      "profileStatus": "ACTIVE",
+      "pronounCategory": "Feminine",
+      "pronouns": "string",
+      "resources": {
+        "books": [
+          "string"
+        ],
+        "id": "string",
+        "links": [
+          {
+            "uri": "string",
+            "label": "string",
+            "title": "string"
+          }
+        ],
+        "resources": [
+          {
+            "contentType": "string",
+            "createdAt": "2026-01-31T10:00:00Z",
+            "description": "string",
+            "driveFileId": "string",
+            "driveFileLink": "string",
+            "fileName": "string",
+            "id": "00000000-0000-0000-0000-000000000001",
+            "name": "string",
+            "resourceType": "PROFILE_PICTURE",
+            "size": 1,
+            "updatedAt": "2026-01-31T10:00:00Z"
+          }
+        ]
+      },
+      "skills": {
+        "areas": [
+          {
+            "proficiencyLevel": "ADVANCED",
+            "technicalArea": "BACKEND"
+          }
+        ],
+        "mentorshipFocus": [
+          "SWITCH_CAREER_TO_IT"
+        ],
+        "yearsExperience": 1,
+        "languages": [
+          {
+            "language": "C_LANGUAGE",
+            "proficiencyLevel": "ADVANCED"
+          }
+        ]
+      },
+      "spokenLanguages": [
+        "string"
+      ]
+    }
+  ]
+  ```

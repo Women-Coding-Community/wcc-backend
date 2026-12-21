@@ -1,0 +1,11 @@
+info:
+  name: Resources
+  type: folder
+  seq: 15
+
+request:
+  auth: inherit
+
+docs:
+  content: APIs for managing overall resources like profile pictures
+  type: text/markdown

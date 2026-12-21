@@ -1,0 +1,11 @@
+info:
+  name: Mentorship Admin
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+
+docs:
+  content: Admin endpoints for mentorship management
+  type: text/markdown

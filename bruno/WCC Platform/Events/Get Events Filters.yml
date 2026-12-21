@@ -1,0 +1,60 @@
+info:
+  name: Get Events Filters
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{host}}/api/cms/v1/events/filters"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve information about filters on event page
+
+  `GET /api/cms/v1/events/filters`
+
+  **Access:** `X-API-KEY` header
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | FiltersSection |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "filters": {
+      "date": [
+        "IN_30_DAYS"
+      ],
+      "location": [
+        "string"
+      ],
+      "topics": [
+        "Book Club"
+      ],
+      "type": [
+        "IN_PERSON"
+      ]
+    },
+    "title": "string"
+  }
+  ```

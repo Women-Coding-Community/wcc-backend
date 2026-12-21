@@ -1,0 +1,7 @@
+name: Local
+variables:
+  - name: host
+    value: "{{process.env.URL_LOCAL}}"
+    enabled: true
+    secret: false
+    type: text

@@ -344,6 +344,9 @@ You can generate a Postman collection from the application’s OpenAPI specifica
 ## Open API Documentation
 
 * [Access swagger api](http://localhost:8080/swagger-ui/index.html)
+* [Bruno collection](bruno/WCC%20Platform/README.md) - every endpoint with the same documentation,
+  ready to run against local or prod. After changing a controller or DTO, refresh it with
+  `./scripts/bruno-sync.sh`
 
 ## API Documentation
 

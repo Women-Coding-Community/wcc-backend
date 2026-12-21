@@ -1,0 +1,78 @@
+info:
+  name: Get All Members
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/members"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve a list of all members
+
+  `GET /api/platform/v1/members`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Member[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "country": {
+        "countryCode": "string",
+        "countryName": "string"
+      },
+      "email": "user@example.com",
+      "fullName": "string",
+      "memberTypes": [
+        "DIRECTOR"
+      ],
+      "position": "string",
+      "slackDisplayName": "string",
+      "city": "string",
+      "companyName": "string",
+      "id": 1,
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "isWomen": true,
+      "network": [
+        {
+          "link": "string",
+          "type": "default_link"
+        }
+      ],
+      "pronounCategory": "Feminine",
+      "pronouns": "string"
+    }
+  ]
+  ```

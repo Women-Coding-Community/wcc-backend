@@ -1,0 +1,58 @@
+info:
+  name: Get Users
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{host}}/api/auth/users"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve users with access to restrict area
+
+  `GET /api/auth/users`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | UserAccount[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "email": "string",
+      "enabled": true,
+      "id": 1,
+      "memberId": 1,
+      "permissions": [
+        "USER_READ"
+      ],
+      "roles": [
+        "Platform Administrator"
+      ]
+    }
+  ]
+  ```

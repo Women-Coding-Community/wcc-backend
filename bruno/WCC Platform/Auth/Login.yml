@@ -1,0 +1,111 @@
+info:
+  name: Login
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{host}}/api/auth/login"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{process.env.WCC_USER}}",
+        "password": "{{process.env.WCC_PASSWORD}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status !== 200 || !res.body || typeof res.body.token !== "string") {
+          throw new Error("Login failed or the response did not contain an access token");
+        }
+        bru.setVar("token", res.body.token);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  # Authenticate with email/password and receive an access token
+
+  `POST /api/auth/login`
+
+  **Access:** public
+
+  ## Request body
+
+  `application/json`: LoginRequest
+
+  ### LoginRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `email` | string | yes |  |
+  | `password` | string | yes |  |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | LoginResponse |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "expiresAt": "string",
+    "member": {
+      "country": {
+        "countryCode": "string",
+        "countryName": "string"
+      },
+      "email": "user@example.com",
+      "fullName": "string",
+      "position": "string",
+      "slackDisplayName": "string",
+      "city": "string",
+      "companyName": "string",
+      "id": 1,
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "isWomen": true,
+      "memberTypes": [
+        "DIRECTOR"
+      ],
+      "network": [
+        {
+          "link": "string",
+          "type": "default_link"
+        }
+      ],
+      "pronounCategory": "Feminine",
+      "pronouns": "string"
+    },
+    "message": "string",
+    "roles": [
+      "Platform Administrator"
+    ],
+    "token": "string"
+  }
+  ```

@@ -1,0 +1,107 @@
+info:
+  name: Get Celebrate Her Page
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{host}}/api/cms/v1/celebrateHer"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve information about About Us page
+
+  `GET /api/cms/v1/celebrateHer`
+
+  **Access:** `X-API-KEY` header
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | CelebrateHerPage |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "heroSection": {
+      "title": "string",
+      "customStyle": {
+        "backgroundColour": {
+          "color": "primary",
+          "shade": {
+            "name": "main",
+            "value": 1
+          }
+        },
+        "icon": "book_2"
+      },
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "subtitle": "string"
+    },
+    "id": "string",
+    "items": [
+      {
+        "description": "string",
+        "listOfName": [
+          "string"
+        ],
+        "link": {
+          "uri": "string",
+          "label": "string",
+          "title": "string"
+        }
+      }
+    ],
+    "section": {
+      "customStyle": {
+        "backgroundColour": {
+          "color": "primary",
+          "shade": {
+            "name": "main",
+            "value": 1
+          }
+        },
+        "icon": "book_2"
+      },
+      "description": "string",
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "link": {
+        "uri": "string",
+        "label": "string",
+        "title": "string"
+      },
+      "subtitle": "string",
+      "title": "string"
+    }
+  }
+  ```

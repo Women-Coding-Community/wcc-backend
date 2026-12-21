@@ -1,0 +1,11 @@
+info:
+  name: About Us
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs:
+  content: All APIs under session About-Us
+  type: text/markdown

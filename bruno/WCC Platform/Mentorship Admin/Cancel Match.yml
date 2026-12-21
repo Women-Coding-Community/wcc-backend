@@ -1,0 +1,100 @@
+info:
+  name: Cancel Match
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/admin/mentorship/matches/:matchId/cancel"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: matchId
+      value: "1"
+      type: path
+      description: Match ID
+  body:
+    type: json
+    data: |-
+      {
+        "cancelledBy": "string",
+        "reason": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Cancel a mentorship match
+
+  `PATCH /api/platform/v1/admin/mentorship/matches/{matchId}/cancel`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `matchId` | path | integer (int64) | yes | Match ID |
+
+  ## Request body
+
+  `application/json`: MatchCancelRequest
+
+  ### MatchCancelRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `cancelledBy` | string | yes | min length `0`; max length `50` |
+  | `reason` | string | yes | min length `0`; max length `500` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MentorshipMatch |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "cycleId": 1,
+    "menteeId": 1,
+    "mentorId": 1,
+    "startDate": "2026-01-31",
+    "status": "active",
+    "active": true,
+    "applicationId": 1,
+    "cancellationReason": "string",
+    "cancelled": true,
+    "cancelledAt": "2026-01-31T10:00:00Z",
+    "cancelledBy": "string",
+    "completed": true,
+    "completionNotes": "string",
+    "createdAt": "2026-01-31T10:00:00Z",
+    "daysRemaining": 1,
+    "durationInDays": 1,
+    "endDate": "2026-01-31",
+    "expectedEndDate": "2026-01-31",
+    "matchId": 1,
+    "pastExpectedEndDate": true,
+    "sessionFrequency": "string",
+    "totalSessions": 1,
+    "updatedAt": "2026-01-31T10:00:00Z"
+  }
+  ```

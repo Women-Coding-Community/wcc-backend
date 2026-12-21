@@ -1,0 +1,105 @@
+info:
+  name: Update Footer
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{host}}/api/platform/v1/page?pageType=FOOTER"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: pageType
+      value: FOOTER
+      type: query
+      description: "Page Type, for example: ABOUT_US"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "page:FOOTER",
+        "title": "Follow Us",
+        "subtitle": "Join us on social media and stay tuned.",
+        "description": "© 2026 Women Coding Community CIC — a limited company registered in England and Wales\n\nNot-for-profit organisation. Company No. 16752036.",
+        "network": [
+          {
+            "type": "linkedin",
+            "link": "https://www.linkedin.com/company/womencodingcommunity"
+          },
+          {
+            "type": "github",
+            "link": "https://github.com/Women-Coding-Community"
+          },
+          {
+            "type": "luma",
+            "link": "https://luma.com/calendar/cal-4v8EWQxKVHcq5Ch"
+          },
+          {
+            "type": "youtube",
+            "link": "https://www.youtube.com/@WomenCodingCommunity"
+          },
+          {
+            "type": "instagram",
+            "link": "https://www.instagram.com/women_coding_community"
+          },
+          {
+            "type": "slack",
+            "link": "https://bit.ly/WCC-invite-to-Slack"
+          },
+          {
+            "type": "email",
+            "link": "london@womencodingcommunity.com"
+          }
+        ],
+        "link": {
+          "title": "Experiencing Technical Issues?",
+          "label": "Send us a report",
+          "uri": "https://github.com/Women-Coding-Community/wcc-frontend/issues/new"
+        },
+        "partners": {
+          "title": "Community Partners"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update page content by page type
+
+  `PUT /api/platform/v1/page`
+
+  Update the content of existent page.
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `pageType` | query | string | yes | Page Type, for example: ABOUT_US; Allowed: `FOOTER`, `LANDING_PAGE`, `MENTORSHIP`, `MENTORS`, `MENTORSHIP_FAQ`, `MENTORSHIP_CONDUCT`, `MENTORSHIP_RESOURCES`, `TIMELINE_LONG_TERM`, `TIMELINE_AD_HOC`, `STUDY_GROUPS`, `EVENTS`, `EVENT_FILTERS`, `CELEBRATE_HER`, `ABOUT_US`, `TEAM`, `COLLABORATOR`, `CODE_OF_CONDUCT`, `PARTNERS`, `PROGRAMMES`, `VOLUNTEER` |
+
+  ## Request body
+
+  `application/json`: object
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

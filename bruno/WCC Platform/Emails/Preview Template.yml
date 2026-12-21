@@ -1,0 +1,70 @@
+info:
+  name: Preview Template
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/email/template/preview"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "params": {},
+        "templateType": "FEEDBACK_MENTOR_ADHOC"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Preview an email template
+
+  `POST /api/platform/v1/email/template/preview`
+
+  Renders an email template
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Request body
+
+  `application/json`: TemplateRequest
+
+  ### TemplateRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `params` | object | no |  |
+  | `templateType` | string | no | Allowed: `FEEDBACK_MENTOR_ADHOC`, `FEEDBACK_MENTOR_LONG`, `NEW_CYCLE_MENTOR_LONG`, `MATCH_APPLICATIONS`, `MENTEE_APPLICATIONS`, `WELCOME_LONG`, `KICK_OFF_MEETING_LONG`, `MENTEE_APP_LONG`, `NO_MATCH_MENTOR_LONG`, `MENTEE_LONG_REJECTED_BY_ADMIN`, `REMINDER_MENTEE_LONG`, `MENTEES_MENTOR_LONG`, `FOLLOWUP_MENTEES_LONG`, `NEW_MENTEES_REVIEW_LONG_TERM`, `NEW_MENTEES_REVIEW_ADHOC`, `STUDY_GROUP_AVAIL`, `STUDY_GROUPS_MENTEE`, `STUDY_GROUP_INTRO`, `NOT_ON_SLACK_MENTOR`, `MENTOR_PROFILE_REJECT`, `MENTOR_APPROVED`, `FEEDBACK_MENTOR`, `FEEDBACK_MENTEE`, `FINAL_UPDATES_MENTOR`, `CHECKIN_MENTEE`, `MENTOR_AVAIL_ADHOC`, `NO_SLACK_MENTEE`, `PAIRING_TERMINATION`, `NEG_FEEDBACK_MENTEE`, `MENTOR_DEACT_WARN`, `MENTEE_TERMIN_LONG`, `ADHOC_SESSION_LINK`, `ADHOC_SESSION_EMAIL`, `MENTEE_LIST_LINK`, `MENTEE_LIST_EMAIL`, `MENTEE_FEEDBACK_ADHOC`, `RESET_PASSWORD`, `CONFIRM_LONG_TERM_PAIRING`, `CONFIRM_ADHOC_PAIRING` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Template rendered successfully | RenderedTemplate |
+  | 400 | Invalid template request |  |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "body": "string",
+    "subject": "string"
+  }
+  ```
