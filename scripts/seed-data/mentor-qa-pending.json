@@ -1,0 +1,39 @@
+{
+  "fullName": "QA Mentor Pending",
+  "position": "QA Mentor (pending)",
+  "email": "mentor-pending@wcc.dev",
+  "slackDisplayName": "@qa-mentor-pending",
+  "country": { "countryCode": "GB", "countryName": "United Kingdom" },
+  "city": "Bristol",
+  "companyName": "WCC QA",
+  "memberTypes": ["MENTOR"],
+  "images": [],
+  "network": [],
+  "isWomen": true,
+  "acceptMale": true,
+  "acceptPromotion": false,
+  "pronouns": "she/her",
+  "pronounCategory": "FEMININE",
+  "skills": {
+    "yearsExperience": 5,
+    "areas": [
+      { "technicalArea": "BACKEND", "proficiencyLevel": "ADVANCED" }
+    ],
+    "languages": [
+      { "language": "JAVA", "proficiencyLevel": "ADVANCED" },
+      { "language": "PYTHON", "proficiencyLevel": "INTERMEDIATE" }
+    ],
+    "mentorshipFocus": ["Grow from beginner to mid-level"]
+  },
+  "spokenLanguages": ["English"],
+  "bio": "QA seeded pending mentor awaiting admin review.",
+  "menteeSection": {
+    "idealMentee": "Anyone testing mentor approval workflows.",
+    "additional": "QA pending mentor seed — see docs/qa_local_setup.md.",
+    "longTerm": { "numMentee": 1, "hours": 2 },
+    "adHoc": [
+      { "month": "JULY", "hours": 2 },
+      { "month": "AUGUST", "hours": 2 }
+    ]
+  }
+}

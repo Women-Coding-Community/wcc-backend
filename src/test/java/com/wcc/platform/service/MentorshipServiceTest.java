@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -38,6 +39,7 @@ import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
 import com.wcc.platform.repository.MentorshipCycleRepository;
 import java.time.Month;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +61,7 @@ class MentorshipServiceTest {
   @Mock private MemberProfilePictureRepository profilePicRepo;
   @Mock private MentorshipNotificationService notificationService;
   @Mock private MentorshipCycleRepository cycleRepository;
+  @Mock private MentorFeedbackService mentorFeedbackService;
   private Mentor mentor;
   private Mentor updatedMentor;
   private MentorDto mentorDto;
@@ -74,6 +77,12 @@ class MentorshipServiceTest {
     mentor = createMentorTest();
     mentorDto = createMentorDtoTest(1L, MemberType.DIRECTOR);
     updatedMentor = createUpdatedMentorTest(mentor, mentorDto);
+    lenient()
+        .when(mentorFeedbackService.enrichMentors(any()))
+        .thenAnswer(inv -> inv.getArgument(0));
+    lenient()
+        .when(mentorFeedbackService.enrichMentor(any()))
+        .thenAnswer(inv -> inv.getArgument(0));
     service =
         new MentorshipService(
             mentorRepository,
@@ -81,7 +90,8 @@ class MentorshipServiceTest {
             cycleRepository,
             userProvisionService,
             profilePicRepo,
-            notificationService);
+            notificationService,
+            mentorFeedbackService);
   }
 
   @Test
@@ -726,5 +736,24 @@ class MentorshipServiceTest {
     assertThrows(MentorStatusException.class, () -> service.disableMentor(mentorId));
 
     verify(mentorRepository, never()).updateProfileStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given cycles in every status, when getting published cycles, then DRAFT and CANCELLED are excluded")
+  void shouldReturnPublishedCyclesOnly() {
+    var cycles =
+        Arrays.stream(CycleStatus.values())
+            .map(status -> MentorshipCycleEntity.builder().status(status).build())
+            .toList();
+    when(cycleRepository.getAll()).thenReturn(cycles);
+
+    assertThat(service.getPublishedCycles())
+        .extracting(MentorshipCycleEntity::getStatus)
+        .containsExactly(
+            CycleStatus.OPEN,
+            CycleStatus.CLOSED,
+            CycleStatus.IN_PROGRESS,
+            CycleStatus.COMPLETED);
   }
 }

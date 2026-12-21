@@ -195,6 +195,44 @@ public class MentorDto extends MemberDto {
         .build();
   }
 
+  /**
+   * Returns a copy of this DTO with the given feedback section attached.
+   *
+   * @param section feedback section to attach
+   * @return MentorDto copy with updated feedbackSection, or this instance when section is null
+   */
+  public MentorDto withFeedbackSection(final FeedbackSection section) {
+    if (section == null) {
+      return this;
+    }
+    return MentorDto.mentorDtoBuilder()
+        .id(getId())
+        .fullName(getFullName())
+        .position(getPosition())
+        .email(getEmail())
+        .slackDisplayName(getSlackDisplayName())
+        .country(getCountry())
+        .city(getCity())
+        .companyName(getCompanyName())
+        .images(getImages())
+        .network(getNetwork())
+        .profileStatus(profileStatus)
+        .pronouns(pronouns)
+        .pronounCategory(pronounCategory)
+        .isWomen(isWomen)
+        .skills(skills)
+        .spokenLanguages(spokenLanguages)
+        .bio(bio)
+        .menteeSection(menteeSection)
+        .feedbackSection(section)
+        .resources(resources)
+        .calendlyLink(calendlyLink)
+        .acceptMale(acceptMale)
+        .acceptPromotion(acceptPromotion)
+        .meetingLink(meetingLink)
+        .build();
+  }
+
   private String mergeString(final String candidate, final String existing) {
     return StringUtils.isNotBlank(candidate) ? candidate : existing;
   }

@@ -12,6 +12,7 @@ import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.service.MentorshipService;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,5 +66,25 @@ class MentorshipControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status", is("CLOSED")))
         .andExpect(jsonPath("$.registrationOpen", is(false)));
+  }
+
+  @Test
+  @DisplayName(
+      "Given published cycles exist, when getting the cycles, then return 200 OK with the cycles")
+  void shouldReturnPublishedCycles() throws Exception {
+    when(mentorshipService.getPublishedCycles())
+        .thenReturn(
+            List.of(
+                MentorshipCycleEntity.builder()
+                    .cycleId(3L)
+                    .status(CycleStatus.COMPLETED)
+                    .build()));
+
+    mockMvc
+        .perform(getRequest("/api/platform/v1/mentorship/cycles"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()", is(1)))
+        .andExpect(jsonPath("$[0].cycleId", is(3)))
+        .andExpect(jsonPath("$[0].status", is("COMPLETED")));
   }
 }

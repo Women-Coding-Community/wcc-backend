@@ -54,6 +54,7 @@ public class MentorshipService {
   private final UserProvisionService userProvisionService;
   private final MemberProfilePictureRepository profilePicRepo;
   @Getter private final MentorshipNotificationService notificationService;
+  private final MentorFeedbackService mentorFeedback;
 
   private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
     return filters != null
@@ -157,9 +158,11 @@ public class MentorshipService {
    * @return list of all mentor DTOs regardless of {@link ProfileStatus}.
    */
   public List<MentorDto> getAllMentors() {
-    return mentorRepository.getAll().stream()
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto()))
-        .toList();
+    final List<MentorDto> mentors =
+        mentorRepository.getAll().stream()
+            .map(mentor -> enrichWithProfilePicture(mentor.toDto()))
+            .toList();
+    return mentorFeedback.enrichMentors(mentors);
   }
 
   /**
@@ -172,6 +175,20 @@ public class MentorshipService {
     final var openCycle = cycleRepository.findOpenCycle();
 
     return openCycle.orElse(CLOSED_CYCLE);
+  }
+
+  /**
+   * Return every mentorship cycle that was made public, so excluding DRAFT and CANCELLED cycles.
+   *
+   * @return list of published cycles, newest year first
+   */
+  public List<MentorshipCycleEntity> getPublishedCycles() {
+    return cycleRepository.getAll().stream()
+        .filter(
+            cycle ->
+                cycle.getStatus() != CycleStatus.DRAFT
+                    && cycle.getStatus() != CycleStatus.CANCELLED)
+        .toList();
   }
 
   /**
@@ -189,13 +206,16 @@ public class MentorshipService {
         mentorRepository.getAll().stream()
             .filter(m -> m.getProfileStatus() == ProfileStatus.ACTIVE);
 
-    if (currentCycle.getStatus() == CycleStatus.CLOSED) {
-      return allActiveMentors.map(mentor -> enrichWithProfilePicture(mentor.toDto())).toList();
-    }
+    final List<MentorDto> mentors =
+        currentCycle.getStatus() == CycleStatus.CLOSED
+            ? allActiveMentors.map(mentor -> enrichWithProfilePicture(mentor.toDto())).toList()
+            : allActiveMentors
+                .map(
+                    mentor ->
+                        enrichWithProfilePicture(mentor.toDto(currentCycle.toMentorshipCycle())))
+                .toList();
 
-    return allActiveMentors
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto(currentCycle.toMentorshipCycle())))
-        .toList();
+    return mentorFeedback.enrichMentors(mentors);
   }
 
   private MentorDto enrichWithProfilePicture(final MentorDto dto) {
@@ -303,7 +323,7 @@ public class MentorshipService {
         mentorRepository
             .findById(mentorId)
             .orElseThrow(() -> new MemberNotFoundException(mentorId));
-    return enrichWithProfilePicture(mentor.toDto());
+    return mentorFeedback.enrichMentor(enrichWithProfilePicture(mentor.toDto()));
   }
 
   /**
