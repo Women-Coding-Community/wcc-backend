@@ -50,7 +50,7 @@ docs: |-
 
   | Field | Type | Required | Description |
   |---|---|---|---|
-  | `feedbackText` | string | yes | min length `1` |
+  | `feedbackText` | string | yes | min length `200`; max length `2147483647` |
   | `feedbackType` | string | yes | Allowed: `MENTOR_REVIEW`, `COMMUNITY_GENERAL`, `MENTORSHIP_PROGRAM` |
   | `isAnonymous` | boolean | yes |  |
   | `reviewerId` | integer (int64) | yes |  |

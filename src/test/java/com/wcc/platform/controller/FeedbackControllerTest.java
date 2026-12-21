@@ -145,6 +145,23 @@ class FeedbackControllerTest {
 
   @Test
   @DisplayName(
+      "Given feedback DTO with description shorter than 200 chars, when creating, then returns 400")
+  void testCreateFeedbackWithShortTextReturnsBadRequest() throws Exception {
+    final FeedbackDto shortDto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText("Too short feedback text")
+            .year(2026)
+            .isAnonymous(false)
+            .build();
+
+    mockMvc.perform(postRequest(API_FEEDBACK, shortDto)).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  @DisplayName(
       "Given valid feedback ID and update DTO, when updating feedback, then returns OK with updated feedback")
   void testUpdateFeedbackReturnsOk() throws Exception {
     Long feedbackId = 1L;

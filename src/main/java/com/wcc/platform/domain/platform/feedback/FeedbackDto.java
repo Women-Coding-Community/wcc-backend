@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,6 +20,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @ValidFeedback
 public class FeedbackDto {
+  public static final int MIN_FEEDBACK_LENGTH = 200;
+
   private Long id;
   @NotNull private Long reviewerId;
   private Long revieweeId;
@@ -29,7 +32,11 @@ public class FeedbackDto {
   @Max(5)
   private Integer rating;
 
-  @NotBlank private String feedbackText;
+  @NotBlank
+  @Size(
+      min = MIN_FEEDBACK_LENGTH,
+      message = "Feedback description must be at least 200 characters")
+  private String feedbackText;
 
   @Min(2000)
   @Max(2100)

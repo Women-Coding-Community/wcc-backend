@@ -18,7 +18,29 @@ public class FeedbackValidator implements ConstraintValidator<ValidFeedback, Fee
 
     return validateMentorshipCycle(dto, context)
         && validateRevieweeId(dto, context)
-        && validateRating(dto, context);
+        && validateRating(dto, context)
+        && validateFeedbackText(dto, context);
+  }
+
+  private boolean validateFeedbackText(
+      final FeedbackDto dto, final ConstraintValidatorContext context) {
+    final String text = dto.getFeedbackText();
+    if (text != null
+        && !text.isBlank()
+        && text.length() >= FeedbackDto.MIN_FEEDBACK_LENGTH) {
+      final String trimmed = text.trim();
+      if (trimmed.length() < FeedbackDto.MIN_FEEDBACK_LENGTH) {
+        context
+            .buildConstraintViolationWithTemplate(
+                "Feedback description must be at least "
+                    + FeedbackDto.MIN_FEEDBACK_LENGTH
+                    + " characters")
+            .addPropertyNode("feedbackText")
+            .addConstraintViolation();
+        return false;
+      }
+    }
+    return true;
   }
 
   private boolean validateMentorshipCycle(
