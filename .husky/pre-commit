@@ -37,8 +37,8 @@ API_FILES=$(git diff --cached --name-only | grep -E '^src/main/java/.*(/controll
 if [ -n "$API_FILES" ]; then
   echo "🔍 Checking the Bruno collection against the API..."
 
-  ./scripts/bruno-sync.sh --fail-on-change
-  SYNC_STATUS=$?
+  SYNC_STATUS=0
+  ./scripts/bruno-sync.sh --fail-on-change || SYNC_STATUS=$?
 
   if [ "$SYNC_STATUS" -eq 3 ]; then
     echo ""
