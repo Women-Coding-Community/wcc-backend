@@ -40,7 +40,7 @@ docs: |-
 
   `POST /api/platform/v1/feedback`
 
-  **Access:** `X-API-KEY` header
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
 
   ## Request body
 
@@ -50,7 +50,7 @@ docs: |-
 
   | Field | Type | Required | Description |
   |---|---|---|---|
-  | `feedbackText` | string | yes | min length `200`; max length `2147483647` |
+  | `feedbackText` | string | yes | min length `200`; max length `5000` |
   | `feedbackType` | string | yes | Allowed: `MENTOR_REVIEW`, `COMMUNITY_GENERAL`, `MENTORSHIP_PROGRAM` |
   | `isAnonymous` | boolean | yes |  |
   | `reviewerId` | integer (int64) | yes |  |

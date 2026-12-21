@@ -28,7 +28,7 @@ const VALID_FEEDBACK_TEXT =
 
 const cycle = {
   cycleId: 5,
-  cycleYear: 2026,
+  cycleYear: 2025,
   cycleMonth: 'OCTOBER',
   mentorshipType: 'Ad-Hoc',
   status: 'COMPLETED',
@@ -100,7 +100,7 @@ describe('AdminDashboard home page feedback creation', () => {
 
     await selectOption(user, /what is your feedback about/i, /mentor review/i);
     await selectOption(user, /^mentor$/i, /mentor ana/i);
-    await selectOption(user, /mentorship cycle/i, /october 2026 · ad-hoc/i);
+    await selectOption(user, /mentorship cycle/i, /october 2025 · ad-hoc/i);
     fireEvent.click(screen.getByRole('radio', { name: '4 Stars' }));
     fireEvent.change(screen.getByRole('textbox', { name: /your feedback/i }), {
       target: { value: VALID_FEEDBACK_TEXT },
@@ -116,6 +116,7 @@ describe('AdminDashboard home page feedback creation', () => {
           feedbackType: 'MENTOR_REVIEW',
           rating: 4,
           feedbackText: VALID_FEEDBACK_TEXT,
+          year: 2025,
           isAnonymous: true,
         }),
         'mock-token'

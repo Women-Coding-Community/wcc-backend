@@ -507,4 +507,24 @@ class FeedbackServiceTest {
     assertThatThrownBy(() -> service.validateModerationScope(2L, allowedTypes))
         .isInstanceOf(ForbiddenException.class);
   }
+
+  @Test
+  @DisplayName(
+      "Given reviewerId filter, when getting all feedback, then excludes anonymous entries")
+  void shouldExcludeAnonymousFeedbackWhenFilteringByReviewerId() {
+    final Long reviewerId = 1L;
+    final FeedbackSearchCriteria criteria =
+        FeedbackSearchCriteria.builder().reviewerId(reviewerId).build();
+    final Feedback anonFeedback =
+        feedback.toBuilder().id(10L).reviewerId(reviewerId).isAnonymous(true).build();
+    final Feedback publicFeedback =
+        feedback.toBuilder().id(11L).reviewerId(reviewerId).isAnonymous(false).build();
+    when(memberRepository.findById(reviewerId)).thenReturn(Optional.of(reviewer));
+    when(feedbackRepository.getAll(criteria)).thenReturn(List.of(anonFeedback, publicFeedback));
+
+    final List<Feedback> result = service.getAllFeedback(criteria);
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().getId()).isEqualTo(11L);
+  }
 }

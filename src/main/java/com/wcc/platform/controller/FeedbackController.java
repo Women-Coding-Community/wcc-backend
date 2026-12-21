@@ -153,10 +153,13 @@ public class FeedbackController {
    * @return Created feedback
    */
   @PostMapping
-  @Operation(summary = "Create feedback")
+  @Operation(
+      summary = "Create feedback",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<Feedback> createFeedback(
       @Valid @RequestBody final FeedbackDto feedbackDto) {
+    authService.requireSelfOrRoles(feedbackDto.getReviewerId(), RoleType.ADMIN);
     final Feedback feedback = feedbackService.createFeedback(feedbackDto);
     return new ResponseEntity<>(feedback, HttpStatus.CREATED);
   }
@@ -169,11 +172,20 @@ public class FeedbackController {
    * @return Updated feedback
    */
   @PutMapping("/{feedbackId}")
-  @Operation(summary = "Update feedback")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Update feedback",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Feedback> updateFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Valid @RequestBody final FeedbackDto feedbackDto) {
+    final Set<FeedbackType> allowedTypes = resolveModerationTypes();
+    feedbackService.validateModerationScope(feedbackId, allowedTypes);
+    if (!allowedTypes.contains(feedbackDto.getFeedbackType())) {
+      throw new ForbiddenException(
+          "Not authorized to moderate feedback of type " + feedbackDto.getFeedbackType());
+    }
     final Feedback feedback = feedbackService.updateFeedback(feedbackId, feedbackDto);
     return ResponseEntity.ok(feedback);
   }
@@ -224,11 +236,15 @@ public class FeedbackController {
    * @return OK
    */
   @PatchMapping("/{feedbackId}/anonymous-status")
-  @Operation(summary = "Update feedback anonymous status (to hide/show reviewer name)")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Update feedback anonymous status (to hide/show reviewer name)",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Void> updateFeedbackAnonymousStatus(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Parameter(description = "Is anonymous") @RequestParam final Boolean isAnonymous) {
+    feedbackService.validateModerationScope(feedbackId, resolveModerationTypes());
     feedbackService.updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
     return ResponseEntity.ok().build();
   }

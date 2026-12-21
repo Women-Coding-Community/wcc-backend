@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Test class for FeedbackDto validation. */
+@SuppressWarnings("PMD.TooManyMethods")
 class FeedbackDtoValidationTest {
 
   private static final String VALID_TEXT = "A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH);
@@ -372,5 +373,71 @@ class FeedbackDtoValidationTest {
 
     final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
     assertTrue(violations.isEmpty(), "Feedback with exactly 200 characters should be valid");
+  }
+
+  @Test
+  @DisplayName("Given mentor review where reviewer equals reviewee, when validating, then fails")
+  void testMentorReviewSelfReviewFails() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(2L)
+            .revieweeId(2L)
+            .mentorshipCycleId(1L)
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .rating(5)
+            .feedbackText(VALID_TEXT)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Self-review should fail validation");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "revieweeId".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("cannot be the same")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given Unicode-whitespace-padded text under 200 stripped chars, when validating, then fails")
+  void testUnicodeWhitespacePaddedShortFeedbackTextFails() {
+    final String padded = "\u2003\u2003" + "A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH - 1);
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText(padded)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Unicode-whitespace-padded short feedback should fail");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "feedbackText".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("at least 200 characters")));
+  }
+
+  @Test
+  @DisplayName("Given feedback text exceeding max length, when validating, then fails")
+  void testFeedbackTextExceedingMaxLengthFails() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText("A".repeat(FeedbackDto.MAX_FEEDBACK_LENGTH + 1))
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Feedback exceeding max length should fail");
+    assertTrue(
+        violations.stream().anyMatch(v -> "feedbackText".equals(v.getPropertyPath().toString())));
   }
 }

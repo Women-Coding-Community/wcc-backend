@@ -214,6 +214,7 @@ public class MentorDto extends MemberDto {
         .country(getCountry())
         .city(getCity())
         .companyName(getCompanyName())
+        .memberTypes(getMemberTypes())
         .images(getImages())
         .network(getNetwork())
         .profileStatus(profileStatus)

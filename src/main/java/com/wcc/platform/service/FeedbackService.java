@@ -166,7 +166,7 @@ public class FeedbackService {
     }
 
     return feedbackRepository.getAll(criteria).stream()
-        .filter(feedback -> matchesStatusFilter(feedback, criteria))
+        .filter(feedback -> matchesCriteria(feedback, criteria))
         .map(this::maskAnonymous)
         .toList();
   }
@@ -213,8 +213,13 @@ public class FeedbackService {
         .toList();
   }
 
-  private boolean matchesStatusFilter(
+  private boolean matchesCriteria(
       final Feedback feedback, final FeedbackSearchCriteria criteria) {
+    if (criteria != null
+        && criteria.getReviewerId() != null
+        && Boolean.TRUE.equals(feedback.getIsAnonymous())) {
+      return false;
+    }
     final FeedbackStatus actualStatus = resolveStatus(feedback);
     if (criteria != null && criteria.getStatus() != null) {
       return actualStatus == criteria.getStatus();

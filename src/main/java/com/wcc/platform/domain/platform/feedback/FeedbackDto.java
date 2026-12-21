@@ -21,6 +21,7 @@ import lombok.NoArgsConstructor;
 @ValidFeedback
 public class FeedbackDto {
   public static final int MIN_FEEDBACK_LENGTH = 200;
+  public static final int MAX_FEEDBACK_LENGTH = 5000;
 
   private Long id;
   @NotNull private Long reviewerId;
@@ -35,7 +36,8 @@ public class FeedbackDto {
   @NotBlank
   @Size(
       min = MIN_FEEDBACK_LENGTH,
-      message = "Feedback description must be at least 200 characters")
+      max = MAX_FEEDBACK_LENGTH,
+      message = "Feedback description must be at least 200 characters (max 5000)")
   private String feedbackText;
 
   @Min(2000)
@@ -57,7 +59,7 @@ public class FeedbackDto {
         .mentorshipCycleId(mentorshipCycleId)
         .feedbackType(feedbackType)
         .rating(rating)
-        .feedbackText(feedbackText)
+        .feedbackText(feedbackText != null ? feedbackText.strip() : null)
         .year(year)
         .isAnonymous(isAnonymous)
         .isApproved(false) // Default - requires admin approval

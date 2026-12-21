@@ -619,4 +619,50 @@ class FeedbackControllerTest {
                 .contentType(APPLICATION_JSON))
         .andExpect(status().isForbidden());
   }
+
+  @Test
+  @DisplayName(
+      "Given non-admin submitting as another reviewer, when creating feedback, then returns 403")
+  void testCreateFeedbackRejectsImpersonationReturnsForbidden() throws Exception {
+    final FeedbackDto dto = createCommunityGeneralFeedbackDtoTest();
+    doThrow(new ForbiddenException("Access denied"))
+        .when(authService)
+        .requireSelfOrRoles(dto.getReviewerId(), RoleType.ADMIN);
+
+    mockMvc.perform(postRequest(API_FEEDBACK, dto)).andExpect(status().isForbidden());
+  }
+
+  @Test
+  @DisplayName(
+      "Given LEADER updating feedback with mentorship type, when updating, then returns 403")
+  void testUpdateFeedbackRejectsOutOfScopeTypeReturnsForbidden() throws Exception {
+    when(authService.getCurrentUser()).thenReturn(userWithRoles(5L, RoleType.LEADER));
+    doNothing().when(feedbackService).validateModerationScope(1L, Set.of(FeedbackType.COMMUNITY_GENERAL));
+    final FeedbackDto mentorDto = createMentorReviewFeedbackDtoTest();
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.put(API_FEEDBACK + "/1")
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(mentorDto)))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @DisplayName(
+      "Given LEADER toggling anonymity on mentorship feedback, when patching, then returns 403")
+  void testUpdateAnonymousStatusOutOfScopeReturnsForbidden() throws Exception {
+    when(authService.getCurrentUser()).thenReturn(userWithRoles(5L, RoleType.LEADER));
+    doThrow(new ForbiddenException("Not authorized"))
+        .when(feedbackService)
+        .validateModerationScope(1L, Set.of(FeedbackType.COMMUNITY_GENERAL));
+
+    mockMvc
+        .perform(
+            MockMvcRequestBuilders.patch(API_FEEDBACK + "/1/anonymous-status")
+                .header(API_KEY_HEADER, API_KEY_VALUE)
+                .param("isAnonymous", "false"))
+        .andExpect(status().isForbidden());
+  }
 }

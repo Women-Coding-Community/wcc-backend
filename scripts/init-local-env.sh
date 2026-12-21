@@ -381,18 +381,36 @@ seed_feedback() {
       fi
 
       reviewer_id="$(jq -r --arg e "$reviewer_email" '.[$e] // empty' <<< "$member_ids_json")"
-      [[ -n "$reviewer_id" ]] || die "Could not find reviewer member ${reviewer_email}"
+      if [[ -z "$reviewer_id" ]]; then
+        if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+          skip "Reviewer ${reviewer_email} not seeded under CYCLE_SCENARIO=none — skipping feedback."
+          continue
+        fi
+        die "Could not find reviewer member ${reviewer_email}"
+      fi
 
       reviewee_id=""
       if [[ -n "$reviewee_email" ]]; then
         reviewee_id="$(jq -r --arg e "$reviewee_email" '.[$e] // empty' <<< "$member_ids_json")"
-        [[ -n "$reviewee_id" ]] || die "Could not find reviewee member ${reviewee_email}"
+        if [[ -z "$reviewee_id" ]]; then
+          if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+            skip "Reviewee ${reviewee_email} not seeded under CYCLE_SCENARIO=none — skipping feedback."
+            continue
+          fi
+          die "Could not find reviewee member ${reviewee_email}"
+        fi
       fi
 
       cycle_id=""
       if [[ -n "$cycle_type" ]]; then
         cycle_id="$(jq -r --arg t "$cycle_type" '.[$t] // empty' <<< "$cycle_ids_json")"
-        [[ -n "$cycle_id" ]] || die "Could not find published cycle for type ${cycle_type}"
+        if [[ -z "$cycle_id" ]]; then
+          if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+            skip "No published cycle for type ${cycle_type} under CYCLE_SCENARIO=none — skipping feedback."
+            continue
+          fi
+          die "Could not find published cycle for type ${cycle_type}"
+        fi
       fi
 
       payload="$(jq -c \

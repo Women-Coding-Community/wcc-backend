@@ -55,6 +55,7 @@ export default function FeedbackForm({
   const [submitted, setSubmitted] = useState(false);
 
   const option = FEEDBACK_TYPES.find(({ value }) => value === type);
+  const selectedCycle = cycles.find(({ cycleId: id }) => String(id) === cycleId);
   const reviewableMentors = mentors.filter(({ id }) => Number(id) !== reviewerId);
   const trimmedLength = text.trim().length;
 
@@ -102,7 +103,10 @@ export default function FeedbackForm({
           feedbackType: option.value,
           rating: rating ?? undefined,
           feedbackText: text.trim(),
-          year: new Date().getFullYear(),
+          year:
+            option.requiresCycle && selectedCycle
+              ? selectedCycle.cycleYear
+              : new Date().getFullYear(),
           isAnonymous,
         },
         token
