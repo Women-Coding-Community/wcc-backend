@@ -37,13 +37,17 @@ API_FILES=$(git diff --cached --name-only | grep -E '^src/main/java/.*(/controll
 if [ -n "$API_FILES" ]; then
   echo "🔍 Checking the Bruno collection against the API..."
 
-  if ! ./scripts/bruno-sync.sh --check >/dev/null 2>&1; then
-    ./scripts/bruno-sync.sh || exit 1
+  ./scripts/bruno-sync.sh --fail-on-change
+  SYNC_STATUS=$?
+
+  if [ "$SYNC_STATUS" -eq 3 ]; then
     echo ""
     echo "❌ The Bruno collection was outdated and has been refreshed."
     echo "Review the changes in bruno/, stage them and commit again."
     echo "Requests listed as stale need ./scripts/bruno-sync.sh --prune."
     exit 1
+  elif [ "$SYNC_STATUS" -ne 0 ]; then
+    exit "$SYNC_STATUS"
   fi
 
   echo "✅ Bruno collection is up to date"

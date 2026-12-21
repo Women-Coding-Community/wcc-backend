@@ -34,6 +34,7 @@ jobs:
               - 'bruno/**'
               - 'scripts/bruno-sync.sh'
               - 'scripts/bruno_sync.py'
+              - 'scripts/test_bruno_sync.py'
 
   migrations:
     name: Flyway migration versions
@@ -151,6 +152,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
+
+      - name: Run Bruno sync unit tests
+        run: python3 -m unittest discover -s scripts -p "test_bruno_sync.py" -v
 
       - name: Compare the collection with the API
         run: ./scripts/bruno-sync.sh --check

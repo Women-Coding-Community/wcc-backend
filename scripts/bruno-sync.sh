@@ -15,7 +15,7 @@ SPEC=""
 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --check | --prune) ARGS+=("$1") ;;
+    --check | --prune | --fail-on-change) ARGS+=("$1") ;;
     --spec) SPEC="${2:?--spec needs a file}"; shift ;;
     -h | --help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;

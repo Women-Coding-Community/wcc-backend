@@ -148,8 +148,12 @@ class Spec:
         self.tags = {}
         for tag in document.get("tags", []):
             # springdoc can list a tag twice in varying order; sort to stay deterministic.
+            name = tag["name"]
             text = tag.get("description", "")
-            self.tags[tag["name"]] = min(self.tags.get(tag["name"], text), text)
+            if text:
+                self.tags[name] = min(self.tags[name], text) if self.tags.get(name) else text
+            else:
+                self.tags.setdefault(name, "")
 
     def operations(self):
         for path in sorted(self.document["paths"]):
@@ -386,7 +390,7 @@ def render_body(spec, operation):
             data = spec.sample(body.get("schema"), request=True)
             text = json.dumps(data, indent=2, ensure_ascii=False)
             if "\n" not in text:
-                quoted = f"'{text}'" if '"' in text else f'"{text}"'
+                quoted = f"'{text.replace(chr(39), chr(39) * 2)}'" if '"' in text else f'"{text}"'
                 return f"  body:\n    type: json\n    data: {quoted}\n"
             return f"  body:\n    type: json\n    data: |-\n{block(text, 6)}\n"
     return None
@@ -496,6 +500,13 @@ def update_request(text, spec, method, path, operation, body_hash):
     if body and generated and digest(body) == body_hash:
         trailing = body[len(body.rstrip("\n")) + 1 :]
         set_section(http, "body", generated + trailing, HTTP_ORDER)
+    elif not body and generated and body_hash is None:
+        set_section(http, "body", generated, HTTP_ORDER)
+        body_index = next(i for i, section in enumerate(http) if section[0] == "body")
+        if body_index:
+            http[body_index - 1][1] = http[body_index - 1][1].rstrip("\n") + "\n"
+    elif body and not generated and digest(body) == body_hash:
+        http = [section for section in http if section[0] != "body"]
 
     http_text = join_sections(http).rstrip("\n") + "\n\n"
     set_section(sections, "http", http_text, TOP_ORDER)
@@ -581,10 +592,11 @@ def sync(spec, collection):
                 before[target], spec, method, path, operation, lock.get(key)
             )
         generated = render_body(spec, operation)
-        if key in lock and generated:
-            hashes[key] = digest(generated) if any(
-                generated.strip() in after[target] for target in existing[key]
-            ) else lock[key]
+        if generated:
+            if any(generated.strip() in after[target] for target in existing[key]):
+                hashes[key] = digest(generated)
+            elif key in lock:
+                hashes[key] = lock[key]
 
     stale = [path for key, paths in existing.items() if key not in documented for path in paths]
     after[lock_path] = json.dumps(hashes, indent=2, sort_keys=True) + "\n"
@@ -645,6 +657,11 @@ def main():
     parser.add_argument(
         "--prune", action="store_true", help="delete requests whose endpoint no longer exists"
     )
+    parser.add_argument(
+        "--fail-on-change",
+        action="store_true",
+        help="write changes, then exit 3 if anything changed or is stale (used by pre-commit)",
+    )
     args = parser.parse_args()
 
     spec = Spec(json.loads(args.spec.read_text(encoding="utf-8")))
@@ -668,6 +685,8 @@ def main():
     elif args.check:
         print("Bruno collection is outdated. Run ./scripts/bruno-sync.sh and commit the result.")
         return 1
+    elif args.fail_on_change:
+        return 3
     return 0
 
 
