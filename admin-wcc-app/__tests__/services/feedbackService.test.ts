@@ -3,6 +3,9 @@ import {
   createFeedback,
   deleteFeedback,
   getFeedback,
+  getReceivedFeedback,
+  getSentFeedback,
+  unpublishFeedback,
 } from '@/services/feedbackService';
 import { getActiveMentors } from '@/services/mentorService';
 import { getPublishedCycles } from '@/services/mentorshipService';
@@ -38,29 +41,44 @@ describe('feedbackService', () => {
     });
   });
 
-  it('should always send the approval status and add the type only when set', async () => {
-    await getFeedback({ isApproved: false }, token);
-    await getFeedback({ isApproved: true, feedbackType: 'MENTOR_REVIEW' }, token);
+  it('should query moderation feedback by status and optional type', async () => {
+    await getFeedback({ status: 'PENDING' }, token);
+    await getFeedback({ status: 'NOT_PUBLISHED', feedbackType: 'MENTOR_REVIEW' }, token);
 
-    expect(mockApiFetch).toHaveBeenNthCalledWith(1, '/api/platform/v1/feedback?isApproved=false', {
+    expect(mockApiFetch).toHaveBeenNthCalledWith(1, '/api/platform/v1/feedback?status=PENDING', {
       token,
     });
     expect(mockApiFetch).toHaveBeenNthCalledWith(
       2,
-      '/api/platform/v1/feedback?isApproved=true&feedbackType=MENTOR_REVIEW',
+      '/api/platform/v1/feedback?status=NOT_PUBLISHED&feedbackType=MENTOR_REVIEW',
       { token }
     );
   });
 
-  it('should approve and delete feedback by ID', async () => {
+  it('should fetch sent and received personal feedback', async () => {
+    await getSentFeedback(token);
+    await getReceivedFeedback(token);
+
+    expect(mockApiFetch).toHaveBeenNthCalledWith(1, '/api/platform/v1/feedback/sent', { token });
+    expect(mockApiFetch).toHaveBeenNthCalledWith(2, '/api/platform/v1/feedback/received', {
+      token,
+    });
+  });
+
+  it('should approve, unpublish, and delete feedback by ID', async () => {
     await approveFeedback(7, token);
+    await unpublishFeedback(7, token);
     await deleteFeedback(7, token);
 
     expect(mockApiFetch).toHaveBeenNthCalledWith(1, '/api/platform/v1/feedback/7/approve', {
       method: 'PATCH',
       token,
     });
-    expect(mockApiFetch).toHaveBeenNthCalledWith(2, '/api/platform/v1/feedback/7', {
+    expect(mockApiFetch).toHaveBeenNthCalledWith(2, '/api/platform/v1/feedback/7/unpublish', {
+      method: 'PATCH',
+      token,
+    });
+    expect(mockApiFetch).toHaveBeenNthCalledWith(3, '/api/platform/v1/feedback/7', {
       method: 'DELETE',
       token,
     });

@@ -18,15 +18,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.exceptions.FeedbackNotFoundException;
+import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackDto;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
 import com.wcc.platform.domain.platform.member.Member;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
+import com.wcc.platform.domain.platform.type.FeedbackType;
 import com.wcc.platform.repository.FeedbackRepository;
 import com.wcc.platform.repository.MemberRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -412,5 +416,96 @@ class FeedbackServiceTest {
     verify(memberRepository).findById(reviewerId);
     verify(memberRepository).findById(revieweeId);
     verify(feedbackRepository, never()).getAll(any());
+  }
+
+  @Test
+  @DisplayName("Given feedback exists, when unpublishing, then sets status to NOT_PUBLISHED")
+  void shouldUnpublishFeedback() {
+    when(feedbackRepository.findById(1L)).thenReturn(Optional.of(feedback));
+
+    service.unpublishFeedback(1L);
+
+    verify(feedbackRepository).updateStatus(1L, FeedbackStatus.NOT_PUBLISHED);
+  }
+
+  @Test
+  @DisplayName("Given status filter, when getting all feedback, then returns only matching status")
+  void shouldFilterByStatus() {
+    final Feedback pending = feedback.toBuilder().id(1L).status(FeedbackStatus.PENDING).build();
+    final Feedback unpublished =
+        feedback.toBuilder().id(2L).status(FeedbackStatus.NOT_PUBLISHED).build();
+    final Feedback approved = feedback.toBuilder().id(3L).status(FeedbackStatus.APPROVED).build();
+    final FeedbackSearchCriteria criteria =
+        FeedbackSearchCriteria.builder().status(FeedbackStatus.NOT_PUBLISHED).build();
+    when(feedbackRepository.getAll(criteria)).thenReturn(List.of(pending, unpublished, approved));
+
+    final List<Feedback> result = service.getAllFeedback(criteria);
+
+    assertThat(result).extracting(Feedback::getId).containsExactly(2L);
+  }
+
+  @Test
+  @DisplayName(
+      "Given member sent feedback in all statuses, when getting sent feedback, then returns all")
+  void shouldGetSentFeedbackWithAllStatuses() {
+    final Feedback pending = feedback.toBuilder().id(1L).status(FeedbackStatus.PENDING).build();
+    final Feedback unpublished =
+        feedback.toBuilder().id(2L).status(FeedbackStatus.NOT_PUBLISHED).build();
+    final Feedback approved = feedback.toBuilder().id(3L).status(FeedbackStatus.APPROVED).build();
+    when(feedbackRepository.getAll(any())).thenReturn(List.of(pending, unpublished, approved));
+
+    final List<Feedback> result = service.getSentFeedback(10L);
+
+    assertThat(result).hasSize(3);
+    assertThat(result)
+        .extracting(Feedback::getStatus)
+        .containsExactlyInAnyOrder(
+            FeedbackStatus.PENDING, FeedbackStatus.NOT_PUBLISHED, FeedbackStatus.APPROVED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor has approved and unpublished reviews, when getting received feedback, then"
+          + " returns only approved reviews and masks anonymous reviewer")
+  void shouldGetReceivedMentorFeedbackOnlyApprovedAndMasked() {
+    final Feedback approvedAnon =
+        feedback.toBuilder()
+            .id(1L)
+            .reviewerId(99L)
+            .reviewerName("Hidden")
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .status(FeedbackStatus.APPROVED)
+            .isApproved(true)
+            .isAnonymous(true)
+            .build();
+    final Feedback unpublished =
+        feedback.toBuilder()
+            .id(2L)
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .status(FeedbackStatus.NOT_PUBLISHED)
+            .isApproved(false)
+            .build();
+    when(feedbackRepository.getAll(any())).thenReturn(List.of(approvedAnon, unpublished));
+
+    final List<Feedback> result = service.getReceivedMentorFeedback(20L);
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().getId()).isEqualTo(1L);
+    assertThat(result.getFirst().getReviewerName()).isNull();
+    assertThat(result.getFirst().getReviewerId()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given feedback outside moderator scope, when validating moderation scope, then throws"
+          + " ForbiddenException")
+  void shouldThrowForbiddenWhenOutsideModerationScope() {
+    when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
+
+    assertThatThrownBy(
+            () ->
+                service.validateModerationScope(
+                    2L, Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM)))
+        .isInstanceOf(ForbiddenException.class);
   }
 }

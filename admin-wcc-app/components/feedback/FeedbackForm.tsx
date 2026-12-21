@@ -33,6 +33,8 @@ type FeedbackFormProps = {
 
 type FormErrors = Partial<Record<'type' | 'mentor' | 'cycle' | 'rating' | 'text', string>>;
 
+export const MIN_FEEDBACK_LENGTH = 200;
+
 /** Form for the signed-in member to send feedback; the fields follow the selected feedback type. */
 export default function FeedbackForm({
   token,
@@ -54,6 +56,7 @@ export default function FeedbackForm({
 
   const option = FEEDBACK_TYPES.find(({ value }) => value === type);
   const reviewableMentors = mentors.filter(({ id }) => Number(id) !== reviewerId);
+  const trimmedLength = text.trim().length;
 
   function validate(): FormErrors {
     const found: FormErrors = {};
@@ -61,7 +64,11 @@ export default function FeedbackForm({
     if (option?.requiresMentor && !mentor) found.mentor = 'Select a mentor';
     if (option?.requiresCycle && !cycleId) found.cycle = 'Select a mentorship cycle';
     if (option?.requiresRating && !rating) found.rating = 'Select a rating';
-    if (!text.trim()) found.text = 'Write your feedback';
+    if (trimmedLength === 0) {
+      found.text = 'Write your feedback';
+    } else if (trimmedLength < MIN_FEEDBACK_LENGTH) {
+      found.text = `Write at least ${MIN_FEEDBACK_LENGTH} characters (${trimmedLength}/${MIN_FEEDBACK_LENGTH})`;
+    }
     return found;
   }
 
@@ -206,7 +213,12 @@ export default function FeedbackForm({
           value={text}
           onChange={(e) => setText(e.target.value)}
           error={Boolean(errors.text)}
-          helperText={errors.text}
+          helperText={
+            errors.text ??
+            (trimmedLength < MIN_FEEDBACK_LENGTH
+              ? `${trimmedLength} / ${MIN_FEEDBACK_LENGTH} characters minimum`
+              : `${trimmedLength} characters`)
+          }
         />
 
         <Box>

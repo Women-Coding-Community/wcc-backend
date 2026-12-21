@@ -1,4 +1,4 @@
-import { FeedbackType } from '@/types/feedback';
+import { Feedback, FeedbackStatus, FeedbackType } from '@/types/feedback';
 
 export type FeedbackTypeOption = {
   value: FeedbackType;
@@ -37,6 +37,25 @@ export const FEEDBACK_TYPES: FeedbackTypeOption[] = [
   },
 ];
 
+export const MENTORSHIP_FEEDBACK_TYPES: FeedbackType[] = ['MENTOR_REVIEW', 'MENTORSHIP_PROGRAM'];
+export const COMMUNITY_FEEDBACK_TYPES: FeedbackType[] = ['COMMUNITY_GENERAL'];
+
+export const FEEDBACK_STATUS_META: Record<
+  FeedbackStatus,
+  { label: string; color: 'warning' | 'success' | 'default' }
+> = {
+  PENDING: { label: 'Pending', color: 'warning' },
+  APPROVED: { label: 'Approved', color: 'success' },
+  NOT_PUBLISHED: { label: 'Not Published', color: 'default' },
+};
+
 export function feedbackTypeLabel(type: FeedbackType): string {
   return FEEDBACK_TYPES.find((option) => option.value === type)?.label ?? type;
+}
+
+export function resolveFeedbackStatus(
+  item: Pick<Feedback, 'status' | 'isApproved'>
+): FeedbackStatus {
+  if (item.status) return item.status;
+  return item.isApproved ? 'APPROVED' : 'PENDING';
 }

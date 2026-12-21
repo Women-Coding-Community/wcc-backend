@@ -1,5 +1,7 @@
 export type FeedbackType = 'MENTOR_REVIEW' | 'COMMUNITY_GENERAL' | 'MENTORSHIP_PROGRAM';
 
+export type FeedbackStatus = 'PENDING' | 'APPROVED' | 'NOT_PUBLISHED';
+
 export type FeedbackRequest = {
   reviewerId: number;
   revieweeId?: number;
@@ -25,5 +27,6 @@ export interface Feedback {
   year?: number | null;
   isAnonymous: boolean;
   isApproved: boolean;
+  status?: FeedbackStatus;
   createdAt?: string;
 }

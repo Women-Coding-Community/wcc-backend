@@ -8,7 +8,7 @@
     "feedbackText": "Clear, structured guidance throughout the cycle. Helped me prepare for senior backend interviews and build confidence in system design.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "alice.mentee@wcc.dev",
@@ -19,7 +19,7 @@
     "feedbackText": "Amazing long-term mentorship experience! Every session had concrete goals and thoughtful code review feedback.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "member@wcc.dev",
@@ -30,7 +30,7 @@
     "feedbackText": "Very supportive mentor who shared practical Java and architecture resources and gave honest feedback on my career plan.",
     "year": 2025,
     "isAnonymous": true,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "leader@wcc.dev",
@@ -41,7 +41,18 @@
     "feedbackText": "Pending review waiting for admin approval before appearing on the public mentors page.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": false
+    "status": "PENDING"
+  },
+  {
+    "reviewerEmail": "mentee@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 4,
+    "feedbackText": "Internal session note kept unpublished on the website for reference without deleting.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "NOT_PUBLISHED"
   },
   {
     "reviewerEmail": "mentee@wcc.dev",
@@ -52,7 +63,7 @@
     "feedbackText": "Fantastic ad-hoc session! Walked through my frontend portfolio and gave actionable next steps for my job search.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "alice.mentee@wcc.dev",
@@ -63,7 +74,7 @@
     "feedbackText": "Great mock interview session with constructive suggestions on React architecture and testing.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "mentor@wcc.dev",
@@ -73,7 +84,7 @@
     "feedbackText": "Mentoring through the WCC long-term programme has been deeply rewarding — the matching process and check-ins made collaboration effortless.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
   },
   {
     "reviewerEmail": "mentee@wcc.dev",
@@ -83,7 +94,7 @@
     "feedbackText": "The mentorship programme was well organised and gave me meaningful direction for my career transition.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": false
+    "status": "PENDING"
   },
   {
     "reviewerEmail": "mentor-adhoc@wcc.dev",
@@ -92,7 +103,7 @@
     "feedbackText": "Proud to be part of such a supportive community of engineers helping each other grow.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": false
+    "status": "PENDING"
   },
   {
     "reviewerEmail": "member@wcc.dev",
@@ -101,6 +112,15 @@
     "feedbackText": "Welcoming and inspiring community with generous mentors and practical technical events.",
     "year": 2026,
     "isAnonymous": false,
-    "approve": true
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "member@wcc.dev",
+    "feedbackType": "COMMUNITY_GENERAL",
+    "rating": 3,
+    "feedbackText": "Private website suggestion reviewed by leadership and kept unpublished without deleting.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "NOT_PUBLISHED"
   }
 ]

@@ -348,15 +348,21 @@ seed_feedback() {
       if .[$c.mentorshipType] == null then . + {($c.mentorshipType): $c.cycleId} else . end
     )' <<< "$RESP_BODY")"
 
-  api GET "/platform/v1/feedback?isApproved=true"
+  api GET "/platform/v1/feedback?status=APPROVED"
   expect 200 "list approved feedback"
   local approved_existing="$RESP_BODY"
-  api GET "/platform/v1/feedback?isApproved=false"
+  api GET "/platform/v1/feedback?status=PENDING"
   expect 200 "list pending feedback"
+  local pending_existing="$RESP_BODY"
+  api GET "/platform/v1/feedback?status=NOT_PUBLISHED"
+  expect 200 "list not-published feedback"
   local existing_feedback
-  existing_feedback="$(jq -c -n --argjson a "$approved_existing" --argjson p "$RESP_BODY" '$a + $p')"
+  existing_feedback="$(jq -c -n \
+    --argjson a "$approved_existing" \
+    --argjson p "$pending_existing" \
+    --argjson n "$RESP_BODY" '$a + $p + $n')"
 
-  local file item reviewer_email reviewee_email cycle_type fb_type fb_text approve
+  local file item reviewer_email reviewee_email cycle_type fb_type fb_text target_status
   local reviewer_id reviewee_id cycle_id payload created_id exists
   for file in "${files[@]}"; do
     while IFS= read -r item; do
@@ -365,7 +371,7 @@ seed_feedback() {
       cycle_type="$(jq -r '.cycleType // empty' <<< "$item")"
       fb_type="$(jq -r '.feedbackType' <<< "$item")"
       fb_text="$(jq -r '.feedbackText' <<< "$item")"
-      approve="$(jq -r '.approve // false' <<< "$item")"
+      target_status="$(jq -r '.status // (if .approve then "APPROVED" else "PENDING" end)' <<< "$item")"
 
       exists="$(jq -r --arg type "$fb_type" --arg text "$fb_text" \
         'any(.[]; .feedbackType == $type and .feedbackText == $text)' <<< "$existing_feedback")"
@@ -410,10 +416,14 @@ seed_feedback() {
       created_id="$(jq -r '.id' <<< "$RESP_BODY")"
       ok "Feedback created (id: ${created_id})."
 
-      if [[ "$approve" == "true" ]]; then
+      if [[ "$target_status" == "APPROVED" ]]; then
         api PATCH "/platform/v1/feedback/${created_id}/approve"
         expect "200|204" "approve feedback ${created_id}"
         ok "Feedback ${created_id} approved."
+      elif [[ "$target_status" == "NOT_PUBLISHED" ]]; then
+        api PATCH "/platform/v1/feedback/${created_id}/unpublish"
+        expect "200|204" "mark feedback ${created_id} as NOT_PUBLISHED"
+        ok "Feedback ${created_id} marked NOT_PUBLISHED."
       fi
     done < <(jq -c '.[]' "$file")
   done
@@ -427,13 +437,17 @@ print_summary() {
   printf '   Public mentors listed : %s\n' "$(jq '.mentors | length' <<< "$RESP_BODY")"
   printf '   Mentors with reviews  : %s\n' "$(jq '[.mentors[] | select(.feedbackSection.feedbacks | length > 0)] | length' <<< "$RESP_BODY")"
   printf '   Open cycle (public)   : %s\n' "$(jq -c '.openCycle // "none"' <<< "$RESP_BODY")"
-  api GET "/platform/v1/feedback?isApproved=true"
+  api GET "/platform/v1/feedback?status=APPROVED"
   if [[ "$RESP_STATUS" == "200" ]]; then
     printf '   Approved feedback     : %s\n' "$(jq 'length' <<< "$RESP_BODY")"
   fi
-  api GET "/platform/v1/feedback?isApproved=false"
+  api GET "/platform/v1/feedback?status=PENDING"
   if [[ "$RESP_STATUS" == "200" ]]; then
     printf '   Pending feedback      : %s\n' "$(jq 'length' <<< "$RESP_BODY")"
+  fi
+  api GET "/platform/v1/feedback?status=NOT_PUBLISHED"
+  if [[ "$RESP_STATUS" == "200" ]]; then
+    printf '   Not Published feedback: %s\n' "$(jq 'length' <<< "$RESP_BODY")"
   fi
   api GET /platform/v1/admin/mentorship/cycles/current
   if [[ "$RESP_STATUS" == "200" ]]; then

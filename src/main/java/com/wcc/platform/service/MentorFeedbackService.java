@@ -7,6 +7,7 @@ import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
 import com.wcc.platform.domain.platform.mentorship.MentorDto;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.repository.FeedbackRepository;
@@ -33,6 +34,7 @@ public class MentorFeedbackService {
   private static final FeedbackSearchCriteria APPROVED_REVIEWS =
       FeedbackSearchCriteria.builder()
           .feedbackType(FeedbackType.MENTOR_REVIEW)
+          .status(FeedbackStatus.APPROVED)
           .isApproved(true)
           .build();
 
@@ -113,6 +115,7 @@ public class MentorFeedbackService {
         FeedbackSearchCriteria.builder()
             .revieweeId(mentorId)
             .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .status(FeedbackStatus.APPROVED)
             .isApproved(true)
             .build();
     final List<Feedback> approvedReviews = filterPublicReviews(feedbackRepository.getAll(criteria));
@@ -140,8 +143,11 @@ public class MentorFeedbackService {
   }
 
   private boolean isPublicMentorReview(final Feedback feedback) {
-    return feedback != null
-        && Boolean.TRUE.equals(feedback.getIsApproved())
+    final boolean approved =
+        feedback != null
+            && (feedback.getStatus() == FeedbackStatus.APPROVED
+                || (feedback.getStatus() == null && Boolean.TRUE.equals(feedback.getIsApproved())));
+    return approved
         && feedback.getFeedbackType() == FeedbackType.MENTOR_REVIEW
         && feedback.getRevieweeId() != null
         && StringUtils.isNotBlank(feedback.getFeedbackText());

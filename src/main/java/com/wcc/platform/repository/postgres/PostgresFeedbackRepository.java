@@ -2,6 +2,7 @@ package com.wcc.platform.repository.postgres;
 
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.repository.FeedbackRepository;
 import com.wcc.platform.repository.postgres.component.FeedbackMapper;
 import java.util.ArrayList;
@@ -27,7 +28,11 @@ public class PostgresFeedbackRepository implements FeedbackRepository {
           + "LEFT JOIN members m2 ON m2.id = f.reviewee_id "
           + "WHERE f.id = ?";
   private static final String APPROVE_FEEDBACK =
-      "UPDATE feedback SET is_approved = true WHERE id = ?";
+      "UPDATE feedback SET is_approved = true, status = 'APPROVED', "
+          + "updated_at = CURRENT_TIMESTAMP WHERE id = ?";
+  private static final String UPDATE_STATUS =
+      "UPDATE feedback SET status = ?, is_approved = ?, "
+          + "updated_at = CURRENT_TIMESTAMP WHERE id = ?";
   private static final String SET_ANONYMOUS_STATUS =
       "UPDATE feedback SET is_anonymous = ? WHERE id = ?";
 
@@ -65,7 +70,7 @@ public class PostgresFeedbackRepository implements FeedbackRepository {
   }
 
   @Override
-  @SuppressWarnings({"PMD.InsufficientStringBufferDeclaration", "PMD.CognitiveComplexity"})
+  @SuppressWarnings("PMD.InsufficientStringBufferDeclaration")
   public List<Feedback> getAll(final FeedbackSearchCriteria criteria) {
     final StringBuilder sql =
         new StringBuilder(
@@ -77,43 +82,44 @@ public class PostgresFeedbackRepository implements FeedbackRepository {
     final List<Object> params = new ArrayList<>();
 
     if (criteria != null) {
-      if (criteria.getReviewerId() != null) {
-        sql.append(" AND reviewer_id = ?");
-        params.add(criteria.getReviewerId());
-      }
-      if (criteria.getRevieweeId() != null) {
-        sql.append(" AND reviewee_id = ?");
-        params.add(criteria.getRevieweeId());
-      }
-      if (criteria.getFeedbackType() != null) {
-        sql.append(" AND feedback_type_id = ?");
-        params.add(criteria.getFeedbackType().getTypeId());
-      }
-      if (criteria.getYear() != null) {
-        sql.append(" AND feedback_year = ?");
-        params.add(criteria.getYear());
-      }
-      if (criteria.getMentorshipCycleId() != null) {
-        sql.append(" AND mentorship_cycle_id = ?");
-        params.add(criteria.getMentorshipCycleId());
-      }
-      if (criteria.getIsApproved() != null) {
-        sql.append(" AND is_approved = ?");
-        params.add(criteria.getIsApproved());
-      }
-      if (criteria.getIsAnonymous() != null) {
-        sql.append(" AND is_anonymous = ?");
-        params.add(criteria.getIsAnonymous());
-      }
+      appendFilter(sql, params, " AND reviewer_id = ?", criteria.getReviewerId());
+      appendFilter(sql, params, " AND reviewee_id = ?", criteria.getRevieweeId());
+      appendFilter(
+          sql,
+          params,
+          " AND feedback_type_id = ?",
+          criteria.getFeedbackType() != null ? criteria.getFeedbackType().getTypeId() : null);
+      appendFilter(sql, params, " AND feedback_year = ?", criteria.getYear());
+      appendFilter(sql, params, " AND mentorship_cycle_id = ?", criteria.getMentorshipCycleId());
+      appendFilter(sql, params, " AND is_approved = ?", criteria.getIsApproved());
+      appendFilter(
+          sql,
+          params,
+          " AND status = ?",
+          criteria.getStatus() != null ? criteria.getStatus().name() : null);
+      appendFilter(sql, params, " AND is_anonymous = ?", criteria.getIsAnonymous());
     }
 
     return jdbc.query(
         sql.toString(), (rs, rowNum) -> feedbackMapper.mapRowToFeedback(rs), params.toArray());
   }
 
+  private void appendFilter(
+      final StringBuilder sql, final List<Object> params, final String clause, final Object value) {
+    if (value != null) {
+      sql.append(clause);
+      params.add(value);
+    }
+  }
+
   @Override
   public void approveFeedback(final Long feedbackId) {
     jdbc.update(APPROVE_FEEDBACK, feedbackId);
+  }
+
+  @Override
+  public void updateStatus(final Long feedbackId, final FeedbackStatus status) {
+    jdbc.update(UPDATE_STATUS, status.name(), status == FeedbackStatus.APPROVED, feedbackId);
   }
 
   @Override

@@ -1,6 +1,7 @@
 package com.wcc.platform.domain.platform.feedback;
 
 import com.wcc.platform.domain.platform.feedback.validation.ValidFeedback;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -53,6 +54,7 @@ public class FeedbackDto {
         .year(year)
         .isAnonymous(isAnonymous)
         .isApproved(false) // Default - requires admin approval
+        .status(FeedbackStatus.PENDING)
         .build();
   }
 }

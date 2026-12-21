@@ -1,31 +1,28 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import mockRouter from 'next-router-mock';
 import FeedbackPage from '@/pages/admin/feedback';
 import * as AuthProvider from '@/components/AuthProvider';
 import * as auth from '@/lib/auth';
 import * as feedbackService from '@/services/feedbackService';
-import * as mentorService from '@/services/mentorService';
 import * as mentorshipService from '@/services/mentorshipService';
 
 jest.mock('next/router', () => jest.requireActual('next-router-mock'));
 jest.mock('@/components/AuthProvider');
 jest.mock('@/lib/auth');
 jest.mock('@/services/feedbackService');
-jest.mock('@/services/mentorService');
 jest.mock('@/services/mentorshipService');
 
 const mockUseAuth = AuthProvider.useAuth as jest.Mock;
 const mockGetStoredToken = auth.getStoredToken as jest.Mock;
-const mockCreateFeedback = feedbackService.createFeedback as jest.Mock;
 const mockGetFeedback = feedbackService.getFeedback as jest.Mock;
+const mockGetSentFeedback = feedbackService.getSentFeedback as jest.Mock;
+const mockGetReceivedFeedback = feedbackService.getReceivedFeedback as jest.Mock;
 const mockApproveFeedback = feedbackService.approveFeedback as jest.Mock;
+const mockUnpublishFeedback = feedbackService.unpublishFeedback as jest.Mock;
 const mockDeleteFeedback = feedbackService.deleteFeedback as jest.Mock;
-const mockGetActiveMentors = mentorService.getActiveMentors as jest.Mock;
 const mockGetPublishedCycles = mentorshipService.getPublishedCycles as jest.Mock;
-
-const CURRENT_YEAR = new Date().getFullYear();
 
 const cycle = {
   cycleId: 5,
@@ -35,7 +32,7 @@ const cycle = {
   status: 'COMPLETED',
 };
 
-const pendingFeedback = {
+const pendingMentorFeedback = {
   id: 9,
   reviewerId: null,
   reviewerName: null,
@@ -46,203 +43,167 @@ const pendingFeedback = {
   feedbackText: 'Ana was very helpful',
   isAnonymous: true,
   isApproved: false,
+  status: 'PENDING',
+};
+
+const pendingCommunityFeedback = {
+  id: 12,
+  reviewerId: 7,
+  reviewerName: 'QA Member',
+  feedbackType: 'COMMUNITY_GENERAL',
+  rating: 5,
+  feedbackText: 'Great community events',
+  isAnonymous: false,
+  isApproved: false,
+  status: 'PENDING',
 };
 
 function setupAuth(roles: string[], member: unknown = { id: 1, fullName: 'Me' }) {
   mockUseAuth.mockReturnValue({ token: 'mock-token', roles, member, logout: jest.fn() });
 }
 
-async function selectOption(user: ReturnType<typeof userEvent.setup>, label: RegExp, name: RegExp) {
-  await user.click(await screen.findByRole('combobox', { name: label }));
-  await user.click(await screen.findByRole('option', { name }));
-}
-
-const submitButton = () => screen.getByRole('button', { name: /send feedback/i });
-
 describe('FeedbackPage', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     mockRouter.setCurrentUrl('/admin/feedback');
     mockGetStoredToken.mockReturnValue('mock-token');
-    mockGetActiveMentors.mockResolvedValue([
-      { id: 1, fullName: 'Me' },
-      { id: 3, fullName: 'Mentor Ana' },
-    ]);
     mockGetPublishedCycles.mockResolvedValue([cycle]);
+    mockGetSentFeedback.mockResolvedValue([]);
+    mockGetReceivedFeedback.mockResolvedValue([]);
     mockGetFeedback.mockResolvedValue([]);
-    mockCreateFeedback.mockResolvedValue({ id: 10 });
   });
 
-  it.each(['ADMIN', 'MENTOR', 'MENTEE', 'VIEWER'])(
-    'Given user is %s, when sending community feedback, then it is created for that member',
-    async (role) => {
-      const user = userEvent.setup();
-      setupAuth([role]);
-      render(<FeedbackPage />);
-
-      await selectOption(user, /what is your feedback about/i, /^community$/i);
-      await user.type(screen.getByRole('textbox', { name: /your feedback/i }), 'Great community');
-      await user.click(submitButton());
-
-      expect(await screen.findByText(/your feedback was sent/i)).toBeInTheDocument();
-      expect(mockCreateFeedback).toHaveBeenCalledWith(
-        {
-          reviewerId: 1,
-          revieweeId: undefined,
-          mentorshipCycleId: undefined,
-          feedbackType: 'COMMUNITY_GENERAL',
-          rating: undefined,
-          feedbackText: 'Great community',
-          year: CURRENT_YEAR,
-          isAnonymous: false,
-        },
-        'mock-token'
-      );
-    }
-  );
-
-  it('Given a mentor review, when all fields are filled, then mentor, cycle and rating are sent', async () => {
-    const user = userEvent.setup();
+  it('Given a member, when loaded, then shows read-only sent feedback with Pending, Approved, and Not Published statuses', async () => {
     setupAuth(['MENTEE']);
+    mockGetSentFeedback.mockResolvedValue([
+      { ...pendingMentorFeedback, id: 1, status: 'PENDING', feedbackText: 'Waiting review' },
+      {
+        ...pendingMentorFeedback,
+        id: 2,
+        isApproved: true,
+        status: 'APPROVED',
+        feedbackText: 'Published review',
+      },
+      {
+        ...pendingCommunityFeedback,
+        id: 3,
+        isApproved: false,
+        status: 'NOT_PUBLISHED',
+        feedbackText: 'Kept private review',
+      },
+    ]);
+
     render(<FeedbackPage />);
 
-    await selectOption(user, /what is your feedback about/i, /mentor review/i);
-    await selectOption(user, /^mentor$/i, /mentor ana/i);
-    await selectOption(user, /mentorship cycle/i, /october 2026 · ad-hoc/i);
-    // MUI Rating derives the hovered star from its width, which is 0 in jsdom, so skip mouse moves
-    fireEvent.click(screen.getByRole('radio', { name: '4 Stars' }));
-    await user.type(screen.getByRole('textbox', { name: /your feedback/i }), 'Very helpful');
-    await user.click(screen.getByRole('checkbox', { name: /anonymously/i }));
-    await user.click(submitButton());
-
-    await waitFor(() =>
-      expect(mockCreateFeedback).toHaveBeenCalledWith(
-        expect.objectContaining({
-          revieweeId: 3,
-          mentorshipCycleId: 5,
-          feedbackType: 'MENTOR_REVIEW',
-          rating: 4,
-          isAnonymous: true,
-        }),
-        'mock-token'
-      )
-    );
+    expect(await screen.findByText('Feedback you sent')).toBeInTheDocument();
+    expect(screen.getByText('Waiting review')).toBeInTheDocument();
+    expect(screen.getByText('Published review')).toBeInTheDocument();
+    expect(screen.getByText('Kept private review')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+    expect(screen.getByText('Approved')).toBeInTheDocument();
+    expect(screen.getByText('Not Published')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit|update/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Feedback received as a mentor')).not.toBeInTheDocument();
+    expect(screen.queryByText('Mentorship feedback')).not.toBeInTheDocument();
+    expect(screen.queryByText('Website & community feedback')).not.toBeInTheDocument();
+    expect(mockGetFeedback).not.toHaveBeenCalled();
   });
 
-  it('Given a mentor review, when required fields are empty, then errors are shown and nothing is sent', async () => {
-    const user = userEvent.setup();
-    setupAuth(['MENTEE']);
-    render(<FeedbackPage />);
-
-    await selectOption(user, /what is your feedback about/i, /mentor review/i);
-    await user.click(submitButton());
-
-    expect(screen.getByText('Select a mentor')).toBeInTheDocument();
-    expect(screen.getByText('Select a mentorship cycle')).toBeInTheDocument();
-    expect(screen.getByText('Select a rating')).toBeInTheDocument();
-    expect(screen.getByText('Write your feedback')).toBeInTheDocument();
-    expect(mockCreateFeedback).not.toHaveBeenCalled();
-
-    await selectOption(user, /^mentor$/i, /mentor ana/i);
-    expect(screen.queryByText('Select a mentor')).not.toBeInTheDocument();
-    expect(screen.getByText('Select a rating')).toBeInTheDocument();
-  });
-
-  it('Given the user is a mentor, when choosing a mentor to review, then they are not listed', async () => {
-    const user = userEvent.setup();
+  it('Given a mentor, when loaded, then shows both sent feedback and received mentor feedback sections', async () => {
     setupAuth(['MENTOR']);
+    mockGetSentFeedback.mockResolvedValue([
+      { ...pendingCommunityFeedback, id: 20, status: 'APPROVED', isApproved: true },
+    ]);
+    mockGetReceivedFeedback.mockResolvedValue([
+      {
+        id: 30,
+        reviewerId: null,
+        reviewerName: null,
+        revieweeId: 1,
+        mentorshipCycleId: 5,
+        feedbackType: 'MENTOR_REVIEW',
+        rating: 5,
+        feedbackText: 'Inspiring mentor guidance!',
+        isAnonymous: true,
+        isApproved: true,
+        status: 'APPROVED',
+      },
+    ]);
+
     render(<FeedbackPage />);
 
-    await selectOption(user, /what is your feedback about/i, /mentor review/i);
-    await user.click(screen.getByRole('combobox', { name: /^mentor$/i }));
-
-    expect(screen.getByRole('option', { name: 'Mentor Ana' })).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Me' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Feedback you sent')).toBeInTheDocument();
+    expect(await screen.findByText('Feedback received as a mentor')).toBeInTheDocument();
+    expect(await screen.findByText('Inspiring mentor guidance!')).toBeInTheDocument();
+    expect(screen.getByText('By Anonymous')).toBeInTheDocument();
+    expect(screen.getByText('5.0 / 5')).toBeInTheDocument();
+    expect(screen.queryByText('Mentorship feedback')).not.toBeInTheDocument();
+    expect(screen.queryByText('Website & community feedback')).not.toBeInTheDocument();
   });
 
-  it('Given the API rejects the feedback, when sending, then the error is shown and the text is kept', async () => {
+  it('Given MENTORSHIP_ADMIN, when loaded, then sees only Mentorship feedback moderation with 3 tabs and can mark Not Published', async () => {
     const user = userEvent.setup();
-    setupAuth(['MENTEE']);
-    mockCreateFeedback.mockRejectedValue(new Error('feedbackText: too short'));
+    setupAuth(['MENTORSHIP_ADMIN']);
+    mockGetFeedback.mockResolvedValue([pendingMentorFeedback]);
+
     render(<FeedbackPage />);
 
-    await selectOption(user, /what is your feedback about/i, /^community$/i);
-    const text = screen.getByRole('textbox', { name: /your feedback/i });
-    await user.type(text, 'Hi');
-    await user.click(submitButton());
+    expect(await screen.findByText('Mentorship feedback')).toBeInTheDocument();
+    expect(screen.queryByText('Website & community feedback')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Review feedback' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Approved' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Not Published' })).toBeInTheDocument();
 
-    expect(await screen.findByText('feedbackText: too short')).toBeInTheDocument();
-    expect(text).toHaveValue('Hi');
-  });
+    expect(await screen.findByText('Ana was very helpful')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^not published$/i }));
 
-  it.each(['LEADER', 'MENTOR', 'MENTEE', 'VIEWER'])(
-    'Given user is %s, when loaded, then the review section is hidden',
-    async (role) => {
-      setupAuth([role]);
-      render(<FeedbackPage />);
-
-      await screen.findByRole('button', { name: /send feedback/i });
-      expect(screen.queryByText('Review feedback')).not.toBeInTheDocument();
-      expect(mockGetFeedback).not.toHaveBeenCalled();
-    }
-  );
-
-  it.each(['ADMIN', 'MENTORSHIP_ADMIN'])(
-    'Given user is %s, when approving pending feedback, then it leaves the pending list',
-    async (role) => {
-      const user = userEvent.setup();
-      setupAuth([role]);
-      mockGetFeedback.mockResolvedValue([pendingFeedback]);
-      render(<FeedbackPage />);
-
-      expect(await screen.findByText('Ana was very helpful')).toBeInTheDocument();
-      expect(
-        await screen.findByText('Mentor review · Mentor Ana · October 2026')
-      ).toBeInTheDocument();
-      expect(screen.getByText('Anonymous')).toBeInTheDocument();
-
-      await user.click(screen.getByRole('button', { name: /approve/i }));
-
-      expect(await screen.findByText(/no feedback waiting for review/i)).toBeInTheDocument();
-      expect(mockApproveFeedback).toHaveBeenCalledWith(9, 'mock-token');
-    }
-  );
-
-  it('Given user is ADMIN, when deleting feedback, then it is deleted only after confirmation', async () => {
-    const user = userEvent.setup();
-    setupAuth(['ADMIN']);
-    mockGetFeedback.mockResolvedValue([pendingFeedback]);
-    render(<FeedbackPage />);
-
-    await user.click(await screen.findByRole('button', { name: /^delete$/i }));
-    expect(mockDeleteFeedback).not.toHaveBeenCalled();
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: /confirm delete/i }));
-
-    await waitFor(() => expect(mockDeleteFeedback).toHaveBeenCalledWith(9, 'mock-token'));
+    await waitFor(() => expect(mockUnpublishFeedback).toHaveBeenCalledWith(9, 'mock-token'));
     expect(await screen.findByText(/no feedback waiting for review/i)).toBeInTheDocument();
-  });
 
-  it('Given user is ADMIN, when filtering by approved, then approved feedback is requested', async () => {
-    const user = userEvent.setup();
-    setupAuth(['ADMIN']);
-    render(<FeedbackPage />);
-
-    await selectOption(user, /^status$/i, /^approved$/i);
-
+    await user.click(screen.getByRole('tab', { name: 'Not Published' }));
     await waitFor(() =>
       expect(mockGetFeedback).toHaveBeenLastCalledWith(
-        { isApproved: true, feedbackType: undefined },
+        { status: 'NOT_PUBLISHED', feedbackType: undefined },
         'mock-token'
       )
     );
   });
 
-  it('Given an account without a member profile, when loaded, then the form is replaced by a notice', async () => {
-    setupAuth(['ADMIN'], null);
+  it('Given LEADER, when loaded, then sees only Website & community feedback moderation', async () => {
+    const user = userEvent.setup();
+    setupAuth(['LEADER']);
+    mockGetFeedback.mockResolvedValue([pendingCommunityFeedback]);
+
     render(<FeedbackPage />);
 
-    expect(await screen.findByText(/not linked to a member profile/i)).toBeInTheDocument();
+    expect(await screen.findByText('Website & community feedback')).toBeInTheDocument();
+    expect(screen.queryByText('Mentorship feedback')).not.toBeInTheDocument();
+    expect(await screen.findByText('Great community events')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^approve$/i }));
+    await waitFor(() => expect(mockApproveFeedback).toHaveBeenCalledWith(12, 'mock-token'));
+  });
+
+  it('Given ADMIN, when loaded, then sees both separated moderation sections and confirms delete', async () => {
+    const user = userEvent.setup();
+    setupAuth(['ADMIN']);
+    mockGetFeedback.mockImplementation(({ feedbackType }) => {
+      if (feedbackType === 'COMMUNITY_GENERAL') return Promise.resolve([pendingCommunityFeedback]);
+      return Promise.resolve([pendingMentorFeedback]);
+    });
+
+    render(<FeedbackPage />);
+
+    expect(await screen.findByText('Mentorship feedback')).toBeInTheDocument();
+    expect(await screen.findByText('Website & community feedback')).toBeInTheDocument();
+
+    const deleteButtons = await screen.findAllByRole('button', { name: /^delete$/i });
+    await user.click(deleteButtons[0]);
+    expect(mockDeleteFeedback).not.toHaveBeenCalled();
+
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /confirm delete/i }));
+    await waitFor(() => expect(mockDeleteFeedback).toHaveBeenCalledWith(9, 'mock-token'));
   });
 
   it('Given no stored token, when loaded, then redirects to /login', async () => {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -142,7 +143,14 @@ class FeedbackSearchCriteriaTest {
   void testAllArgsConstructor() {
     FeedbackSearchCriteria allArgsCriteria =
         new FeedbackSearchCriteria(
-            10L, 20L, 30L, FeedbackType.MENTORSHIP_PROGRAM, 2027, true, false);
+            10L,
+            20L,
+            30L,
+            FeedbackType.MENTORSHIP_PROGRAM,
+            2027,
+            true,
+            false,
+            FeedbackStatus.NOT_PUBLISHED);
 
     assertEquals(10L, allArgsCriteria.getReviewerId());
     assertEquals(20L, allArgsCriteria.getRevieweeId());
@@ -151,6 +159,7 @@ class FeedbackSearchCriteriaTest {
     assertEquals(2027, allArgsCriteria.getYear());
     assertEquals(true, allArgsCriteria.getIsAnonymous());
     assertEquals(false, allArgsCriteria.getIsApproved());
+    assertEquals(FeedbackStatus.NOT_PUBLISHED, allArgsCriteria.getStatus());
   }
 
   @Test

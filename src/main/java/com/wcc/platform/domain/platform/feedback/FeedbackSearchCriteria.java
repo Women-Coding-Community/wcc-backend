@@ -1,5 +1,6 @@
 package com.wcc.platform.domain.platform.feedback;
 
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,4 +23,5 @@ public class FeedbackSearchCriteria {
   private Integer year;
   private Boolean isAnonymous;
   private Boolean isApproved;
+  private FeedbackStatus status;
 }

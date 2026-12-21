@@ -17,6 +17,7 @@ public final class FeedbackConstants {
   public static final String COL_YEAR = "feedback_year";
   public static final String COL_IS_ANONYMOUS = "is_anonymous";
   public static final String COL_IS_APPROVED = "is_approved";
+  public static final String COL_STATUS = "status";
   public static final String COL_CREATED_AT = "created_at";
   public static final String COL_UPDATED_AT = "updated_at";
 

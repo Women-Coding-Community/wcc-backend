@@ -29,7 +29,7 @@ docs: |-
 
   `DELETE /api/platform/v1/feedback/{feedbackId}`
 
-  **Access:** `X-API-KEY` header
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
 
   ## Parameters
 

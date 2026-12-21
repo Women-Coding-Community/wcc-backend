@@ -13,6 +13,7 @@ import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
 import com.wcc.platform.domain.platform.mentorship.MentorDto;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.repository.FeedbackRepository;
@@ -105,6 +106,23 @@ class MentorFeedbackServiceTest {
             .year(2026)
             .isAnonymous(false)
             .isApproved(false)
+            .status(FeedbackStatus.PENDING)
+            .build();
+
+    final var notPublishedReview =
+        Feedback.builder()
+            .id(5L)
+            .reviewerId(105L)
+            .reviewerName("Dana Private")
+            .revieweeId(5L)
+            .mentorshipCycleId(20L)
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .rating(2)
+            .feedbackText("Reviewed and kept not published.")
+            .year(2026)
+            .isAnonymous(false)
+            .isApproved(false)
+            .status(FeedbackStatus.NOT_PUBLISHED)
             .build();
 
     final var communityFeedback =
@@ -119,11 +137,17 @@ class MentorFeedbackServiceTest {
             .year(2026)
             .isAnonymous(false)
             .isApproved(true)
+            .status(FeedbackStatus.APPROVED)
             .build();
 
     when(feedbackRepository.getAll(any()))
         .thenReturn(
-            List.of(olderHistoricalReview, newerLiveReview, unapprovedReview, communityFeedback));
+            List.of(
+                olderHistoricalReview,
+                newerLiveReview,
+                unapprovedReview,
+                notPublishedReview,
+                communityFeedback));
     when(cycleRepository.getAll()).thenReturn(List.of(adHocCycle, longTermCycle));
 
     final Map<Long, FeedbackSection> result = service.getApprovedFeedbackByMentor();

@@ -1,5 +1,6 @@
 package com.wcc.platform.domain.platform.feedback;
 
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -43,6 +44,7 @@ public class Feedback {
 
   @Setter private Boolean isAnonymous;
   @Setter private Boolean isApproved;
+  @Setter private FeedbackStatus status;
   private OffsetDateTime createdAt;
   private OffsetDateTime updatedAt;
 }

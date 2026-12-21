@@ -1,0 +1,63 @@
+info:
+  name: Get Sent Feedback
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/feedback/sent"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get feedback sent by the currently authenticated member
+
+  `GET /api/platform/v1/feedback/sent`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Feedback[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "feedbackText": "string",
+      "feedbackType": "MENTOR_REVIEW",
+      "reviewerId": 1,
+      "createdAt": "2026-01-31T10:00:00Z",
+      "id": 1,
+      "isAnonymous": true,
+      "isApproved": true,
+      "mentorshipCycleId": 1,
+      "rating": 1,
+      "revieweeId": 1,
+      "revieweeName": "string",
+      "reviewerName": "string",
+      "status": "PENDING",
+      "updatedAt": "2026-01-31T10:00:00Z",
+      "year": 2000
+    }
+  ]
+  ```
