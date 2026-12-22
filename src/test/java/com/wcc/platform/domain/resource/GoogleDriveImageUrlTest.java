@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class GoogleDriveImageUrlTest {
 
@@ -29,21 +31,17 @@ class GoogleDriveImageUrlTest {
     assertThat(result).isEqualTo("https://drive.google.com/thumbnail?id=file-id-456&sz=w400");
   }
 
-  @Test
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "https://example.com/profile.jpg",
+        "https://drive.google.com/drive/my-drive",
+        "https://drive.google.com/uc?id=bad/id&export=download"
+      })
   @DisplayName(
-      "Given a non-Google Drive image URL, when converting it for an image, then preserve the URL")
-  void shouldPreserveNonGoogleDriveImageUrl() {
-    final String imageUrl = "https://example.com/profile.jpg";
-
-    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(imageUrl)).isEqualTo(imageUrl);
-  }
-
-  @Test
-  @DisplayName(
-      "Given a Google Drive URL without a file ID, when converting it for an image, then preserve the URL")
-  void shouldPreserveDriveUrlWithoutFileId() {
-    final String imageUrl = "https://drive.google.com/drive/my-drive";
-
+      "Given an unsupported image URL, when converting it, "
+          + "then preserve the original URL")
+  void shouldPreserveUnsupportedImageUrls(final String imageUrl) {
     assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(imageUrl)).isEqualTo(imageUrl);
   }
 
@@ -57,16 +55,6 @@ class GoogleDriveImageUrlTest {
 
     final String malformedUrl = "not a valid uri";
     assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(malformedUrl)).isEqualTo(malformedUrl);
-  }
-
-  @Test
-  @DisplayName(
-      "Given a Drive URL with an invalid file ID, when converting it, "
-          + "then preserve the URL")
-  void shouldPreserveDriveUrlWithInvalidFileIdQueryParam() {
-    final String imageUrl = "https://drive.google.com/uc?id=bad/id&export=download";
-
-    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(imageUrl)).isEqualTo(imageUrl);
   }
 
   @Test
