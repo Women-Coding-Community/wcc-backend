@@ -1,0 +1,6 @@
+# Limit the CI runtime image build context to the pre-built boot JAR and resources.
+*
+!build/libs/*.jar
+build/libs/*-plain.jar
+!src/main/resources
+!src/main/resources/**
