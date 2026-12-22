@@ -19,6 +19,7 @@ import { canPerform } from '@/lib/access';
 import { approveMentor, getMentors, rejectMentor } from '@/services/mentorService';
 import { MentorItem } from '@/types/mentor';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import { useRouter } from 'next/router';
 
@@ -90,10 +91,12 @@ export default function MentorsPage() {
     setActionError(null);
     try {
       const updated = await approveMentor(approveTarget.id, token);
+      trackEvent('mentor_review_action', { action: 'approve', status: 'success' });
       updateMentorStatus(approveTarget.id, updated?.profileStatus ?? 'ACTIVE');
       setSuccessMessage(`Mentor ${approveTarget.fullName} approved successfully.`);
       closeApproveDialog();
     } catch (e: unknown) {
+      trackEvent('mentor_review_action', { action: 'approve', status: 'error' });
       setActionError(getErrorMessage(e, 'Failed to approve mentor'));
     } finally {
       setSubmitting(false);
@@ -127,10 +130,12 @@ export default function MentorsPage() {
     setActionError(null);
     try {
       const updated = await rejectMentor(rejectTarget.id, reason, token);
+      trackEvent('mentor_review_action', { action: 'reject', status: 'success' });
       updateMentorStatus(rejectTarget.id, updated?.profileStatus ?? 'REJECTED');
       setSuccessMessage(`Mentor ${rejectTarget.fullName} rejected successfully.`);
       closeRejectDialog();
     } catch (e: unknown) {
+      trackEvent('mentor_review_action', { action: 'reject', status: 'error' });
       setActionError(getErrorMessage(e, 'Failed to reject mentor'));
     } finally {
       setSubmitting(false);

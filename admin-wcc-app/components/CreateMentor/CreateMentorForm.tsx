@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { apiFetch } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken } from '@/lib/auth';
 import { mentorSchema, MentorFormData } from './schema';
 import BasicInfoSection from './BasicInfoSection';
@@ -117,8 +118,10 @@ export default function CreateMentorForm() {
       });
 
       reset(defaultValues);
+      trackEvent('admin_entity_save', { entity: 'mentor', action: 'create', status: 'success' });
       setSuccessMessage('Mentor created successfully!');
     } catch (e: unknown) {
+      trackEvent('admin_entity_save', { entity: 'mentor', action: 'create', status: 'error' });
       setApiError(e instanceof Error ? e.message : 'Failed to create mentor');
     } finally {
       setLoading(false);

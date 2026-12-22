@@ -17,6 +17,7 @@ import {
 } from '@/services/mentorshipService';
 import { MenteeApplicationItem, MentorshipRecommendationResponse } from '@/types/mentorship';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
+import { trackEvent } from '@/lib/analytics';
 import { useRouter } from 'next/router';
 import MatchCard from '@/components/mentorship/MatchCard';
 import MenteeCard from '@/components/mentorship/MenteeCard';
@@ -127,7 +128,7 @@ export default function MentorshipAdminPage() {
   };
 
   const handleMenteeMatched = (mentorId: string | number, menteeId: number) => {
-    // Refresh recommendations to update applicationStatus and matched/unmatched lists
+    trackEvent('admin_manual_match', { status: 'success' });
     const token = getStoredToken();
     if (token) {
       getMentorshipRecommendations(token).then((res) => setData(respToRecommendationResponse(res)));

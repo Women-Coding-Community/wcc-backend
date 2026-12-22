@@ -16,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { cycleName } from '@/lib/cycleStatuses';
 import { FEEDBACK_TYPES } from '@/lib/feedbackTypes';
 import { createFeedback } from '@/services/feedbackService';
@@ -112,9 +113,11 @@ export default function FeedbackForm({
         token
       );
       resetForm();
+      trackEvent('admin_entity_save', { entity: 'feedback', action: 'create', status: 'success' });
       setSubmitted(true);
       onCreated?.();
     } catch (error: unknown) {
+      trackEvent('admin_entity_save', { entity: 'feedback', action: 'create', status: 'error' });
       setSubmitError(getErrorMessage(error, 'Failed to send feedback'));
     } finally {
       setSubmitting(false);

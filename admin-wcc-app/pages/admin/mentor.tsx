@@ -24,6 +24,7 @@ import {
 import AdminLayout from '@/components/AdminLayout';
 import { useAuth } from '@/components/AuthProvider';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import Router from 'next/router';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import {
@@ -141,8 +142,10 @@ export default function MentorDashboardPage() {
     setSubmitting(true);
     try {
       await acceptApplication(applicationId, token);
+      trackEvent('mentor_application_decision', { decision: 'accept', status: 'success' });
       await loadData();
     } catch (error: unknown) {
+      trackEvent('mentor_application_decision', { decision: 'accept', status: 'error' });
       setActionError(getErrorMessage(error, 'Failed to accept application'));
     } finally {
       setSubmitting(false);
@@ -155,9 +158,11 @@ export default function MentorDashboardPage() {
     setSubmitting(true);
     try {
       await declineApplication(declineTargetId, declineReason.trim(), token);
+      trackEvent('mentor_application_decision', { decision: 'decline', status: 'success' });
       closeDeclineDialog();
       await loadData();
     } catch (error: unknown) {
+      trackEvent('mentor_application_decision', { decision: 'decline', status: 'error' });
       setActionError(getErrorMessage(error, 'Failed to decline application'));
     } finally {
       setSubmitting(false);
