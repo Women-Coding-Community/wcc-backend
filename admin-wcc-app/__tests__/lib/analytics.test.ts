@@ -4,6 +4,7 @@ import {
   getStoredConsent,
   isAnalyticsEnabled,
   isLocalHostname,
+  isSensitiveRoute,
   isValidMeasurementId,
   sanitizePagePath,
   setStoredConsent,
@@ -15,6 +16,8 @@ describe('admin analytics utilities', () => {
 
   beforeEach(() => {
     process.env = { ...originalEnv };
+    delete process.env.NEXT_PUBLIC_GA_FORCE_ENABLE;
+    delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
     delete window.gtag;
   });
@@ -47,6 +50,7 @@ describe('admin analytics utilities', () => {
       expect(isLocalHostname('localhost')).toBe(true);
       expect(isLocalHostname('127.0.0.1')).toBe(true);
       expect(isLocalHostname('::1')).toBe(true);
+      expect(isLocalHostname('[::1]')).toBe(true);
       expect(isLocalHostname('0.0.0.0')).toBe(true);
       expect(isLocalHostname('admin.local')).toBe(true);
       expect(isLocalHostname('')).toBe(true);
@@ -93,11 +97,13 @@ describe('admin analytics utilities', () => {
       expect(isAnalyticsEnabled('wcc-admin-dev.vercel.app')).toBe(false);
     });
 
-    it('returns false on localhost even in production mode', () => {
+    it('returns false on localhost, IPv6 loopback, and empty hostname in production mode', () => {
       setNodeEnv('production');
       process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
       process.env.NEXT_PUBLIC_VERCEL_ENV = 'production';
       expect(isAnalyticsEnabled('localhost')).toBe(false);
+      expect(isAnalyticsEnabled('[::1]')).toBe(false);
+      expect(isAnalyticsEnabled('')).toBe(false);
     });
 
     it('returns true in production with valid ID and production hostname', () => {
@@ -112,6 +118,13 @@ describe('admin analytics utilities', () => {
       process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
       process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
       expect(isAnalyticsEnabled('localhost')).toBe(true);
+    });
+
+    it('stays disabled in test environment even when NEXT_PUBLIC_GA_FORCE_ENABLE is true', () => {
+      setNodeEnv('test');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(false);
     });
 
     it('stays disabled when NEXT_PUBLIC_GA_FORCE_ENABLE is true but ID is missing', () => {
@@ -144,9 +157,24 @@ describe('admin analytics utilities', () => {
       window.localStorage.setItem(CONSENT_STORAGE_KEY, 'true');
       expect(getStoredConsent()).toBeNull();
     });
+
+    it('handles localStorage errors safely', () => {
+      const getItemSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
+      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
+
+      expect(getStoredConsent()).toBeNull();
+      expect(() => setStoredConsent('granted')).not.toThrow();
+
+      getItemSpy.mockRestore();
+      setItemSpy.mockRestore();
+    });
   });
 
-  describe('sanitizePagePath & trackPageView', () => {
+  describe('sanitizePagePath, isSensitiveRoute & trackPageView', () => {
     it('strips sensitive query parameters like password reset tokens', () => {
       expect(sanitizePagePath('/reset-password?token=secret-token-123#form')).toBe(
         '/reset-password'
@@ -155,16 +183,32 @@ describe('admin analytics utilities', () => {
       expect(sanitizePagePath('?token=secret')).toBe('/');
     });
 
-    it('sends sanitized page_path via window.gtag when available', () => {
+    it('identifies sensitive routes such as password reset', () => {
+      expect(isSensitiveRoute('/reset-password')).toBe(true);
+      expect(isSensitiveRoute('/reset-password?token=secret-token-123')).toBe(true);
+      expect(isSensitiveRoute('/admin/mentors')).toBe(false);
+    });
+
+    it('sends sanitized page_path and page_location via window.gtag for non-sensitive routes', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      trackPageView('/admin/mentors?status=active', 'G-ADMIN12345');
+
+      expect(gtagMock).toHaveBeenCalledTimes(1);
+      expect(gtagMock).toHaveBeenCalledWith('config', 'G-ADMIN12345', {
+        page_path: '/admin/mentors',
+        page_location: `${window.location.origin}/admin/mentors`,
+      });
+    });
+
+    it('skips tracking on sensitive routes like /reset-password', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
 
       trackPageView('/reset-password?token=secret-token-123', 'G-ADMIN12345');
 
-      expect(gtagMock).toHaveBeenCalledTimes(1);
-      expect(gtagMock).toHaveBeenCalledWith('config', 'G-ADMIN12345', {
-        page_path: '/reset-password',
-      });
+      expect(gtagMock).not.toHaveBeenCalled();
     });
 
     it('does nothing when window.gtag is unavailable or ID is invalid', () => {

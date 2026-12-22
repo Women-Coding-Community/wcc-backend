@@ -6,9 +6,11 @@ import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 type RouteChangeHandler = (url: string) => void;
 
 const routeChangeHandlers = new Set<RouteChangeHandler>();
+let mockPathname = '/admin/mentors';
 
 jest.mock('next/router', () => ({
   useRouter: () => ({
+    pathname: mockPathname,
     events: {
       on: jest.fn((event: string, handler: RouteChangeHandler) => {
         if (event === 'routeChangeComplete') {
@@ -37,6 +39,7 @@ describe('GoogleAnalytics', () => {
   const MEASUREMENT_ID = 'G-ADMIN12345';
 
   beforeEach(() => {
+    mockPathname = '/admin/mentors';
     window.localStorage.clear();
     routeChangeHandlers.clear();
     delete window.gtag;
@@ -83,15 +86,26 @@ describe('GoogleAnalytics', () => {
       'data-src',
       `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
     );
-    expect(screen.getByTestId('google-analytics-init')).toBeInTheDocument();
+    const initScript = screen.getByTestId('google-analytics-init');
+    expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain(
+      'page_location: window.location.origin + window.location.pathname'
+    );
+
+    act(() => {
+      routeChangeHandlers.forEach((handler) => handler('/admin/mentees?status=pending'));
+    });
+
+    expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
+      page_path: '/admin/mentees',
+      page_location: `${window.location.origin}/admin/mentees`,
+    });
 
     act(() => {
       routeChangeHandlers.forEach((handler) => handler('/reset-password?token=secret-token'));
     });
 
-    expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
-      page_path: '/reset-password',
-    });
+    expect(gtagMock).toHaveBeenCalledTimes(1);
   });
 
   it('remembers rejection across visits and never loads GA scripts', () => {
@@ -133,5 +147,18 @@ describe('GoogleAnalytics', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByTestId('google-analytics-src')).toBeInTheDocument();
     expect(screen.getByTestId('google-analytics-init')).toBeInTheDocument();
+  });
+
+  it('does not load GA or show consent banner on /reset-password even when consent is granted', () => {
+    mockPathname = '/reset-password';
+    jest.spyOn(analytics, 'isAnalyticsEnabled').mockReturnValue(true);
+    jest.spyOn(analytics, 'getGaMeasurementId').mockReturnValue(MEASUREMENT_ID);
+    window.localStorage.setItem(analytics.CONSENT_STORAGE_KEY, 'granted');
+
+    const { container } = render(<GoogleAnalytics />);
+
+    expect(container.firstChild).toBeNull();
+    expect(screen.queryByTestId('google-analytics-src')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('google-analytics-init')).not.toBeInTheDocument();
   });
 });

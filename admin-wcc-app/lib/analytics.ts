@@ -3,7 +3,8 @@ export const CONSENT_STORAGE_KEY = 'wcc_admin_analytics_consent';
 export type AnalyticsConsent = 'granted' | 'denied';
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
-const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '0.0.0.0']);
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0']);
+const SENSITIVE_ROUTES = new Set(['/reset-password']);
 
 declare global {
   interface Window {
@@ -31,6 +32,10 @@ export function isAnalyticsEnabled(hostname?: string): boolean {
     return false;
   }
 
+  if (process.env.NODE_ENV === 'test') {
+    return false;
+  }
+
   if ((process.env.NEXT_PUBLIC_GA_FORCE_ENABLE ?? '').trim() === 'true') {
     return true;
   }
@@ -44,10 +49,11 @@ export function isAnalyticsEnabled(hostname?: string): boolean {
     return false;
   }
 
-  const resolvedHostname =
-    hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '');
-  if (resolvedHostname !== '' && isLocalHostname(resolvedHostname)) {
-    return false;
+  if (hostname !== undefined || typeof window !== 'undefined') {
+    const resolvedHostname = hostname ?? window.location.hostname;
+    if (isLocalHostname(resolvedHostname)) {
+      return false;
+    }
   }
 
   return true;
@@ -86,16 +92,23 @@ export function sanitizePagePath(url: string): string {
   return pathWithoutQuery || '/';
 }
 
+export function isSensitiveRoute(url: string): boolean {
+  return SENSITIVE_ROUTES.has(sanitizePagePath(url));
+}
+
 export function trackPageView(url: string, measurementId: string = getGaMeasurementId()): void {
   if (
     typeof window === 'undefined' ||
     typeof window.gtag !== 'function' ||
-    !isValidMeasurementId(measurementId)
+    !isValidMeasurementId(measurementId) ||
+    isSensitiveRoute(url)
   ) {
     return;
   }
 
+  const sanitizedPath = sanitizePagePath(url);
   window.gtag('config', measurementId, {
-    page_path: sanitizePagePath(url),
+    page_path: sanitizedPath,
+    page_location: `${window.location.origin}${sanitizedPath}`,
   });
 }

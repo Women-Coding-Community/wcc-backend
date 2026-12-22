@@ -6,6 +6,7 @@ import {
   getGaMeasurementId,
   getStoredConsent,
   isAnalyticsEnabled,
+  isSensitiveRoute,
   setStoredConsent,
   trackPageView,
 } from '@/lib/analytics';
@@ -55,7 +56,7 @@ export const GoogleAnalytics: React.FC = () => {
     setConsent('denied');
   };
 
-  if (consent === 'disabled' || !measurementId) {
+  if (consent === 'disabled' || !measurementId || isSensitiveRoute(router.pathname)) {
     return null;
   }
 
@@ -81,7 +82,7 @@ export const GoogleAnalytics: React.FC = () => {
 function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
-gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname });`}
+gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname });`}
       </Script>
     </>
   );
