@@ -31,6 +31,10 @@ export function isAnalyticsEnabled(hostname?: string): boolean {
     return false;
   }
 
+  if ((process.env.NEXT_PUBLIC_GA_FORCE_ENABLE ?? '').trim() === 'true') {
+    return true;
+  }
+
   if (process.env.NODE_ENV !== 'production') {
     return false;
   }

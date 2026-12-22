@@ -106,6 +106,20 @@ describe('admin analytics utilities', () => {
       process.env.NEXT_PUBLIC_VERCEL_ENV = 'production';
       expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(true);
     });
+
+    it('allows local testing when NEXT_PUBLIC_GA_FORCE_ENABLE is true with a valid ID', () => {
+      setNodeEnv('development');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('localhost')).toBe(true);
+    });
+
+    it('stays disabled when NEXT_PUBLIC_GA_FORCE_ENABLE is true but ID is missing', () => {
+      setNodeEnv('development');
+      delete process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('localhost')).toBe(false);
+    });
   });
 
   describe('consent persistence', () => {
