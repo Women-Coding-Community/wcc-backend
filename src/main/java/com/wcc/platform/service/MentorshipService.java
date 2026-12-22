@@ -111,7 +111,10 @@ public class MentorshipService {
               .meetingLink(mentor.getMeetingLink())
               .build();
 
-      return mentorRepository.create(mentorWithExistingId);
+      validateMentorCommitment(mentorWithExistingId);
+      final var mentorCreated = mentorRepository.create(mentorWithExistingId);
+      userProvisionService.provisionUserRole(existingMemberId, member.getEmail(), RoleType.MENTOR);
+      return mentorCreated;
     }
 
     if (mentor.getId() != null) {
@@ -438,7 +441,7 @@ public class MentorshipService {
   private void validateMentorCommitment(final Mentor mentor) {
     final var menteeSection = mentor.getMenteeSection();
 
-    if (menteeSection.longTerm() != null) {
+    if (menteeSection != null && menteeSection.longTerm() != null) {
       final var longTerm = menteeSection.longTerm();
       final String requiredMessage =
           "Long-term mentorship requires at least 1 mentee and a number of hours.";
