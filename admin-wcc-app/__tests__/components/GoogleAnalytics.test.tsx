@@ -88,6 +88,8 @@ describe('GoogleAnalytics', () => {
     );
     const initScript = screen.getByTestId('google-analytics-init');
     expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain('send_page_view: false');
+    expect(initScript.textContent).toContain("gtag('event', 'page_view'");
     expect(initScript.textContent).toContain(
       'page_location: window.location.origin + window.location.pathname'
     );
@@ -96,9 +98,11 @@ describe('GoogleAnalytics', () => {
       routeChangeHandlers.forEach((handler) => handler('/admin/mentees?status=pending'));
     });
 
-    expect(gtagMock).toHaveBeenCalledWith('config', MEASUREMENT_ID, {
+    expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+      send_to: MEASUREMENT_ID,
       page_path: '/admin/mentees',
       page_location: `${window.location.origin}/admin/mentees`,
+      page_title: document.title,
     });
 
     act(() => {

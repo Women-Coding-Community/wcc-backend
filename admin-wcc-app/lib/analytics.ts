@@ -107,8 +107,10 @@ export function trackPageView(url: string, measurementId: string = getGaMeasurem
   }
 
   const sanitizedPath = sanitizePagePath(url);
-  window.gtag('config', measurementId, {
+  window.gtag('event', 'page_view', {
+    send_to: measurementId,
     page_path: sanitizedPath,
     page_location: `${window.location.origin}${sanitizedPath}`,
+    page_title: document.title,
   });
 }

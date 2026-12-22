@@ -189,16 +189,19 @@ describe('admin analytics utilities', () => {
       expect(isSensitiveRoute('/admin/mentors')).toBe(false);
     });
 
-    it('sends sanitized page_path and page_location via window.gtag for non-sensitive routes', () => {
+    it('sends sanitized page_view event via window.gtag for non-sensitive routes', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
+      document.title = 'WCC Admin';
 
       trackPageView('/admin/mentors?status=active', 'G-ADMIN12345');
 
       expect(gtagMock).toHaveBeenCalledTimes(1);
-      expect(gtagMock).toHaveBeenCalledWith('config', 'G-ADMIN12345', {
+      expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+        send_to: 'G-ADMIN12345',
         page_path: '/admin/mentors',
         page_location: `${window.location.origin}/admin/mentors`,
+        page_title: 'WCC Admin',
       });
     });
 
