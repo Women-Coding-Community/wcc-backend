@@ -1,0 +1,42 @@
+{
+  "mentee": {
+    "fullName": "Alice QA Mentee",
+    "position": "Frontend Developer",
+    "email": "alice.mentee@wcc.dev",
+    "slackDisplayName": "@alice-qa-mentee",
+    "country": { "countryCode": "GB", "countryName": "United Kingdom" },
+    "city": "Manchester",
+    "companyName": "WCC QA",
+    "memberTypes": ["MENTEE"],
+    "images": [],
+    "network": [
+      { "type": "github", "link": "https://github.com/alice-qa-mentee" }
+    ],
+    "pronouns": "she/her",
+    "pronounCategory": "FEMININE",
+    "isWomen": true,
+    "skills": {
+      "yearsExperience": 3,
+      "areas": [
+        { "technicalArea": "FRONTEND", "proficiencyLevel": "INTERMEDIATE" },
+        { "technicalArea": "BACKEND", "proficiencyLevel": "BEGINNER" }
+      ],
+      "languages": [
+        { "language": "JAVASCRIPT", "proficiencyLevel": "INTERMEDIATE" },
+        { "language": "PYTHON", "proficiencyLevel": "BEGINNER" }
+      ],
+      "mentorshipFocus": ["Switch career to IT", "Grow from beginner to mid-level"]
+    },
+    "spokenLanguages": ["English"],
+    "bio": "QA seeded mentee looking for guidance transitioning into full-stack engineering.",
+    "availableHsMonth": 4
+  },
+  "applications": [
+    {
+      "mentorEmail": "mentor@wcc.dev",
+      "priorityOrder": 1,
+      "whyMentor": "Would love guidance on transitioning from frontend into full-stack backend roles.",
+      "applicationMessage": "Thank you for considering my mentorship application!"
+    }
+  ]
+}

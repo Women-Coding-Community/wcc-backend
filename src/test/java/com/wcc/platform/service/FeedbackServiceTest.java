@@ -18,15 +18,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.exceptions.FeedbackNotFoundException;
+import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackDto;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
 import com.wcc.platform.domain.platform.member.Member;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
+import com.wcc.platform.domain.platform.type.FeedbackType;
 import com.wcc.platform.repository.FeedbackRepository;
 import com.wcc.platform.repository.MemberRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +41,8 @@ import org.mockito.MockitoAnnotations;
 @DisplayName("Feedback Service Tests")
 @SuppressWarnings("PMD.TooManyMethods")
 class FeedbackServiceTest {
+  private static final Set<FeedbackType> ALL_TYPES = Set.of(FeedbackType.values());
+
   @Mock private FeedbackRepository feedbackRepository;
   @Mock private MemberRepository memberRepository;
   private FeedbackService service;
@@ -151,10 +157,10 @@ class FeedbackServiceTest {
     when(memberRepository.findById(feedbackDto.getRevieweeId())).thenReturn(Optional.of(reviewee));
     when(feedbackRepository.update(eq(feedbackId), any(Feedback.class))).thenReturn(feedback);
 
-    Feedback result = service.updateFeedback(feedbackId, feedbackDto);
+    Feedback result = service.updateFeedback(feedbackId, feedbackDto, ALL_TYPES);
 
     assertThat(result.getId()).isEqualTo(feedbackId);
-    verify(feedbackRepository).findById(feedbackId);
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(memberRepository).findById(feedbackDto.getReviewerId());
     verify(memberRepository).findById(feedbackDto.getRevieweeId());
     final ArgumentCaptor<Feedback> updatedFeedbackCaptor =
@@ -171,7 +177,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.updateFeedback(feedbackId, feedbackDto))
+    assertThatThrownBy(() -> service.updateFeedback(feedbackId, feedbackDto, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).update(anyLong(), any(Feedback.class));
   }
@@ -227,8 +233,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.approveFeedback(feedbackId);
+    service.approveFeedback(feedbackId, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository).approveFeedback(feedbackId);
   }
 
@@ -239,7 +246,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.approveFeedback(feedbackId))
+    assertThatThrownBy(() -> service.approveFeedback(feedbackId, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).approveFeedback(anyLong());
   }
@@ -251,8 +258,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.updateFeedbackAnonymousStatus(feedbackId, true);
+    service.updateFeedbackAnonymousStatus(feedbackId, true, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository, times(1)).updateAnonymousStatus(feedbackId, true);
   }
 
@@ -262,8 +270,9 @@ class FeedbackServiceTest {
     final Long feedbackId = 1L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.of(feedback));
 
-    service.deleteFeedback(feedbackId);
+    service.deleteFeedback(feedbackId, ALL_TYPES);
 
+    verify(feedbackRepository, times(1)).findById(feedbackId);
     verify(feedbackRepository).deleteById(feedbackId);
   }
 
@@ -274,7 +283,7 @@ class FeedbackServiceTest {
     final Long feedbackId = 999L;
     when(feedbackRepository.findById(feedbackId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.deleteFeedback(feedbackId))
+    assertThatThrownBy(() -> service.deleteFeedback(feedbackId, ALL_TYPES))
         .isInstanceOf(FeedbackNotFoundException.class);
     verify(feedbackRepository, never()).deleteById(anyLong());
   }
@@ -412,5 +421,128 @@ class FeedbackServiceTest {
     verify(memberRepository).findById(reviewerId);
     verify(memberRepository).findById(revieweeId);
     verify(feedbackRepository, never()).getAll(any());
+  }
+
+  @Test
+  @DisplayName("Given feedback exists, when unpublishing, then sets status to NOT_PUBLISHED")
+  void shouldUnpublishFeedback() {
+    when(feedbackRepository.findById(1L)).thenReturn(Optional.of(feedback));
+
+    service.unpublishFeedback(1L, ALL_TYPES);
+
+    verify(feedbackRepository, times(1)).findById(1L);
+    verify(feedbackRepository).updateStatus(1L, FeedbackStatus.NOT_PUBLISHED);
+  }
+
+  @Test
+  @DisplayName("Given status filter, when getting all feedback, then returns only matching status")
+  void shouldFilterByStatus() {
+    final Feedback pending = feedback.toBuilder().id(1L).status(FeedbackStatus.PENDING).build();
+    final Feedback unpublished =
+        feedback.toBuilder().id(2L).status(FeedbackStatus.NOT_PUBLISHED).build();
+    final Feedback approved = feedback.toBuilder().id(3L).status(FeedbackStatus.APPROVED).build();
+    final FeedbackSearchCriteria criteria =
+        FeedbackSearchCriteria.builder().status(FeedbackStatus.NOT_PUBLISHED).build();
+    when(feedbackRepository.getAll(criteria)).thenReturn(List.of(pending, unpublished, approved));
+
+    final List<Feedback> result = service.getAllFeedback(criteria);
+
+    assertThat(result).extracting(Feedback::getId).containsExactly(2L);
+  }
+
+  @Test
+  @DisplayName(
+      "Given member sent feedback in all statuses, when getting sent feedback, then returns all")
+  void shouldGetSentFeedbackWithAllStatuses() {
+    final Feedback pending = feedback.toBuilder().id(1L).status(FeedbackStatus.PENDING).build();
+    final Feedback unpublished =
+        feedback.toBuilder().id(2L).status(FeedbackStatus.NOT_PUBLISHED).build();
+    final Feedback approved = feedback.toBuilder().id(3L).status(FeedbackStatus.APPROVED).build();
+    when(feedbackRepository.getAll(any())).thenReturn(List.of(pending, unpublished, approved));
+
+    final List<Feedback> result = service.getSentFeedback(10L);
+
+    assertThat(result).hasSize(3);
+    assertThat(result)
+        .extracting(Feedback::getStatus)
+        .containsExactlyInAnyOrder(
+            FeedbackStatus.PENDING, FeedbackStatus.NOT_PUBLISHED, FeedbackStatus.APPROVED);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor has approved and unpublished reviews, when getting received feedback, then"
+          + " returns only approved reviews and masks anonymous reviewer")
+  void shouldGetReceivedMentorFeedbackOnlyApprovedAndMasked() {
+    final Feedback approvedAnon =
+        feedback.toBuilder()
+            .id(1L)
+            .reviewerId(99L)
+            .reviewerName("Hidden")
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .status(FeedbackStatus.APPROVED)
+            .isApproved(true)
+            .isAnonymous(true)
+            .build();
+    final Feedback unpublished =
+        feedback.toBuilder()
+            .id(2L)
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .status(FeedbackStatus.NOT_PUBLISHED)
+            .isApproved(false)
+            .build();
+    when(feedbackRepository.getAll(any())).thenReturn(List.of(approvedAnon, unpublished));
+
+    final List<Feedback> result = service.getReceivedMentorFeedback(20L);
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().getId()).isEqualTo(1L);
+    assertThat(result.getFirst().getReviewerName()).isNull();
+    assertThat(result.getFirst().getReviewerId()).isNull();
+  }
+
+  @Test
+  @DisplayName(
+      "Given feedback outside moderator scope, when unpublishing, then throws ForbiddenException")
+  void shouldThrowForbiddenWhenOutsideModerationScope() {
+    when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
+    final Set<FeedbackType> allowedTypes =
+        Set.of(FeedbackType.MENTOR_REVIEW, FeedbackType.MENTORSHIP_PROGRAM);
+
+    assertThatThrownBy(() -> service.unpublishFeedback(2L, allowedTypes))
+        .isInstanceOf(ForbiddenException.class);
+    verify(feedbackRepository, never()).updateStatus(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given target feedbackType outside moderator scope, when updating, then throws Forbidden")
+  void shouldThrowForbiddenWhenUpdatingToOutOfScopeType() {
+    when(feedbackRepository.findById(2L)).thenReturn(Optional.of(communityFeedback));
+    final Set<FeedbackType> allowedTypes = Set.of(FeedbackType.COMMUNITY_GENERAL);
+
+    assertThatThrownBy(() -> service.updateFeedback(2L, feedbackDto, allowedTypes))
+        .isInstanceOf(ForbiddenException.class);
+    verify(feedbackRepository, never()).update(anyLong(), any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given reviewerId filter, when getting all feedback, then excludes anonymous entries")
+  void shouldExcludeAnonymousFeedbackWhenFilteringByReviewerId() {
+    final Long reviewerId = 1L;
+    final FeedbackSearchCriteria criteria =
+        FeedbackSearchCriteria.builder().reviewerId(reviewerId).build();
+    final Feedback anonFeedback =
+        feedback.toBuilder().id(10L).reviewerId(reviewerId).isAnonymous(true).build();
+    final Feedback publicFeedback =
+        feedback.toBuilder().id(11L).reviewerId(reviewerId).isAnonymous(false).build();
+    when(memberRepository.findById(reviewerId)).thenReturn(Optional.of(reviewer));
+    when(feedbackRepository.getAll(criteria)).thenReturn(List.of(anonFeedback, publicFeedback));
+
+    final List<Feedback> result = service.getAllFeedback(criteria);
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().getId()).isEqualTo(11L);
   }
 }

@@ -25,11 +25,11 @@ settings:
   forwardAuthorizationHeader: false
 
 docs: |-
-  # Approve feedback (admin only)
+  # Approve feedback for publication
 
   `PATCH /api/platform/v1/feedback/{feedbackId}/approve`
 
-  **Access:** `X-API-KEY` header
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
 
   ## Parameters
 

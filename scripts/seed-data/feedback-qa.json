@@ -1,0 +1,126 @@
+[
+  {
+    "reviewerEmail": "mentee@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 5,
+    "feedbackText": "Clear, structured guidance throughout the entire long-term mentorship cycle. She helped me prepare for senior backend engineering interviews, walked through system design trade-offs in depth, and helped me build lasting confidence.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "alice.mentee@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 5,
+    "feedbackText": "Amazing long-term mentorship experience from start to finish! Every session had concrete goals, thoughtful code review feedback, and practical exercises that directly improved how I design and test services at work.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "member@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 4,
+    "feedbackText": "Very supportive mentor who shared practical Java and distributed architecture resources, helped me identify the biggest gaps in my portfolio, and gave honest, constructive feedback on my long-term engineering career plan.",
+    "year": 2025,
+    "isAnonymous": true,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "leader@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 3,
+    "feedbackText": "Pending review waiting for mentorship admin approval before appearing on the public mentors page. The sessions were well prepared, and we also discussed ways to pace homework exercises more comfortably during busy work weeks.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "PENDING"
+  },
+  {
+    "reviewerEmail": "mentee@wcc.dev",
+    "revieweeEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 4,
+    "feedbackText": "Internal session reflection kept unpublished on the public website for reference without deleting. I appreciated the candid check-in about balancing project deadlines with interview preparation goals over the mentorship term.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "NOT_PUBLISHED"
+  },
+  {
+    "reviewerEmail": "mentee@wcc.dev",
+    "revieweeEmail": "mentor-adhoc@wcc.dev",
+    "cycleType": "Ad-Hoc",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 5,
+    "feedbackText": "Fantastic ad-hoc session! She walked through my frontend portfolio line by line, highlighted how to communicate impact more clearly in case studies, and gave me concrete, actionable next steps for my upcoming job search.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "alice.mentee@wcc.dev",
+    "revieweeEmail": "mentor-adhoc@wcc.dev",
+    "cycleType": "Ad-Hoc",
+    "feedbackType": "MENTOR_REVIEW",
+    "rating": 4,
+    "feedbackText": "Great mock interview session with constructive suggestions on React component architecture, state management, and writing resilient frontend tests. I walked away with a clear checklist of areas to practice before interviews.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "mentor@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTORSHIP_PROGRAM",
+    "rating": 5,
+    "feedbackText": "Mentoring through the WCC long-term programme has been deeply rewarding from kickoff to wrap-up — the thoughtful matching process, clear guidelines, and regular check-ins made collaboration with my mentees effortless.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "mentee@wcc.dev",
+    "cycleType": "Long-Term",
+    "feedbackType": "MENTORSHIP_PROGRAM",
+    "rating": 5,
+    "feedbackText": "The mentorship programme was exceptionally well organised and gave me meaningful direction for my career transition into backend engineering. Having structured milestones and community support kept me accountable every month.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "PENDING"
+  },
+  {
+    "reviewerEmail": "mentor-adhoc@wcc.dev",
+    "feedbackType": "COMMUNITY_GENERAL",
+    "rating": 5,
+    "feedbackText": "Proud to be part of such a supportive community of engineers helping each other grow across every stage of their careers. The study groups, talks, and peer discussions consistently create a welcoming place to learn.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "PENDING"
+  },
+  {
+    "reviewerEmail": "member@wcc.dev",
+    "feedbackType": "COMMUNITY_GENERAL",
+    "rating": 5,
+    "feedbackText": "Welcoming and inspiring community with generous mentors, practical technical events, and open knowledge sharing. Joining the workshops and study sessions has helped me stay motivated and build genuine friendships in tech.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "APPROVED"
+  },
+  {
+    "reviewerEmail": "member@wcc.dev",
+    "feedbackType": "COMMUNITY_GENERAL",
+    "rating": 3,
+    "feedbackText": "Private website usability suggestion reviewed by community leadership and kept unpublished without deleting. It would be helpful to highlight upcoming event time zones more prominently on the community calendar pages.",
+    "year": 2026,
+    "isAnonymous": false,
+    "status": "NOT_PUBLISHED"
+  }
+]

@@ -33,7 +33,7 @@ docs: |-
 
   `PATCH /api/platform/v1/feedback/{feedbackId}/anonymous-status`
 
-  **Access:** `X-API-KEY` header
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
 
   ## Parameters
 

@@ -62,6 +62,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 Users
               </Button>
             )}
+            <Button component={Link} href="/admin/feedback" color="inherit">
+              Feedback
+            </Button>
             <Button onClick={logout} color="inherit">
               Logout
             </Button>

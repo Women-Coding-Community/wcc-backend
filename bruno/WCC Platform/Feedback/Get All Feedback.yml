@@ -47,6 +47,11 @@ http:
       type: query
       description: Approved status
       disabled: true
+    - name: status
+      value: PENDING
+      type: query
+      description: Moderation status
+      disabled: true
 
 settings:
   encodeUrl: true
@@ -60,7 +65,7 @@ docs: |-
 
   `GET /api/platform/v1/feedback`
 
-  **Access:** `X-API-KEY` header
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
 
   ## Parameters
 
@@ -73,6 +78,7 @@ docs: |-
   | `year` | query | integer (int32) | no | Year; min `2000`; max `2100` |
   | `isAnonymous` | query | boolean | no | Anonymous status |
   | `isApproved` | query | boolean | no | Approved status |
+  | `status` | query | string | no | Moderation status; Allowed: `PENDING`, `APPROVED`, `NOT_PUBLISHED` |
 
   ## Responses
 
@@ -102,6 +108,7 @@ docs: |-
       "revieweeId": 1,
       "revieweeName": "string",
       "reviewerName": "string",
+      "status": "PENDING",
       "updatedAt": "2026-01-31T10:00:00Z",
       "year": 2000
     }

@@ -1,9 +1,15 @@
 package com.wcc.platform.controller;
 
+import com.wcc.platform.configuration.security.RequiresRole;
+import com.wcc.platform.domain.auth.UserAccount;
+import com.wcc.platform.domain.exceptions.ForbiddenException;
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackDto;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
+import com.wcc.platform.domain.platform.type.RoleType;
+import com.wcc.platform.service.AuthService;
 import com.wcc.platform.service.FeedbackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,7 +18,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,24 +44,23 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Feedback", description = "Feedback management APIs")
 @AllArgsConstructor
 @Validated
+@SuppressWarnings("PMD.ExcessiveImports")
 public class FeedbackController {
 
   private final FeedbackService feedbackService;
+  private final AuthService authService;
 
   /**
-   * API to retrieve all feedback with optional filters.
+   * API to retrieve all feedback with optional filters, scoped to the caller's moderation domain
+   * (mentorship feedback for MENTORSHIP_ADMIN, community feedback for LEADER, all for ADMIN).
    *
-   * @param reviewerId Filter by reviewer ID
-   * @param revieweeId Filter by reviewee I)
-   * @param mentorshipCycleId Filter by mentorship cycle ID
-   * @param feedbackType Filter by feedback type
-   * @param year Filter by year
-   * @param isAnonymous Filter by anonymous status
-   * @param isApproved Filter by approval status
    * @return List of feedback matching the criteria
    */
   @GetMapping
-  @Operation(summary = "Get all feedback with optional filters")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Get all feedback with optional filters",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<List<Feedback>> getAllFeedback(
       @Parameter(description = "Reviewer ID") @RequestParam(required = false) final Long reviewerId,
@@ -67,7 +74,15 @@ public class FeedbackController {
       @Parameter(description = "Anonymous status") @RequestParam(required = false)
           final Boolean isAnonymous,
       @Parameter(description = "Approved status") @RequestParam(required = false)
-          final Boolean isApproved) {
+          final Boolean isApproved,
+      @Parameter(description = "Moderation status") @RequestParam(required = false)
+          final FeedbackStatus status) {
+    final Set<FeedbackType> allowedTypes = resolveModerationTypes();
+    if (feedbackType != null && !allowedTypes.contains(feedbackType)) {
+      throw new ForbiddenException(
+          "Not authorized to view feedback of type " + feedbackType);
+    }
+
     final FeedbackSearchCriteria criteria =
         FeedbackSearchCriteria.builder()
             .reviewerId(reviewerId)
@@ -77,10 +92,43 @@ public class FeedbackController {
             .year(year)
             .isAnonymous(isAnonymous)
             .isApproved(isApproved)
+            .status(status)
             .build();
 
-    final List<Feedback> feedback = feedbackService.getAllFeedback(criteria);
+    final List<Feedback> feedback =
+        feedbackService.getAllFeedback(criteria).stream()
+            .filter(item -> allowedTypes.contains(item.getFeedbackType()))
+            .toList();
     return ResponseEntity.ok(feedback);
+  }
+
+  /**
+   * API for the signed-in member to view all feedback they have submitted (read-only) with status.
+   *
+   * @return List of feedback sent by the current member
+   */
+  @GetMapping("/sent")
+  @Operation(
+      summary = "Get feedback sent by the currently authenticated member",
+      security = {@SecurityRequirement(name = "bearerAuth")})
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<List<Feedback>> getSentFeedback() {
+    return ResponseEntity.ok(feedbackService.getSentFeedback(currentMemberId()));
+  }
+
+  /**
+   * API for the signed-in mentor to view approved mentor reviews received about them.
+   *
+   * @return List of approved mentor reviews received by the current mentor
+   */
+  @GetMapping("/received")
+  @RequiresRole({RoleType.MENTOR, RoleType.ADMIN})
+  @Operation(
+      summary = "Get approved mentor feedback received by the currently authenticated mentor",
+      security = {@SecurityRequirement(name = "bearerAuth")})
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<List<Feedback>> getReceivedFeedback() {
+    return ResponseEntity.ok(feedbackService.getReceivedMentorFeedback(currentMemberId()));
   }
 
   /**
@@ -105,10 +153,13 @@ public class FeedbackController {
    * @return Created feedback
    */
   @PostMapping
-  @Operation(summary = "Create feedback")
+  @Operation(
+      summary = "Create feedback",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.CREATED)
   public ResponseEntity<Feedback> createFeedback(
       @Valid @RequestBody final FeedbackDto feedbackDto) {
+    authService.requireSelfOrRoles(feedbackDto.getReviewerId(), RoleType.ADMIN);
     final Feedback feedback = feedbackService.createFeedback(feedbackDto);
     return new ResponseEntity<>(feedback, HttpStatus.CREATED);
   }
@@ -121,27 +172,52 @@ public class FeedbackController {
    * @return Updated feedback
    */
   @PutMapping("/{feedbackId}")
-  @Operation(summary = "Update feedback")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Update feedback",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Feedback> updateFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Valid @RequestBody final FeedbackDto feedbackDto) {
-    final Feedback feedback = feedbackService.updateFeedback(feedbackId, feedbackDto);
+    final Feedback feedback =
+        feedbackService.updateFeedback(feedbackId, feedbackDto, resolveModerationTypes());
     return ResponseEntity.ok(feedback);
   }
 
   /**
-   * API to approve feedback (admin only).
+   * API to approve feedback for publication on the website.
    *
    * @param feedbackId ID of the feedback to approve
-   * @return No content
+   * @return OK
    */
   @PatchMapping("/{feedbackId}/approve")
-  @Operation(summary = "Approve feedback (admin only)")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Approve feedback for publication",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Void> approveFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
-    feedbackService.approveFeedback(feedbackId);
+    feedbackService.approveFeedback(feedbackId, resolveModerationTypes());
+    return ResponseEntity.ok().build();
+  }
+
+  /**
+   * API to mark feedback as NOT_PUBLISHED (reviewed, excluded from public website, kept in DB).
+   *
+   * @param feedbackId ID of the feedback to mark as not published
+   * @return OK
+   */
+  @PatchMapping("/{feedbackId}/unpublish")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Mark feedback as Not Published (not pending and not shown on the website)",
+      security = {@SecurityRequirement(name = "bearerAuth")})
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<Void> unpublishFeedback(
+      @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
+    feedbackService.unpublishFeedback(feedbackId, resolveModerationTypes());
     return ResponseEntity.ok().build();
   }
 
@@ -150,15 +226,19 @@ public class FeedbackController {
    *
    * @param feedbackId ID of the feedback
    * @param isAnonymous true to hide reviewer name, false to show reviewer name
-   * @return No content
+   * @return OK
    */
   @PatchMapping("/{feedbackId}/anonymous-status")
-  @Operation(summary = "Update feedback anonymous status (to hide/show reviewer name)")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Update feedback anonymous status (to hide/show reviewer name)",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<Void> updateFeedbackAnonymousStatus(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId,
       @Parameter(description = "Is anonymous") @RequestParam final Boolean isAnonymous) {
-    feedbackService.updateFeedbackAnonymousStatus(feedbackId, isAnonymous);
+    feedbackService.updateFeedbackAnonymousStatus(
+        feedbackId, isAnonymous, resolveModerationTypes());
     return ResponseEntity.ok().build();
   }
 
@@ -169,11 +249,39 @@ public class FeedbackController {
    * @return No content
    */
   @DeleteMapping("/{feedbackId}")
-  @Operation(summary = "Delete feedback")
+  @RequiresRole({RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN, RoleType.LEADER})
+  @Operation(
+      summary = "Delete feedback",
+      security = {@SecurityRequirement(name = "bearerAuth")})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public ResponseEntity<Void> deleteFeedback(
       @Parameter(description = "ID of the feedback") @PathVariable final Long feedbackId) {
-    feedbackService.deleteFeedback(feedbackId);
+    feedbackService.deleteFeedback(feedbackId, resolveModerationTypes());
     return ResponseEntity.noContent().build();
+  }
+
+  private Set<FeedbackType> resolveModerationTypes() {
+    final UserAccount.User currentUser = authService.getCurrentUser();
+    final Set<FeedbackType> allowedTypes = EnumSet.noneOf(FeedbackType.class);
+    if (currentUser.hasAnyRole(RoleType.ADMIN)) {
+      allowedTypes.addAll(EnumSet.allOf(FeedbackType.class));
+    }
+    if (currentUser.hasAnyRole(RoleType.MENTORSHIP_ADMIN)) {
+      allowedTypes.add(FeedbackType.MENTOR_REVIEW);
+      allowedTypes.add(FeedbackType.MENTORSHIP_PROGRAM);
+    }
+    if (currentUser.hasAnyRole(RoleType.LEADER)) {
+      allowedTypes.add(FeedbackType.COMMUNITY_GENERAL);
+    }
+    if (allowedTypes.isEmpty()) {
+      throw new ForbiddenException("Insufficient permissions to manage feedback");
+    }
+    return allowedTypes;
+  }
+
+  private Long currentMemberId() {
+    final UserAccount.User currentUser = authService.getCurrentUser();
+    final UserAccount account = currentUser.userAccount();
+    return account != null ? account.getMemberId() : null;
   }
 }

@@ -1,4 +1,4 @@
-import { CycleStatus } from '@/types/mentorship';
+import { CycleStatus, MentorshipCycle } from '@/types/mentorship';
 
 export const CYCLE_STATUSES: { value: CycleStatus; label: string; description: string }[] = [
   {
@@ -16,3 +16,9 @@ export const CYCLE_STATUSES: { value: CycleStatus; label: string; description: s
   { value: 'COMPLETED', label: 'Completed', description: 'Cycle has finished successfully' },
   { value: 'CANCELLED', label: 'Cancelled', description: 'Cycle was cancelled' },
 ];
+
+/** Returns a readable cycle name, for example "October 2026". */
+export function cycleName(cycle: MentorshipCycle): string {
+  const month = cycle.cycleMonth.charAt(0) + cycle.cycleMonth.slice(1).toLowerCase();
+  return `${month} ${cycle.cycleYear}`;
+}

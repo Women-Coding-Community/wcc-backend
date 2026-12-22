@@ -14,6 +14,8 @@
 #      thing the API cannot do, so it is one SQL UPDATE with an argon2 hash)
 #   7. mentees from seed-data/mentee-*.json, if any, with applications to the
 #      mentors (none are shipped at the moment)
+#   8. feedback entries from seed-data/feedback-*.json (creating and approving
+#      items marked approve: true)
 #
 # Only admin@wcc.dev pre-exists — the backend bootstraps it from
 # `app.seed.users` in application.yml — and the script logs in as that account
@@ -191,6 +193,11 @@ seed_mentors() {
     [[ -n "$id" && "$id" != "null" ]] || die "Could not determine id for mentor ${email}"
     MENTOR_IDS_JSON="$(jq -c --arg e "$email" --argjson id "$id" '. + {($e): $id}' <<< "$MENTOR_IDS_JSON")"
 
+    if [[ "$(basename "$file")" == *-pending.json ]]; then
+      skip "Leaving ${email} in PENDING status."
+      continue
+    fi
+
     api PATCH "/platform/v1/mentors/${id}/accept"
     case "$RESP_STATUS" in
       200)  ok "Mentor ${email} accepted (ACTIVE)." ;;
@@ -296,11 +303,147 @@ seed_mentees() {
           | { mentorId: $ids[.mentorEmail], priorityOrder, whyMentor, applicationMessage } ]
       }' "$file")"
     api POST /platform/v1/mentees "$payload"
+    local mentee_id=""
     case "$RESP_STATUS" in
-      200|201) ok "Mentee ${email} registered." ;;
-      409)     skip "Mentee ${email} already registered." ;;
+      200|201)
+        mentee_id="$(jq -r '.id // empty' <<< "$RESP_BODY")"
+        ok "Mentee ${email} registered (id: ${mentee_id})." ;;
+      409)
+        skip "Mentee ${email} already registered." ;;
       *)       expect "201" "register mentee ${email}" ;;
     esac
+
+    if [[ -n "$mentee_id" ]]; then
+      api PATCH "/platform/v1/mentees/${mentee_id}/activate"
+      case "$RESP_STATUS" in
+        200) ok "Mentee ${email} activated (ACTIVE)." ;;
+        409) skip "Mentee ${email} is already active." ;;
+        *)   expect "200" "activate mentee ${email}" ;;
+      esac
+    fi
+  done
+}
+
+# Seeds feedback entries from scripts/seed-data/feedback-*.json using the
+# platform Feedback API. Resolves member and cycle IDs dynamically so it stays
+# independent of auto-increment sequence numbers and skips entries whose text
+# and type already exist.
+seed_feedback() {
+  local files=("${DATA_DIR}"/feedback-*.json)
+  if [[ ${#files[@]} -eq 0 ]]; then
+    skip "No feedback-*.json in ${DATA_DIR} — skipping feedback."
+    return
+  fi
+
+  api GET /platform/v1/members
+  expect 200 "list members for feedback seeding"
+  local member_ids_json
+  member_ids_json="$(jq -c 'map({(.email): .id}) | add // {}' <<< "$RESP_BODY")"
+
+  api GET /platform/v1/mentorship/cycles
+  expect 200 "list published cycles for feedback seeding"
+  local cycle_ids_json
+  cycle_ids_json="$(jq -c '
+    reduce .[] as $c ({};
+      if .[$c.mentorshipType] == null then . + {($c.mentorshipType): $c.cycleId} else . end
+    )' <<< "$RESP_BODY")"
+
+  api GET "/platform/v1/feedback?status=APPROVED"
+  expect 200 "list approved feedback"
+  local approved_existing="$RESP_BODY"
+  api GET "/platform/v1/feedback?status=PENDING"
+  expect 200 "list pending feedback"
+  local pending_existing="$RESP_BODY"
+  api GET "/platform/v1/feedback?status=NOT_PUBLISHED"
+  expect 200 "list not-published feedback"
+  local existing_feedback
+  existing_feedback="$(jq -c -n \
+    --argjson a "$approved_existing" \
+    --argjson p "$pending_existing" \
+    --argjson n "$RESP_BODY" '$a + $p + $n')"
+
+  local file item reviewer_email reviewee_email cycle_type fb_type fb_text target_status
+  local reviewer_id reviewee_id cycle_id payload created_id exists
+  for file in "${files[@]}"; do
+    while IFS= read -r item; do
+      reviewer_email="$(jq -r '.reviewerEmail' <<< "$item")"
+      reviewee_email="$(jq -r '.revieweeEmail // empty' <<< "$item")"
+      cycle_type="$(jq -r '.cycleType // empty' <<< "$item")"
+      fb_type="$(jq -r '.feedbackType' <<< "$item")"
+      fb_text="$(jq -r '.feedbackText' <<< "$item")"
+      target_status="$(jq -r '.status // (if .approve then "APPROVED" else "PENDING" end)' <<< "$item")"
+
+      exists="$(jq -r --arg type "$fb_type" --arg text "$fb_text" \
+        'any(.[]; .feedbackType == $type and .feedbackText == $text)' <<< "$existing_feedback")"
+      if [[ "$exists" == "true" ]]; then
+        skip "Feedback (${fb_type}) already exists."
+        continue
+      fi
+
+      reviewer_id="$(jq -r --arg e "$reviewer_email" '.[$e] // empty' <<< "$member_ids_json")"
+      if [[ -z "$reviewer_id" ]]; then
+        if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+          skip "Reviewer ${reviewer_email} not seeded under CYCLE_SCENARIO=none — skipping feedback."
+          continue
+        fi
+        die "Could not find reviewer member ${reviewer_email}"
+      fi
+
+      reviewee_id=""
+      if [[ -n "$reviewee_email" ]]; then
+        reviewee_id="$(jq -r --arg e "$reviewee_email" '.[$e] // empty' <<< "$member_ids_json")"
+        if [[ -z "$reviewee_id" ]]; then
+          if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+            skip "Reviewee ${reviewee_email} not seeded under CYCLE_SCENARIO=none — skipping feedback."
+            continue
+          fi
+          die "Could not find reviewee member ${reviewee_email}"
+        fi
+      fi
+
+      cycle_id=""
+      if [[ -n "$cycle_type" ]]; then
+        cycle_id="$(jq -r --arg t "$cycle_type" '.[$t] // empty' <<< "$cycle_ids_json")"
+        if [[ -z "$cycle_id" ]]; then
+          if [[ "$CYCLE_SCENARIO" == "none" ]]; then
+            skip "No published cycle for type ${cycle_type} under CYCLE_SCENARIO=none — skipping feedback."
+            continue
+          fi
+          die "Could not find published cycle for type ${cycle_type}"
+        fi
+      fi
+
+      payload="$(jq -c \
+        --argjson reviewerId "$reviewer_id" \
+        --arg revieweeId "$reviewee_id" \
+        --arg cycleId "$cycle_id" \
+        '{
+          reviewerId: $reviewerId,
+          feedbackType: .feedbackType,
+          rating: .rating,
+          feedbackText: .feedbackText,
+          year: .year,
+          isAnonymous: .isAnonymous
+        }
+        + (if $revieweeId != "" then {revieweeId: ($revieweeId | tonumber)} else {} end)
+        + (if $cycleId != "" then {mentorshipCycleId: ($cycleId | tonumber)} else {} end)' <<< "$item")"
+
+      log "Creating ${fb_type} feedback from ${reviewer_email}..."
+      api POST /platform/v1/feedback "$payload"
+      expect "200|201" "create ${fb_type} feedback"
+      created_id="$(jq -r '.id' <<< "$RESP_BODY")"
+      ok "Feedback created (id: ${created_id})."
+
+      if [[ "$target_status" == "APPROVED" ]]; then
+        api PATCH "/platform/v1/feedback/${created_id}/approve"
+        expect "200|204" "approve feedback ${created_id}"
+        ok "Feedback ${created_id} approved."
+      elif [[ "$target_status" == "NOT_PUBLISHED" ]]; then
+        api PATCH "/platform/v1/feedback/${created_id}/unpublish"
+        expect "200|204" "mark feedback ${created_id} as NOT_PUBLISHED"
+        ok "Feedback ${created_id} marked NOT_PUBLISHED."
+      fi
+    done < <(jq -c '.[]' "$file")
   done
 }
 
@@ -310,7 +453,20 @@ print_summary() {
   api GET /cms/v1/mentorship/mentors
   expect 200 "public mentors page"
   printf '   Public mentors listed : %s\n' "$(jq '.mentors | length' <<< "$RESP_BODY")"
+  printf '   Mentors with reviews  : %s\n' "$(jq '[.mentors[] | select(.feedbackSection.feedbacks | length > 0)] | length' <<< "$RESP_BODY")"
   printf '   Open cycle (public)   : %s\n' "$(jq -c '.openCycle // "none"' <<< "$RESP_BODY")"
+  api GET "/platform/v1/feedback?status=APPROVED"
+  if [[ "$RESP_STATUS" == "200" ]]; then
+    printf '   Approved feedback     : %s\n' "$(jq 'length' <<< "$RESP_BODY")"
+  fi
+  api GET "/platform/v1/feedback?status=PENDING"
+  if [[ "$RESP_STATUS" == "200" ]]; then
+    printf '   Pending feedback      : %s\n' "$(jq 'length' <<< "$RESP_BODY")"
+  fi
+  api GET "/platform/v1/feedback?status=NOT_PUBLISHED"
+  if [[ "$RESP_STATUS" == "200" ]]; then
+    printf '   Not Published feedback: %s\n' "$(jq 'length' <<< "$RESP_BODY")"
+  fi
   api GET /platform/v1/admin/mentorship/cycles/current
   if [[ "$RESP_STATUS" == "200" ]]; then
     printf '   Current cycle (admin) : %s %s (%s → %s)\n' \
@@ -328,12 +484,13 @@ print_summary() {
 echo "🚀 WCC backend seed — ${API_BASE} (cycle scenario: ${CYCLE_SCENARIO})"
 require_tools
 wait_for_api
+seed_about_pages
 login
 seed_mentors_page
-seed_about_pages
 seed_cycles
 seed_mentors
 seed_members
 seed_accounts
 seed_mentees
+seed_feedback
 print_summary

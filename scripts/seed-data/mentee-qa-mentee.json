@@ -1,0 +1,42 @@
+{
+  "mentee": {
+    "fullName": "QA Mentee",
+    "position": "Junior Software Engineer",
+    "email": "mentee@wcc.dev",
+    "slackDisplayName": "@qa-mentee",
+    "country": { "countryCode": "GB", "countryName": "United Kingdom" },
+    "city": "London",
+    "companyName": "WCC QA",
+    "memberTypes": ["MENTEE"],
+    "images": [],
+    "network": [
+      { "type": "linkedin", "link": "https://www.linkedin.com/in/qa-mentee" }
+    ],
+    "pronouns": "she/her",
+    "pronounCategory": "FEMININE",
+    "isWomen": true,
+    "skills": {
+      "yearsExperience": 2,
+      "areas": [
+        { "technicalArea": "BACKEND", "proficiencyLevel": "BEGINNER" },
+        { "technicalArea": "FULLSTACK", "proficiencyLevel": "INTERMEDIATE" }
+      ],
+      "languages": [
+        { "language": "JAVA", "proficiencyLevel": "INTERMEDIATE" },
+        { "language": "JAVASCRIPT", "proficiencyLevel": "BEGINNER" }
+      ],
+      "mentorshipFocus": ["Grow from beginner to mid-level"]
+    },
+    "spokenLanguages": ["English"],
+    "bio": "QA seeded mentee preparing to grow from junior to mid-level backend engineer.",
+    "availableHsMonth": 6
+  },
+  "applications": [
+    {
+      "mentorEmail": "mentor@wcc.dev",
+      "priorityOrder": 1,
+      "whyMentor": "Looking to strengthen Java backend architecture and system design skills.",
+      "applicationMessage": "Excited to work together during this long-term mentorship cycle!"
+    }
+  ]
+}
