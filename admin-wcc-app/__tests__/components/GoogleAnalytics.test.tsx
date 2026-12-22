@@ -88,20 +88,30 @@ describe('GoogleAnalytics', () => {
     );
     const initScript = screen.getByTestId('google-analytics-init');
     expect(initScript).toBeInTheDocument();
+    expect(
+      initScript.compareDocumentPosition(scriptSrc) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).not.toBe(0);
     expect(initScript.textContent).toContain(
-      "gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })"
+      "gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })"
     );
-    expect(initScript.textContent).toContain('send_page_view: false');
+    expect(initScript.textContent).toContain(
+      "gtag('consent', 'update', { analytics_storage: 'granted' })"
+    );
+    expect(initScript.textContent).toContain(
+      `gtag('config', "${MEASUREMENT_ID}", { send_page_view: false, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname })`
+    );
     expect(initScript.textContent).toContain("gtag('event', 'page_view'");
-    expect(initScript.textContent).toContain(
-      'page_location: window.location.origin + window.location.pathname'
-    );
 
     act(() => {
       routeChangeHandlers.forEach((handler) => handler('/admin/mentees?status=pending'));
     });
 
-    expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+    expect(gtagMock).toHaveBeenNthCalledWith(1, 'set', {
+      page_path: '/admin/mentees',
+      page_location: `${window.location.origin}/admin/mentees`,
+      page_title: document.title,
+    });
+    expect(gtagMock).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
       send_to: MEASUREMENT_ID,
       page_path: '/admin/mentees',
       page_location: `${window.location.origin}/admin/mentees`,
@@ -112,7 +122,7 @@ describe('GoogleAnalytics', () => {
       routeChangeHandlers.forEach((handler) => handler('/reset-password?token=secret-token'));
     });
 
-    expect(gtagMock).toHaveBeenCalledTimes(1);
+    expect(gtagMock).toHaveBeenCalledTimes(2);
   });
 
   it('remembers rejection across visits and never loads GA scripts', () => {

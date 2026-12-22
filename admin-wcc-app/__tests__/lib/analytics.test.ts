@@ -20,6 +20,7 @@ describe('admin analytics utilities', () => {
     delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
     delete window.gtag;
+    document.title = '';
   });
 
   afterAll(() => {
@@ -189,15 +190,20 @@ describe('admin analytics utilities', () => {
       expect(isSensitiveRoute('/admin/mentors')).toBe(false);
     });
 
-    it('sends sanitized page_view event via window.gtag for non-sensitive routes', () => {
+    it('sends sanitized page context and page_view event via window.gtag for non-sensitive routes', () => {
       const gtagMock = jest.fn();
       window.gtag = gtagMock;
       document.title = 'WCC Admin';
 
       trackPageView('/admin/mentors?status=active', 'G-ADMIN12345');
 
-      expect(gtagMock).toHaveBeenCalledTimes(1);
-      expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
+      expect(gtagMock).toHaveBeenCalledTimes(2);
+      expect(gtagMock).toHaveBeenNthCalledWith(1, 'set', {
+        page_path: '/admin/mentors',
+        page_location: `${window.location.origin}/admin/mentors`,
+        page_title: 'WCC Admin',
+      });
+      expect(gtagMock).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
         send_to: 'G-ADMIN12345',
         page_path: '/admin/mentors',
         page_location: `${window.location.origin}/admin/mentors`,
