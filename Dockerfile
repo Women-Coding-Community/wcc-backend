@@ -4,19 +4,16 @@
 FROM gradle:8.10-jdk21 AS build
 WORKDIR /app
 
-# Copy configuration files first and resolve dependencies so this layer is
-# cached independently of source changes
 COPY build.gradle.kts settings.gradle.kts ./
-RUN --mount=type=cache,target=/home/gradle/.gradle \
-    gradle dependencies --no-daemon
-
-# Copy source code and build the application
-# Using the 'gradle' command directly since it's pre-installed
 COPY src ./src
+
+# Reuse Gradle caches across builds via a BuildKit cache mount
+# Using the 'gradle' command directly since it's pre-installed
 RUN --mount=type=cache,target=/home/gradle/.gradle \
     gradle bootJar --no-daemon
 
 # Stage 2: Minimal runtime image using Eclipse Temurin 21 JRE
+# Keep runtime configuration in sync with docker/ci.Dockerfile
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 

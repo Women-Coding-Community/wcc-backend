@@ -1,5 +1,8 @@
+# syntax=docker/dockerfile:1
+
 # Runtime-only image for CI jobs that pre-build the JAR on the runner using
 # cached Gradle dependencies, avoiding uncached Maven Central downloads inside Docker.
+# Keep runtime configuration in sync with Stage 2 of the root Dockerfile.
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
