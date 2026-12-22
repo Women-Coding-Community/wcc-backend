@@ -199,7 +199,8 @@ class MemberServiceTest {
     assertThat(result).hasSize(1);
     var memberResult = result.getFirst();
     assertThat(memberResult.getImages()).hasSize(1);
-    assertThat(memberResult.getImages().getFirst().path()).isEqualTo(resource.getDriveFileLink());
+    assertThat(memberResult.getImages().getFirst().path())
+        .isEqualTo("https://drive.google.com/thumbnail?id=test-drive-file-id&sz=w400");
     assertThat(memberResult.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
   }
 

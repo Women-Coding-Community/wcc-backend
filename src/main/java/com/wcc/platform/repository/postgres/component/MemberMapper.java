@@ -10,6 +10,7 @@ import com.wcc.platform.domain.cms.attributes.PronounCategory;
 import com.wcc.platform.domain.platform.SocialNetwork;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.MemberType;
+import com.wcc.platform.domain.resource.GoogleDriveImageUrl;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.postgres.PostgresCountryRepository;
@@ -208,7 +209,7 @@ public class MemberMapper {
 
   private Image convertResourceToImage(final Resource resource) {
     return new Image(
-        resource.getDriveFileLink(),
+        GoogleDriveImageUrl.toBrowserLoadableUrl(resource.getDriveFileLink()),
         resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
         ImageType.DESKTOP);
   }

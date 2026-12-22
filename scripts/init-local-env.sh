@@ -8,13 +8,15 @@
 #   2. the About Us CMS pages (scripts/seed-about-pages.sh)
 #   3. the mentorship cycle scenario (scripts/seed-cycles.sh)
 #   4. mentors from seed-data/mentor-*.json (registered, then accepted as admin)
-#   5. members from seed-data/member-*.json
-#   6. the QA login accounts listed in seed-data/qa-accounts.json: roles are
+#   5. a Google Drive profile picture for the dedicated QA mentor when running
+#      with Google Drive storage
+#   6. members from seed-data/member-*.json
+#   7. the QA login accounts listed in seed-data/qa-accounts.json: roles are
 #      assigned via the API and the password is set to QA_PASSWORD (the only
 #      thing the API cannot do, so it is one SQL UPDATE with an argon2 hash)
-#   7. mentees from seed-data/mentee-*.json, if any, with applications to the
+#   8. mentees from seed-data/mentee-*.json, if any, with applications to the
 #      mentors (none are shipped at the moment)
-#   8. feedback entries from seed-data/feedback-*.json (creating and approving
+#   9. feedback entries from seed-data/feedback-*.json (creating and approving
 #      items marked approve: true)
 #
 # Only admin@wcc.dev pre-exists — the backend bootstraps it from
@@ -178,6 +180,12 @@ lookup_mentor_id() {
 seed_mentors() {
   local file email id
   for file in "${DATA_DIR}"/mentor-*.json; do
+    if [[ "${file##*/}" == "mentor-qa-google-drive.json" \
+        && "${STORAGE_TYPE:-local}" != "google" ]]; then
+      skip "Google Drive QA mentor — storage type is not google."
+      continue
+    fi
+
     email="$(jq -r '.email' "$file")"
     log "Registering mentor ${email}..."
     api POST /platform/v1/mentors "$file"
@@ -205,6 +213,56 @@ seed_mentors() {
       *)    expect "200" "accept mentor ${email}" ;;
     esac
   done
+}
+
+api_upload_profile_picture() {
+  local member_id="$1" file="$2" tmp
+  tmp="$(mktemp)"
+  RESP_STATUS="$(
+    curl -s -S -X POST \
+      "${API_BASE}/platform/v1/resources/member-profile-picture?memberId=${member_id}" \
+      -H "accept: application/json" \
+      -H "X-API-KEY: ${API_KEY}" \
+      -H "Authorization: Bearer ${TOKEN}" \
+      -F "file=@${file};type=image/png" \
+      -o "$tmp" -w '%{http_code}'
+  )" || { rm -f "$tmp"; die "curl failed: upload Google Drive QA profile picture"; }
+  RESP_BODY="$(cat "$tmp")"
+  rm -f "$tmp"
+}
+
+seed_google_drive_profile_picture() {
+  if [[ "${STORAGE_TYPE:-local}" != "google" ]]; then
+    skip "Google Drive QA profile picture — storage type is not google."
+    return
+  fi
+
+  local mentor_email="mentor-drive-image@wcc.dev"
+  local member_id image_file
+  image_file="${DATA_DIR}/qa-google-drive-profile.png"
+  [[ -f "$image_file" ]] || die "Google Drive QA profile image not found: ${image_file}"
+  member_id="$(jq -r --arg e "$mentor_email" '.[$e] // empty' <<< "$MENTOR_IDS_JSON")"
+  [[ -n "$member_id" ]] || die "Could not determine id for Google Drive QA mentor."
+
+  api GET "/platform/v1/resources/member-profile-picture/${member_id}"
+  case "$RESP_STATUS" in
+    200)
+      if jq -e '(.resource.driveFileLink // "") | test("^https?://drive\\.google\\.com/")' \
+          <<< "$RESP_BODY" > /dev/null; then
+        skip "Google Drive QA profile picture already exists."
+        return
+      fi ;;
+    404) ;;
+    *) expect "200|404" "get Google Drive QA profile picture" ;;
+  esac
+
+  log "Uploading Google Drive QA profile picture..."
+  api_upload_profile_picture "$member_id" "$image_file"
+  expect 201 "upload Google Drive QA profile picture"
+  jq -e '(.resource.driveFileLink // "") | test("^https://drive\\.google\\.com/file/d/")' \
+    <<< "$RESP_BODY" > /dev/null \
+    || die "Uploaded QA profile picture did not return a Google Drive web link."
+  ok "Google Drive QA profile picture uploaded and linked."
 }
 
 seed_members() {
@@ -245,6 +303,7 @@ seed_accounts() {
 
   local email roles user_id hash
   while IFS=$'\t' read -r email roles; do
+    login
     log "Configuring QA account ${email} (roles: ${roles})..."
     user_id="$(lookup_user_id "$email")"
     [[ -n "$user_id" && "$user_id" != "null" ]] \
@@ -260,13 +319,12 @@ SET password_hash = :'hash', enabled = true, updated_at = CURRENT_TIMESTAMP
 WHERE email = :'email';
 SQL
 
-    local saved_token="$TOKEN"
     TOKEN=""
     api POST /auth/login "$(jq -cn --arg e "$email" --arg p "$QA_PASSWORD" '{email: $e, password: $p}')"
-    TOKEN="$saved_token"
     expect 200 "login check for ${email}"
     ok "QA account ${email} ready (id: ${user_id}, roles: $(jq -c '.roles' <<< "$RESP_BODY"))."
   done < <(jq -r '.[] | [.email, (.roles | tojson)] | @tsv' "$accounts_file")
+  login
 }
 
 # Mentee registration only works against the currently open cycle and must use
@@ -489,6 +547,7 @@ login
 seed_mentors_page
 seed_cycles
 seed_mentors
+seed_google_drive_profile_picture
 seed_members
 seed_accounts
 seed_mentees

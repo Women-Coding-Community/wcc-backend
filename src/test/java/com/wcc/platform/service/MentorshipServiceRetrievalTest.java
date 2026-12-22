@@ -187,8 +187,32 @@ class MentorshipServiceRetrievalTest {
     var mentorDtoResult = result.getFirst();
     assertThat(mentorDtoResult.getImages()).hasSize(1);
     assertThat(mentorDtoResult.getImages().getFirst().path())
-        .isEqualTo(resource.getDriveFileLink());
+        .isEqualTo("https://drive.google.com/thumbnail?id=test-drive-file-id&sz=w400");
     assertThat(mentorDtoResult.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor with external profile picture, when listed, then original image URL is"
+          + " preserved")
+  void shouldPreserveExternalProfilePictureUrl() {
+    var mentor = mock(Mentor.class, withSettings().defaultAnswer(RETURNS_DEEP_STUBS));
+    var dto = mock(MentorDto.class);
+    when(mentor.getProfileStatus()).thenReturn(ProfileStatus.ACTIVE);
+    when(mentor.toDto()).thenReturn(dto);
+    when(dto.getId()).thenReturn(1L);
+    when(mentorRepository.getAll()).thenReturn(List.of(mentor));
+
+    var resource =
+        createResourceTest().toBuilder().driveFileLink("https://example.com/profile.jpg").build();
+    var profilePicture = createMemberProfilePictureTest(1L).toBuilder().resource(resource).build();
+    when(profilePicRepo.findByMemberId(1L)).thenReturn(Optional.of(profilePicture));
+    doReturn(CLOSED_CYCLE).when(service).getCurrentCycle();
+
+    var result = service.getAllActiveMentors();
+
+    assertThat(result.getFirst().getImages().getFirst().path())
+        .isEqualTo("https://example.com/profile.jpg");
   }
 
   @Test

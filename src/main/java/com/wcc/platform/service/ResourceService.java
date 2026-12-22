@@ -6,6 +6,7 @@ import com.wcc.platform.domain.exceptions.MemberNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.exceptions.ResourceNotFoundException;
 import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.domain.resource.GoogleDriveImageUrl;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.FileStorageRepository;
@@ -116,7 +117,7 @@ public class ResourceService {
         .map(MemberProfilePicture::getResource)
         .map(resource ->
             new Image(
-                resource.getDriveFileLink(),
+                GoogleDriveImageUrl.toBrowserLoadableUrl(resource.getDriveFileLink()),
                 StringUtils.defaultIfEmpty(resource.getName(), "Profile picture"),
                 ImageType.DESKTOP));
   }

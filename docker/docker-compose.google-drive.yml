@@ -13,3 +13,7 @@ services:
       # The env file sets SPRING_PROFILES_ACTIVE=qa for bootRun; keep the
       # stack's docker profile.
       SPRING_PROFILES_ACTIVE: docker
+
+  seed:
+    environment:
+      STORAGE_TYPE: google
