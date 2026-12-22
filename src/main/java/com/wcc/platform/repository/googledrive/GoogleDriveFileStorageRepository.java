@@ -124,13 +124,14 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
   /**
    * Deletes a file from Google Drive.
    *
-   * <p>A 404 is treated as an already-absent file so stale references do not prevent replacing or
-   * deleting a resource. Drive also uses 404 for inaccessible files, which cannot be distinguished
-   * from missing files. IDs that cannot be Drive IDs, such as legacy local storage paths, are
-   * skipped because no Drive file can exist for them.
+   * <p>A 404 does not fail cleanup because Drive uses it for both missing files and files the
+   * service account cannot access. An inaccessible file may remain in Drive, but its stale
+   * reference will not block replacing or deleting the resource. IDs that cannot be Drive IDs,
+   * such as legacy local storage paths, are skipped because no Drive file can exist for them.
    *
    * @param fileId the Drive file ID to delete
-   * @throws PlatformInternalException if Drive rejects the deletion or the request fails
+   * @throws PlatformInternalException if Drive rejects the request with an error other than 404
+   *     or the request fails
    */
   @Override
   public void deleteFile(final String fileId) {
@@ -143,8 +144,8 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
     } catch (GoogleJsonResponseException e) {
       if (e.getStatusCode() == STATUS_CODE_NOT_FOUND) {
         log.warn(
-            "Google Drive returned 404 while deleting a file; treating it as already absent because"
-                + " missing and inaccessible files cannot be distinguished");
+            "Google Drive returned 404 while deleting a file; skipping cleanup because it may be"
+                + " missing or inaccessible");
         return;
       }
       throw new PlatformInternalException("Failed to delete file", e);
