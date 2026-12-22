@@ -1,4 +1,5 @@
 export const CONSENT_STORAGE_KEY = 'wcc_admin_analytics_consent';
+export const GA_READY_EVENT = 'wcc:admin-ga-ready';
 
 export type AnalyticsConsent = 'granted' | 'denied';
 export type AnalyticsEventParams = Record<string, string | number | boolean | undefined>;
@@ -7,6 +8,8 @@ const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0']);
 const SENSITIVE_ROUTES = new Set(['/reset-password']);
 const ROLE_PRIORITY = ['ADMIN', 'MENTORSHIP_ADMIN', 'LEADER', 'MENTOR', 'VIEWER'];
+const MAX_PENDING_ANALYTICS_CALLS = 50;
+const pendingAnalyticsCalls: Array<() => void> = [];
 
 declare global {
   interface Window {
@@ -140,21 +143,57 @@ export function normalizeEndpointGroup(path: string): string {
     .replace(/\/\d+(?=\/|$)/g, '/:id');
 }
 
+export function flushPendingAnalytics(): void {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.gtag !== 'function' ||
+    isSensitiveRoute(window.location.pathname)
+  ) {
+    return;
+  }
+
+  while (pendingAnalyticsCalls.length > 0) {
+    const call = pendingAnalyticsCalls.shift();
+    call?.();
+  }
+}
+
+export function clearPendingAnalytics(): void {
+  pendingAnalyticsCalls.length = 0;
+}
+
+function enqueueOrDispatch(dispatch: () => void): void {
+  if (typeof window.gtag === 'function') {
+    dispatch();
+    return;
+  }
+
+  if (
+    isAnalyticsEnabled() &&
+    getStoredConsent() === 'granted' &&
+    pendingAnalyticsCalls.length < MAX_PENDING_ANALYTICS_CALLS
+  ) {
+    pendingAnalyticsCalls.push(dispatch);
+  }
+}
+
 export function setAnalyticsUserRole(
   roles: string[],
   measurementId: string = getGaMeasurementId()
 ): void {
   if (
     typeof window === 'undefined' ||
-    typeof window.gtag !== 'function' ||
     !isValidMeasurementId(measurementId) ||
     isSensitiveRoute(window.location.pathname)
   ) {
     return;
   }
 
-  window.gtag('set', 'user_properties', {
-    user_role: getPrimaryRole(roles),
+  const primaryRole = getPrimaryRole(roles);
+  enqueueOrDispatch(() => {
+    window.gtag?.('set', 'user_properties', {
+      user_role: primaryRole,
+    });
   });
 }
 
@@ -166,7 +205,6 @@ export function trackEvent(
   const normalizedEventName = eventName.trim();
   if (
     typeof window === 'undefined' ||
-    typeof window.gtag !== 'function' ||
     !normalizedEventName ||
     !isValidMeasurementId(measurementId) ||
     isSensitiveRoute(window.location.pathname)
@@ -181,8 +219,10 @@ export function trackEvent(
     }
   });
 
-  window.gtag('event', normalizedEventName, {
-    send_to: measurementId,
-    ...sanitizedParams,
+  enqueueOrDispatch(() => {
+    window.gtag?.('event', normalizedEventName, {
+      send_to: measurementId,
+      ...sanitizedParams,
+    });
   });
 }

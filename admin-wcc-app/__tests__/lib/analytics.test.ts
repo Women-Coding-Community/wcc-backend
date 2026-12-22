@@ -1,5 +1,7 @@
 import {
+  clearPendingAnalytics,
   CONSENT_STORAGE_KEY,
+  flushPendingAnalytics,
   getGaMeasurementId,
   getPrimaryRole,
   getStoredConsent,
@@ -23,6 +25,7 @@ describe('admin analytics utilities', () => {
     delete process.env.NEXT_PUBLIC_GA_FORCE_ENABLE;
     delete process.env.NEXT_PUBLIC_VERCEL_ENV;
     window.localStorage.clear();
+    clearPendingAnalytics();
     delete window.gtag;
     document.title = '';
   });
@@ -296,6 +299,52 @@ describe('admin analytics utilities', () => {
 
       expect(gtagMock).not.toHaveBeenCalled();
       window.history.pushState({}, '', '/admin');
+    });
+
+    it('queues early role and custom events after consent and flushes once gtag is ready', () => {
+      Object.defineProperty(process.env, 'NODE_ENV', {
+        value: 'development',
+        configurable: true,
+        writable: true,
+      });
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      setStoredConsent('granted');
+
+      setAnalyticsUserRole(['ADMIN'], 'G-ADMIN12345');
+      trackEvent('admin_login', { status: 'success', user_role: 'ADMIN' }, 'G-ADMIN12345');
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      flushPendingAnalytics();
+
+      expect(gtagMock).toHaveBeenNthCalledWith(1, 'set', 'user_properties', {
+        user_role: 'ADMIN',
+      });
+      expect(gtagMock).toHaveBeenNthCalledWith(2, 'event', 'admin_login', {
+        send_to: 'G-ADMIN12345',
+        status: 'success',
+        user_role: 'ADMIN',
+      });
+    });
+
+    it('never queues or flushes early events before consent is granted', () => {
+      Object.defineProperty(process.env, 'NODE_ENV', {
+        value: 'development',
+        configurable: true,
+        writable: true,
+      });
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+
+      setAnalyticsUserRole(['ADMIN'], 'G-ADMIN12345');
+      trackEvent('admin_login', { status: 'success' }, 'G-ADMIN12345');
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      flushPendingAnalytics();
+
+      expect(gtagMock).not.toHaveBeenCalled();
     });
   });
 });
