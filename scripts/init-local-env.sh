@@ -302,8 +302,9 @@ seed_accounts() {
   [[ -f "$accounts_file" ]] || { skip "No ${accounts_file} — skipping QA accounts."; return; }
 
   local email roles user_id hash
+  local saved_token="$TOKEN"
   while IFS=$'\t' read -r email roles; do
-    login
+    TOKEN="$saved_token"
     log "Configuring QA account ${email} (roles: ${roles})..."
     user_id="$(lookup_user_id "$email")"
     [[ -n "$user_id" && "$user_id" != "null" ]] \
@@ -322,9 +323,9 @@ SQL
     TOKEN=""
     api POST /auth/login "$(jq -cn --arg e "$email" --arg p "$QA_PASSWORD" '{email: $e, password: $p}')"
     expect 200 "login check for ${email}"
+    TOKEN="$saved_token"
     ok "QA account ${email} ready (id: ${user_id}, roles: $(jq -c '.roles' <<< "$RESP_BODY"))."
   done < <(jq -r '.[] | [.email, (.roles | tojson)] | @tsv' "$accounts_file")
-  login
 }
 
 # Mentee registration only works against the currently open cycle and must use
