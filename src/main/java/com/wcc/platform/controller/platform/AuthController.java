@@ -1,10 +1,8 @@
 package com.wcc.platform.controller.platform;
 
-import static com.wcc.platform.domain.auth.Permission.MEMBER_WRITE;
 import static com.wcc.platform.domain.auth.Permission.USER_READ;
 import static com.wcc.platform.domain.auth.Permission.USER_WRITE;
 
-import com.wcc.platform.configuration.security.LogicalOperator;
 import com.wcc.platform.configuration.security.RequiresPermission;
 import com.wcc.platform.domain.auth.LoginResponse;
 import com.wcc.platform.domain.auth.UpdateUserRolesRequest;
@@ -164,9 +162,7 @@ public class AuthController {
   @Operation(
       summary = "Send a password reset link to a registered user (admin/leader only)",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
-  @RequiresPermission(
-      value = {MEMBER_WRITE, USER_WRITE},
-      operator = LogicalOperator.OR)
+  @RequiresPermission(USER_WRITE)
   public ResponseEntity<PasswordResetResponse> requestPasswordReset(
       @RequestBody @Valid final ResetPasswordRequest request) {
     final String message =

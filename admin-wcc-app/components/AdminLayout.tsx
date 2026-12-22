@@ -2,14 +2,36 @@ import React from 'react';
 import { AppBar, Button, Container, Stack, Toolbar, Typography } from '@mui/material';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthProvider';
+import { canAccessRoute, ROLES } from '@/lib/access';
+
+interface NavItem {
+  label: string;
+  href: string;
+  /** Extra condition on top of route access, for links that are only meaningful to some roles. */
+  showFor?: (roles: string[]) => boolean;
+}
+
+const isMentor = (roles: string[]) => roles.includes(ROLES.MENTOR);
+
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', href: '/admin' },
+  { label: 'Mentor Dashboard', href: '/admin/mentor', showFor: isMentor },
+  { label: 'My Profile', href: '/admin/mentor/profile', showFor: isMentor },
+  { label: 'Mentors', href: '/admin/mentors' },
+  { label: 'Members', href: '/admin/members' },
+  { label: 'Mentees', href: '/admin/mentees' },
+  { label: 'Mentorship', href: '/admin/mentorship' },
+  { label: 'Cycles', href: '/admin/mentorship/cycles' },
+  { label: 'Users', href: '/admin/users' },
+  { label: 'Feedback', href: '/admin/feedback' },
+];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { logout, roles } = useAuth();
 
-  const isAdmin = roles.includes('ADMIN');
-  const isMentorshipAdmin = roles.includes('MENTORSHIP_ADMIN');
-  const isLeader = roles.includes('LEADER');
-  const isMentor = roles.includes('MENTOR');
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => canAccessRoute(item.href, roles) && (!item.showFor || item.showFor(roles))
+  );
 
   return (
     <>
@@ -19,52 +41,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             WCC Admin
           </Typography>
           <Stack direction="row" spacing={2}>
-            <Button component={Link} href="/admin" color="inherit">
-              Home
-            </Button>
-            {isMentor && (
-              <Button component={Link} href="/admin/mentor" color="inherit">
-                Mentor Dashboard
+            {visibleItems.map((item) => (
+              <Button key={item.href} component={Link} href={item.href} color="inherit">
+                {item.label}
               </Button>
-            )}
-            {isMentor && (
-              <Button component={Link} href="/admin/mentor/profile" color="inherit">
-                My Profile
-              </Button>
-            )}
-            {(isAdmin || isMentorshipAdmin || isLeader) && (
-              <Button component={Link} href="/admin/mentors" color="inherit">
-                Mentors
-              </Button>
-            )}
-            {(isAdmin || isMentorshipAdmin || isLeader) && (
-              <Button component={Link} href="/admin/members" color="inherit">
-                Members
-              </Button>
-            )}
-            {(isAdmin || isMentorshipAdmin) && (
-              <Button component={Link} href="/admin/mentees" color="inherit">
-                Mentees
-              </Button>
-            )}
-            {(isAdmin || isMentorshipAdmin) && (
-              <Button component={Link} href="/admin/mentorship" color="inherit">
-                Mentorship
-              </Button>
-            )}
-            {(isAdmin || isMentorshipAdmin) && (
-              <Button component={Link} href="/admin/mentorship/cycles" color="inherit">
-                Cycles
-              </Button>
-            )}
-            {(isAdmin || isLeader) && (
-              <Button component={Link} href="/admin/users" color="inherit">
-                Users
-              </Button>
-            )}
-            <Button component={Link} href="/admin/feedback" color="inherit">
-              Feedback
-            </Button>
+            ))}
             <Button onClick={logout} color="inherit">
               Logout
             </Button>

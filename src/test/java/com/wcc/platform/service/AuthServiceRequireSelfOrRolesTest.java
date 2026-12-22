@@ -121,7 +121,8 @@ class AuthServiceRequireSelfOrRolesTest {
             () ->
                 authService.requireSelfOrRoles(
                     resourceMemberId, RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN))
-        .isInstanceOf(ForbiddenException.class);
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test
@@ -138,6 +139,7 @@ class AuthServiceRequireSelfOrRolesTest {
             () ->
                 authService.requireSelfOrRoles(
                     resourceMemberId, RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN))
-        .isInstanceOf(ForbiddenException.class);
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 }

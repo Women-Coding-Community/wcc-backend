@@ -23,6 +23,8 @@ export type AuthContextType = {
   token: string | null;
   member: Member | null;
   roles: string[];
+  /** False until the stored session has been checked, so route guards do not decide on stale roles. */
+  authReady: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 };
@@ -33,6 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [member, setMember] = useState<Member | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
+  const [authReady, setAuthReady] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -56,9 +59,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return;
           }
           console.error('Failed to load the current user', error);
-        });
+        })
+        .finally(() => setAuthReady(true));
     } else {
       clearToken();
+      setAuthReady(true);
     }
   }, []);
 
@@ -80,6 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(res.token);
       setRoles(res.roles);
       setMember(res.member);
+      setAuthReady(true);
 
       await router.push('/admin');
     },
@@ -97,8 +103,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [router]);
 
   const value = useMemo(
-    () => ({ token, member, roles, login, logout }),
-    [login, logout, member, token, roles]
+    () => ({ token, member, roles, authReady, login, logout }),
+    [login, logout, member, token, roles, authReady]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

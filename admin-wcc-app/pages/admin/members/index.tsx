@@ -18,6 +18,8 @@ import {
   Typography,
 } from '@mui/material';
 import AdminLayout from '@/components/AdminLayout';
+import { useAuth } from '@/components/AuthProvider';
+import { canPerform } from '@/lib/access';
 import { apiFetch, getErrorMessage } from '@/lib/api';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import { useRouter } from 'next/router';
@@ -64,6 +66,9 @@ interface ResetDialogState {
 
 export default function MembersPage() {
   const router = useRouter();
+  const { roles } = useAuth();
+  const canCreateMember = canPerform('createMember', roles);
+  const canResetPassword = canPerform('resetPassword', roles);
   const [items, setItems] = useState<MemberItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -165,9 +170,11 @@ export default function MembersPage() {
           }}
         >
           <Typography variant="h5">Members</Typography>
-          <Button variant="contained" color="primary" onClick={handleCreateMember}>
-            Create New Member
-          </Button>
+          {canCreateMember && (
+            <Button variant="contained" color="primary" onClick={handleCreateMember}>
+              Create New Member
+            </Button>
+          )}
         </Box>
 
         {error && (
@@ -229,7 +236,7 @@ export default function MembersPage() {
                 </Box>
 
                 {/* Actions */}
-                {m.email && (
+                {canResetPassword && m.email && (
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', pt: 0.5 }}>
                     <Button
                       variant="outlined"

@@ -4,6 +4,7 @@ import Head from 'next/head';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import theme from '@/theme';
 import { AuthProvider } from '@/components/AuthProvider';
+import RouteGuard from '@/components/RouteGuard';
 import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 
 export default function MyApp({ Component, pageProps }: AppProps) {
@@ -17,7 +18,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <AuthProvider>
-          <Component {...pageProps} />
+          <RouteGuard>
+            <Component {...pageProps} />
+          </RouteGuard>
         </AuthProvider>
         <GoogleAnalytics />
       </ThemeProvider>

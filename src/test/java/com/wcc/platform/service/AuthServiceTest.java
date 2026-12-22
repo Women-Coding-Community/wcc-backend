@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.factories.SetupUserAccountFactories.createAdminUserTest;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -328,9 +329,9 @@ class AuthServiceTest {
     when(authentication.isAuthenticated()).thenReturn(true);
     when(authentication.getPrincipal()).thenReturn(user);
 
-    assertThrows(
-        ForbiddenException.class,
-        () -> authService.requireAnyPermission(Permission.MENTOR_APPROVE));
+    assertThatThrownBy(() -> authService.requireAnyPermission(Permission.MENTOR_APPROVE))
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   // ==================== requireAllPermissions Tests ====================
@@ -388,7 +389,11 @@ class AuthServiceTest {
     when(authentication.isAuthenticated()).thenReturn(true);
     when(authentication.getPrincipal()).thenReturn(user);
 
-    assertThrows(ForbiddenException.class, () -> authService.requireRole(RoleType.ADMIN));
+    assertThatThrownBy(() -> authService.requireRole(RoleType.ADMIN))
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE)
+        .message()
+        .doesNotContain(RoleType.VIEWER.getDescription(), RoleType.ADMIN.getDescription());
   }
 
   @Test

@@ -203,12 +203,13 @@ dialog first, then paste the new token. Using a token for the wrong role gives:
 ```json
 {
   "status": 403,
-  "message": "Role denied. User roles: [Mentor In Community], Required any of: [Platform Administrator, Platform Leader]"
+  "message": "Access denied"
 }
 ```
 
-Helpfully, that message names both what you have and what the endpoint wants, so it tells you
-which account to switch to.
+The message is deliberately generic: it does not reveal your roles or the roles the endpoint
+requires. The backend log records both (`Role denied for user …` / `Permission denied for
+user …`), so check it to find out which account to switch to.
 
 Tokens last 60 minutes (`security.token.ttl-minutes` in
 [`application.yml`](../src/main/resources/application.yml)). If calls that worked a while ago
@@ -379,12 +380,11 @@ handy, because the error tells you which one you've missed. Locally the API key 
 
 * Missing or wrong API key → `401 {"error":"Unauthorized","message":"Invalid API Key"}`
 * Valid API key, missing or expired token → `403 {"message":"Invalid authentication"}`
-* Valid token, but the account lacks the role → `403 {"message":"Role denied. User roles: […],
-  Required any of: […]"}`
+* Valid token, but the account lacks the role or permission → `403 {"message":"Access denied"}`
 
 Check the status code first — a `401` is always the API key. Then read the `403` message:
-*Invalid authentication* is the token, *Role denied* means you're logged in as the wrong
-account, and it helpfully names the roles the endpoint will accept.
+*Invalid authentication* is the token, *Access denied* means you're logged in as the wrong
+account. The backend log names the roles the endpoint will accept.
 
 Swagger declares the two as separate schemes
 ([`OpenApiConfig`](../src/main/java/com/wcc/platform/configuration/OpenApiConfig.java)), which
@@ -493,7 +493,7 @@ Valid `roles` values: `ADMIN`, `MENTORSHIP_ADMIN`, `LEADER`, `MENTOR`, `MENTEE`,
 | Call works in Swagger but `401` in the terminal | Swagger sends both credentials once authorized; a copied `curl` has to send the API key explicitly. |
 | Only `admin@wcc.dev` can log in            | The seed did not run (e.g. `up --no-seed`, or it failed) — run `./scripts/app-stack.sh seed`.        |
 | `403 Invalid authentication` on a call that worked before | Token expired (60-minute TTL) — log in again and re-authorize.                       |
-| `403 Role denied`                         | Logged in as the wrong account — the message names the roles the endpoint accepts. Log in as `admin@wcc.dev` and re-authorize. |
+| `403 Access denied`                       | Logged in as the wrong account — the backend log names the roles the endpoint accepts. Log in as `admin@wcc.dev` and re-authorize. |
 | Seeded user changes not taking effect     | Re-run `./scripts/app-stack.sh seed` — accounts are updated in place; a rebuild is not needed.        |
 | Login works but `member` is missing       | The account has no linked member — verify the user exists in `user_accounts` with a member id.        |
 
