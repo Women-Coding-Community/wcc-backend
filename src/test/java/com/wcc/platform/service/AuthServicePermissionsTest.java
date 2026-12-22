@@ -3,8 +3,8 @@ package com.wcc.platform.service;
 import static com.wcc.platform.domain.auth.Permission.MENTEE_APPROVE;
 import static com.wcc.platform.domain.auth.Permission.MENTOR_APPROVE;
 import static com.wcc.platform.factories.SetupUserAccountFactories.createAdminUserTest;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.auth.UserAccount;
@@ -80,7 +80,9 @@ class AuthServicePermissionsTest {
     when(authentication.isAuthenticated()).thenReturn(true);
     when(authentication.getPrincipal()).thenReturn(user);
 
-    assertThrows(ForbiddenException.class, () -> authService.requireAnyPermission(MENTOR_APPROVE));
+    assertThatThrownBy(() -> authService.requireAnyPermission(MENTOR_APPROVE))
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test
@@ -120,9 +122,11 @@ class AuthServicePermissionsTest {
     when(authentication.isAuthenticated()).thenReturn(true);
     when(authentication.getPrincipal()).thenReturn(user);
 
-    assertThrows(
-        ForbiddenException.class,
-        () -> authService.requireAllPermissions(MENTOR_APPROVE, MENTEE_APPROVE));
+    assertThatThrownBy(() -> authService.requireAllPermissions(MENTOR_APPROVE, MENTEE_APPROVE))
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE)
+        .message()
+        .doesNotContain(MENTOR_APPROVE.name(), MENTEE_APPROVE.name());
   }
 
   @Test
@@ -160,7 +164,9 @@ class AuthServicePermissionsTest {
     when(authentication.isAuthenticated()).thenReturn(true);
     when(authentication.getPrincipal()).thenReturn(user);
 
-    assertThrows(ForbiddenException.class, () -> authService.requireRole(RoleType.ADMIN));
+    assertThatThrownBy(() -> authService.requireRole(RoleType.ADMIN))
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test

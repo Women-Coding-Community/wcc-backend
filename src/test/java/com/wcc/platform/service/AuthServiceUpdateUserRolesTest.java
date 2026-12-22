@@ -98,7 +98,7 @@ class AuthServiceUpdateUserRolesTest {
 
     assertThatThrownBy(() -> authService.updateUserRoles(userId, List.of(RoleType.VIEWER)))
         .isInstanceOf(ForbiddenException.class)
-        .hasMessageContaining("own roles");
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test
@@ -118,7 +118,7 @@ class AuthServiceUpdateUserRolesTest {
 
     assertThatThrownBy(() -> authService.updateUserRoles(userId, List.of(RoleType.VIEWER)))
         .isInstanceOf(ForbiddenException.class)
-        .hasMessageContaining("elevated");
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test
@@ -140,7 +140,9 @@ class AuthServiceUpdateUserRolesTest {
     assertThatThrownBy(
             () -> authService.updateUserRoles(userId, List.of(RoleType.MENTORSHIP_ADMIN)))
         .isInstanceOf(ForbiddenException.class)
-        .hasMessageContaining("permitted set");
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE)
+        .message()
+        .doesNotContain(RoleType.MENTOR.getDescription(), RoleType.ADMIN.getDescription());
   }
 
   @Test
@@ -161,6 +163,8 @@ class AuthServiceUpdateUserRolesTest {
 
     assertThatThrownBy(() -> authService.updateUserRoles(userId, List.of(RoleType.LEADER)))
         .isInstanceOf(ForbiddenException.class)
-        .hasMessageContaining("permitted set");
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE)
+        .message()
+        .doesNotContain(RoleType.MENTOR.getDescription(), RoleType.LEADER.getDescription());
   }
 }

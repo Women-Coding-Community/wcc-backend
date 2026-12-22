@@ -1,6 +1,5 @@
 package com.wcc.platform.controller.platform;
 
-import static com.wcc.platform.domain.auth.Permission.MEMBER_WRITE;
 import static com.wcc.platform.domain.auth.Permission.USER_WRITE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -149,14 +148,14 @@ class AuthControllerTest {
   @Test
   @DisplayName(
       "Given requestPasswordReset method, when inspecting its annotations,"
-          + " then it should require USER or MEMBER write permission")
-  void requireMemberUserWritePermOnPasswordResetRequest() throws NoSuchMethodException {
+          + " then it should require only USER_WRITE permission")
+  void requireUserWritePermOnPasswordResetRequest() throws NoSuchMethodException {
     var method =
         AuthController.class.getDeclaredMethod("requestPasswordReset", ResetPasswordRequest.class);
     var annotation = method.getAnnotation(RequiresPermission.class);
 
     assertThat(annotation).isNotNull();
-    assertThat(annotation.value()).containsExactlyInAnyOrder(USER_WRITE, MEMBER_WRITE);
+    assertThat(annotation.value()).containsExactly(USER_WRITE);
   }
 
   @Test

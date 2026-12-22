@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import mockRouter from 'next-router-mock';
-import { AuthProvider } from '@/components/AuthProvider';
+import { AuthProvider, useAuth } from '@/components/AuthProvider';
 import { apiFetch } from '@/lib/api';
 import * as auth from '@/lib/auth';
 
@@ -91,17 +91,67 @@ describe('AuthProvider', () => {
       mockIsTokenExpired.mockReturnValue(false);
       mockApiFetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
+      function AuthStateProbe() {
+        const { authReady, authError } = useAuth();
+        return (
+          <div>
+            ready:{String(authReady)} error:{String(authError)}
+          </div>
+        );
+      }
+
       render(
         <AuthProvider>
-          <div>child</div>
+          <AuthStateProbe />
         </AuthProvider>
       );
 
       await waitFor(() => {
         expect(console.error).toHaveBeenCalled();
+        expect(screen.getByText('ready:true error:true')).toBeInTheDocument();
       });
       expect(mockClearToken).not.toHaveBeenCalled();
       expect(mockRouter).toMatchObject({ asPath: '/admin/mentees' });
+    });
+  });
+
+  describe('Given a token change while /api/auth/me is in flight', () => {
+    it('when the stale /api/auth/me resolves after logout, then stale roles are ignored', async () => {
+      let resolveMe!: (value: { roles: string[]; member: { fullName: string } }) => void;
+      const pendingMe = new Promise<{ roles: string[]; member: { fullName: string } }>((res) => {
+        resolveMe = res;
+      });
+      mockGetStoredToken.mockReturnValue('old-token');
+      mockIsTokenExpired.mockReturnValue(false);
+      mockApiFetch.mockReturnValue(pendingMe);
+
+      function RolesProbe() {
+        const { roles, logout } = useAuth();
+        return (
+          <div>
+            <span>roles:{roles.join(',')}</span>
+            <button onClick={logout}>Logout</button>
+          </div>
+        );
+      }
+
+      render(
+        <AuthProvider>
+          <RolesProbe />
+        </AuthProvider>
+      );
+
+      mockGetStoredToken.mockReturnValue(null);
+      await act(async () => {
+        screen.getByRole('button', { name: 'Logout' }).click();
+      });
+
+      await act(async () => {
+        resolveMe({ roles: ['ADMIN'], member: { fullName: 'Stale Admin' } });
+        await pendingMe;
+      });
+
+      expect(screen.getByText('roles:')).toBeInTheDocument();
     });
   });
 });

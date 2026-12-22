@@ -13,7 +13,9 @@ import {
   Typography,
 } from '@mui/material';
 import AdminLayout from '@/components/AdminLayout';
+import { useAuth } from '@/components/AuthProvider';
 import MentorCard from '@/components/mentors/MentorCard';
+import { canPerform } from '@/lib/access';
 import { approveMentor, getMentors, rejectMentor } from '@/services/mentorService';
 import { MentorItem } from '@/types/mentor';
 import { getErrorMessage } from '@/lib/api';
@@ -24,6 +26,9 @@ const MAX_REJECTION_REASON_LENGTH = 250;
 
 export default function MentorsPage() {
   const router = useRouter();
+  const { roles } = useAuth();
+  const canApproveMentor = canPerform('approveMentor', roles);
+  const canEditMentor = canPerform('editMentor', roles);
   const [items, setItems] = useState<MentorItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -176,12 +181,14 @@ export default function MentorsPage() {
             {items.map((m) => (
               <Box key={m.id} sx={{ position: 'relative' }}>
                 <Box
-                  onClick={() => router.push(`/admin/mentors/${m.id}`)}
-                  sx={{ cursor: 'pointer', '&:hover': { boxShadow: 3 } }}
+                  onClick={canEditMentor ? () => router.push(`/admin/mentors/${m.id}`) : undefined}
+                  sx={
+                    canEditMentor ? { cursor: 'pointer', '&:hover': { boxShadow: 3 } } : undefined
+                  }
                 >
                   <MentorCard mentor={m} />
                 </Box>
-                {m.profileStatus === 'PENDING' && (
+                {canApproveMentor && m.profileStatus === 'PENDING' && (
                   <Box
                     sx={{
                       display: 'flex',

@@ -31,7 +31,8 @@ class MemberAccessServiceTest {
     final var user = userWithRole(RoleType.MENTOR);
 
     assertThatThrownBy(() -> memberAccessService.requireSelfOrPermission(user, 84L, Permission.USER_WRITE))
-        .isInstanceOf(ForbiddenException.class);
+        .isInstanceOf(ForbiddenException.class)
+        .hasMessage(AuthService.ACCESS_DENIED_MESSAGE);
   }
 
   @Test

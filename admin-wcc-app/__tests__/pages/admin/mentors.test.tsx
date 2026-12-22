@@ -168,4 +168,26 @@ describe('MentorsPage', () => {
       expect(screen.getByText('Server error')).toBeInTheDocument();
     });
   });
+
+  it('Given a leader, when mentors load, then Approve and Reject are hidden and clicking a mentor does not navigate to edit', async () => {
+    const user = userEvent.setup();
+    mockUseAuth.mockReturnValue({
+      token: 'mock-token',
+      roles: ['LEADER'],
+      member: { fullName: 'Leader' },
+      logout: jest.fn(),
+    });
+    mockGetMentors.mockResolvedValue([pendingMentor]);
+
+    render(<MentorsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Pending Mentor')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: /^approve$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^reject$/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByText('Pending Mentor'));
+    expect(mockRouter.asPath).toBe('/admin/mentors');
+  });
 });

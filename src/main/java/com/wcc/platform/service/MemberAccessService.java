@@ -4,9 +4,11 @@ import com.wcc.platform.domain.auth.Permission;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.exceptions.ForbiddenException;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /** Checks whether a user may act on a member's resources. */
+@Slf4j
 @Service
 public class MemberAccessService {
 
@@ -19,7 +21,11 @@ public class MemberAccessService {
     if (user.getAllPermissions().contains(permission)) {
       return;
     }
-    throw new ForbiddenException(
-        "Access denied. Must own the member or have permission: " + permission);
+    log.warn(
+        "Access denied for user {} to member {}. Required owner or permission: {}",
+        user.userAccount().getId(),
+        memberId,
+        permission);
+    throw new ForbiddenException(AuthService.ACCESS_DENIED_MESSAGE);
   }
 }

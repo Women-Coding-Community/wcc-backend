@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,9 +33,17 @@ import org.springframework.transaction.annotation.Transactional;
  * Service class for handling authentication-related operations. Provides methods for user
  * authentication, token management, and member retrieval.
  */
+@Slf4j
 @Service
 @SuppressWarnings("PMD.TooManyMethods")
 public class AuthService {
+
+  /**
+   * Message returned to clients when an authorization check fails. It is deliberately generic so
+   * that the response does not reveal the caller's roles or the permissions an endpoint requires;
+   * the details are logged instead.
+   */
+  public static final String ACCESS_DENIED_MESSAGE = "Access denied";
 
   private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -105,18 +114,27 @@ public class AuthService {
 
     final UserAccount.User caller = getCurrentUser();
     if (Objects.equals(caller.userAccount().getId(), userId)) {
-      throw new ForbiddenException("Users cannot modify their own roles");
+      log.warn("Role update denied: user {} attempted to modify their own roles", userId);
+      throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
     }
 
     if (!caller.hasAnyRole(RoleType.ADMIN)) {
       final Set<RoleType> elevatedRoles = EnumSet.of(RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN);
       if (userAccount.getRoles() != null
           && userAccount.getRoles().stream().anyMatch(elevatedRoles::contains)) {
-        throw new ForbiddenException("Only admins can modify accounts with elevated roles");
+        log.warn(
+            "Role update denied: user {} attempted to modify elevated account {}",
+            caller.userAccount().getId(),
+            userId);
+        throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
       }
       if (!ASSIGNABLE_ROLES.containsAll(roles)) {
-        throw new ForbiddenException(
-            "Role assignment is outside the permitted set: " + ASSIGNABLE_ROLES);
+        log.warn(
+            "Role update denied: user {} attempted to assign roles {} outside permitted set {}",
+            caller.userAccount().getId(),
+            roles,
+            ASSIGNABLE_ROLES);
+        throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
       }
     }
 
@@ -293,8 +311,11 @@ public class AuthService {
     final boolean hasAny = Arrays.stream(permissions).anyMatch(userPermissions::contains);
 
     if (!hasAny) {
-      throw new ForbiddenException(
-          String.format("Permission denied. Required any of: %s", Arrays.toString(permissions)));
+      log.warn(
+          "Permission denied for user {}. Required any of: {}",
+          user.userAccount().getId(),
+          Arrays.toString(permissions));
+      throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
     }
   }
 
@@ -311,8 +332,11 @@ public class AuthService {
     final boolean hasAll = Arrays.stream(permissions).allMatch(userPermissions::contains);
 
     if (!hasAll) {
-      throw new ForbiddenException(
-          String.format("Permission denied. Required all of: %s", Arrays.toString(permissions)));
+      log.warn(
+          "Permission denied for user {}. Required all of: {}",
+          user.userAccount().getId(),
+          Arrays.toString(permissions));
+      throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
     }
   }
 
@@ -333,8 +357,12 @@ public class AuthService {
     if (Objects.equals(currentUser.userAccount().getMemberId(), memberId)) {
       return;
     }
-    throw new ForbiddenException(
-        "Access denied. Must be the resource owner or hold one of: " + Arrays.toString(adminRoles));
+    log.warn(
+        "Access denied for user {} to resource of member {}. Required owner or any of: {}",
+        currentUser.userAccount().getId(),
+        memberId,
+        Arrays.toString(adminRoles));
+    throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
   }
 
   /**
@@ -351,9 +379,11 @@ public class AuthService {
       return;
     }
 
-    throw new ForbiddenException(
-        String.format(
-            "Role denied. User roles: %s, Required any of: %s",
-            user.getAllRoles(), Arrays.toString(allowedRoles)));
+    log.warn(
+        "Role denied for user {}. User roles: {}, Required any of: {}",
+        user.userAccount().getId(),
+        user.getAllRoles(),
+        Arrays.toString(allowedRoles));
+    throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
   }
 }
