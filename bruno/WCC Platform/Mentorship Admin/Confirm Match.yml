@@ -1,0 +1,80 @@
+info:
+  name: Confirm Match
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/admin/mentorship/matches/confirm/:applicationId"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: applicationId
+      value: "1"
+      type: path
+      description: Application ID to confirm as match
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Admin confirms a mentorship match from accepted application
+
+  `POST /api/platform/v1/admin/mentorship/matches/confirm/{applicationId}`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `applicationId` | path | integer (int64) | yes | Application ID to confirm as match |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | MentorshipMatch |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "cycleId": 1,
+    "menteeId": 1,
+    "mentorId": 1,
+    "startDate": "2026-01-31",
+    "status": "active",
+    "active": true,
+    "applicationId": 1,
+    "cancellationReason": "string",
+    "cancelled": true,
+    "cancelledAt": "2026-01-31T10:00:00Z",
+    "cancelledBy": "string",
+    "completed": true,
+    "completionNotes": "string",
+    "createdAt": "2026-01-31T10:00:00Z",
+    "daysRemaining": 1,
+    "durationInDays": 1,
+    "endDate": "2026-01-31",
+    "expectedEndDate": "2026-01-31",
+    "matchId": 1,
+    "pastExpectedEndDate": true,
+    "sessionFrequency": "string",
+    "totalSessions": 1,
+    "updatedAt": "2026-01-31T10:00:00Z"
+  }
+  ```

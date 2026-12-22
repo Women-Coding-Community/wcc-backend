@@ -16,9 +16,32 @@ public class FeedbackValidator implements ConstraintValidator<ValidFeedback, Fee
 
     context.disableDefaultConstraintViolation();
 
-    return validateMentorshipCycle(dto, context)
-        && validateRevieweeId(dto, context)
-        && validateRating(dto, context);
+    final boolean cycleValid = validateMentorshipCycle(dto, context);
+    final boolean revieweeValid = validateRevieweeId(dto, context);
+    final boolean ratingValid = validateRating(dto, context);
+    final boolean textValid = validateFeedbackText(dto, context);
+    return cycleValid && revieweeValid && ratingValid && textValid;
+  }
+
+  private boolean validateFeedbackText(
+      final FeedbackDto dto, final ConstraintValidatorContext context) {
+    final String text = dto.getFeedbackText();
+    if (text != null
+        && !text.isBlank()
+        && text.length() >= FeedbackDto.MIN_FEEDBACK_LENGTH) {
+      final String stripped = text.strip();
+      if (stripped.length() < FeedbackDto.MIN_FEEDBACK_LENGTH) {
+        context
+            .buildConstraintViolationWithTemplate(
+                "Feedback description must be at least "
+                    + FeedbackDto.MIN_FEEDBACK_LENGTH
+                    + " characters")
+            .addPropertyNode("feedbackText")
+            .addConstraintViolation();
+        return false;
+      }
+    }
+    return true;
   }
 
   private boolean validateMentorshipCycle(
@@ -39,10 +62,20 @@ public class FeedbackValidator implements ConstraintValidator<ValidFeedback, Fee
 
   private boolean validateRevieweeId(
       final FeedbackDto dto, final ConstraintValidatorContext context) {
-    // Validate revieweeId for MENTOR_REVIEW
-    if (dto.getFeedbackType() == FeedbackType.MENTOR_REVIEW && dto.getRevieweeId() == null) {
+    if (dto.getFeedbackType() != FeedbackType.MENTOR_REVIEW) {
+      return true;
+    }
+    if (dto.getRevieweeId() == null) {
       context
           .buildConstraintViolationWithTemplate("revieweeId is required for MENTOR_REVIEW feedback")
+          .addPropertyNode("revieweeId")
+          .addConstraintViolation();
+      return false;
+    }
+    if (dto.getReviewerId() != null && dto.getReviewerId().equals(dto.getRevieweeId())) {
+      context
+          .buildConstraintViolationWithTemplate(
+              "reviewerId and revieweeId cannot be the same for MENTOR_REVIEW feedback")
           .addPropertyNode("revieweeId")
           .addConstraintViolation();
       return false;

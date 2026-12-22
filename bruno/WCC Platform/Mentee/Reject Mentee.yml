@@ -1,0 +1,129 @@
+info:
+  name: Reject Mentee
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/mentees/:menteeId/reject"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: menteeId
+      value: "1"
+      type: path
+      description: Mentee ID
+  body:
+    type: json
+    data: |-
+      {
+        "reason": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Admin rejects a mentee (sets status to REJECTED and rejects all applications)
+
+  `PATCH /api/platform/v1/mentees/{menteeId}/reject`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `menteeId` | path | integer (int64) | yes | Mentee ID |
+
+  ## Request body
+
+  `application/json`: ApplicationRejectRequest
+
+  ### ApplicationRejectRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `reason` | string | yes | min length `50`; max length `500` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Mentee |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "availableHsMonth": 1,
+    "bio": "string",
+    "country": {
+      "countryCode": "string",
+      "countryName": "string"
+    },
+    "email": "user@example.com",
+    "fullName": "string",
+    "memberTypes": [
+      "DIRECTOR"
+    ],
+    "position": "string",
+    "skills": {
+      "areas": [
+        {
+          "proficiencyLevel": "ADVANCED",
+          "technicalArea": "BACKEND"
+        }
+      ],
+      "mentorshipFocus": [
+        "SWITCH_CAREER_TO_IT"
+      ],
+      "yearsExperience": 1,
+      "languages": [
+        {
+          "language": "C_LANGUAGE",
+          "proficiencyLevel": "ADVANCED"
+        }
+      ]
+    },
+    "slackDisplayName": "string",
+    "spokenLanguages": [
+      "string"
+    ],
+    "city": "string",
+    "companyName": "string",
+    "id": 1,
+    "images": [
+      {
+        "alt": "string",
+        "path": "string",
+        "type": "DESKTOP"
+      }
+    ],
+    "isWomen": true,
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "profileStatus": "ACTIVE",
+    "pronounCategory": "Feminine",
+    "pronouns": "string"
+  }
+  ```

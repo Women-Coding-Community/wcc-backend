@@ -1,0 +1,93 @@
+info:
+  name: Upload Resource
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/resources?name=string&resourceType=PROFILE_PICTURE"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: name
+      value: string
+      type: query
+      description: Name of the resource
+    - name: description
+      value: string
+      type: query
+      description: Description of the resource
+      disabled: true
+    - name: resourceType
+      value: PROFILE_PICTURE
+      type: query
+      description: Type of resource
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Upload a resource
+
+  `POST /api/platform/v1/resources`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `name` | query | string | yes | Name of the resource |
+  | `description` | query | string | no | Description of the resource |
+  | `resourceType` | query | string | yes | Type of resource; Allowed: `PROFILE_PICTURE`, `EVENT_IMAGE`, `EVENT_PDF`, `EVENT_PRESENTATION`, `OTHER`, `MENTOR_RESOURCE`, `IMAGE`, `RESOURCE`, `MENTORSHIP` |
+
+  ## Request body
+
+  `multipart/form-data`: object
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `file` | string (binary) | yes | File to upload |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | Resource |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "contentType": "string",
+    "createdAt": "2026-01-31T10:00:00Z",
+    "description": "string",
+    "driveFileId": "string",
+    "driveFileLink": "string",
+    "fileName": "string",
+    "id": "00000000-0000-0000-0000-000000000001",
+    "name": "string",
+    "resourceType": "PROFILE_PICTURE",
+    "size": 1,
+    "updatedAt": "2026-01-31T10:00:00Z"
+  }
+  ```

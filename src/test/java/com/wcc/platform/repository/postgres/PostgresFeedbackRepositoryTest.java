@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.repository.postgres.component.FeedbackMapper;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -32,7 +33,11 @@ class PostgresFeedbackRepositoryTest {
 
   private static final String DELETE_SQL = "DELETE FROM feedback WHERE id = ?";
   private static final String APPROVE_FEEDBACK =
-      "UPDATE feedback SET is_approved = true WHERE id = ?";
+      "UPDATE feedback SET is_approved = true, status = 'APPROVED', "
+          + "updated_at = CURRENT_TIMESTAMP WHERE id = ?";
+  private static final String UPDATE_STATUS =
+      "UPDATE feedback SET status = ?, is_approved = ?, "
+          + "updated_at = CURRENT_TIMESTAMP WHERE id = ?";
   private static final String SET_ANONYMOUS_STATUS =
       "UPDATE feedback SET is_anonymous = ? WHERE id = ?";
   private static final String GET_ALL_BASE =
@@ -562,5 +567,31 @@ class PostgresFeedbackRepositoryTest {
             eq(GET_ALL_BASE + " AND mentorship_cycle_id = ? AND is_approved = ?"),
             any(RowMapper.class),
             eq(new Object[] {mentorshipCycleId, isApproved}));
+  }
+
+  @Test
+  @DisplayName("Given status filter, when getting all, then queries by status")
+  void shouldGetAllWithStatusFilter() {
+    FeedbackSearchCriteria criteria =
+        FeedbackSearchCriteria.builder().status(FeedbackStatus.NOT_PUBLISHED).build();
+    when(jdbc.query(anyString(), any(RowMapper.class), any()))
+        .thenReturn(java.util.List.of(createMentorReviewFeedbackTest()));
+
+    var result = repository.getAll(criteria);
+
+    assertThat(result).hasSize(1);
+    verify(jdbc)
+        .query(
+            eq(GET_ALL_BASE + " AND status = ?"),
+            any(RowMapper.class),
+            eq(new Object[] {"NOT_PUBLISHED"}));
+  }
+
+  @Test
+  @DisplayName("Given feedback ID and NOT_PUBLISHED, when updating status, then updates DB")
+  void shouldUpdateStatusToNotPublished() {
+    repository.updateStatus(5L, FeedbackStatus.NOT_PUBLISHED);
+
+    verify(jdbc).update(UPDATE_STATUS, "NOT_PUBLISHED", false, 5L);
   }
 }

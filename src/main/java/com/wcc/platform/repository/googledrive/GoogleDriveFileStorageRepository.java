@@ -1,6 +1,9 @@
 package com.wcc.platform.repository.googledrive;
 
+import static com.google.api.client.http.HttpStatusCodes.STATUS_CODE_NOT_FOUND;
+
 import com.google.api.client.http.InputStreamContent;
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
 import com.google.api.services.drive.model.Permission;
@@ -121,12 +124,14 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
   /**
    * Deletes a file from Google Drive.
    *
-   * <p>Every Drive error, 404 included, is propagated: Drive also answers 404 when access to an
-   * existing file is lost. IDs that cannot be Drive IDs, such as legacy local storage paths, are
-   * skipped because no Drive file can exist for them.
+   * <p>A 404 does not fail cleanup because Drive uses it for both missing files and files the
+   * service account cannot access. An inaccessible file may remain in Drive, but its stale
+   * reference will not block replacing or deleting the resource. IDs that cannot be Drive IDs,
+   * such as legacy local storage paths, are skipped because no Drive file can exist for them.
    *
    * @param fileId the Drive file ID to delete
-   * @throws PlatformInternalException if Drive rejects the deletion or the request fails
+   * @throws PlatformInternalException if Drive rejects the request with an error other than 404
+   *     or the request fails
    */
   @Override
   public void deleteFile(final String fileId) {
@@ -136,6 +141,14 @@ public class GoogleDriveFileStorageRepository implements FileStorageRepository {
     }
     try {
       files().delete(fileId).setSupportsAllDrives(true).execute();
+    } catch (GoogleJsonResponseException e) {
+      if (e.getStatusCode() == STATUS_CODE_NOT_FOUND) {
+        log.warn(
+            "Google Drive returned 404 while deleting a file; skipping cleanup because it may be"
+                + " missing or inaccessible");
+        return;
+      }
+      throw new PlatformInternalException("Failed to delete file", e);
     } catch (IOException e) {
       throw new PlatformInternalException("Failed to delete file", e);
     }

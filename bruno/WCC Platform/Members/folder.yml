@@ -1,0 +1,11 @@
+info:
+  name: Members
+  type: folder
+  seq: 13
+
+request:
+  auth: inherit
+
+docs:
+  content: Platform Members' APIs to create, update, delete and retrieve members
+  type: text/markdown

@@ -24,6 +24,17 @@ export async function getMentors(token: string): Promise<MentorItem[]> {
   return normalize(data);
 }
 
+/**
+ * Fetches the active mentors shown on the public mentors page. Unlike {@link getMentors}, any
+ * signed-in user can call it.
+ */
+export async function getActiveMentors(token: string): Promise<MentorItem[]> {
+  const page = await apiFetch<{ mentors?: MentorItem[] }>('/api/cms/v1/mentorship/mentors', {
+    token,
+  });
+  return page.mentors ?? [];
+}
+
 export async function getMentorById(
   mentorId: string | number,
   token: string

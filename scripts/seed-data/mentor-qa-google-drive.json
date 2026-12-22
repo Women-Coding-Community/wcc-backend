@@ -1,0 +1,37 @@
+{
+  "fullName": "QA Mentor Google Drive Image",
+  "position": "QA Mentor (Google Drive profile picture)",
+  "email": "mentor-drive-image@wcc.dev",
+  "slackDisplayName": "@qa-mentor-drive-image",
+  "country": { "countryCode": "GB", "countryName": "United Kingdom" },
+  "city": "London",
+  "companyName": "WCC QA",
+  "memberTypes": ["MENTOR"],
+  "images": [],
+  "network": [],
+  "isWomen": true,
+  "acceptMale": true,
+  "acceptPromotion": false,
+  "pronouns": "she/her",
+  "pronounCategory": "FEMININE",
+  "skills": {
+    "yearsExperience": 8,
+    "areas": [
+      { "technicalArea": "BACKEND", "proficiencyLevel": "EXPERT" },
+      { "technicalArea": "FULLSTACK", "proficiencyLevel": "ADVANCED" }
+    ],
+    "languages": [
+      { "language": "JAVA", "proficiencyLevel": "EXPERT" },
+      { "language": "JAVASCRIPT", "proficiencyLevel": "INTERMEDIATE" }
+    ],
+    "mentorshipFocus": ["Grow from beginner to mid-level", "Grow beyond senior level"]
+  },
+  "spokenLanguages": ["English"],
+  "bio": "QA mentor profile used to verify Google Drive images in the public mentor listing.",
+  "menteeSection": {
+    "idealMentee": "Anyone testing Google Drive profile pictures.",
+    "additional": "QA account — see docs/qa_local_setup.md.",
+    "longTerm": { "numMentee": 2, "hours": 4 },
+    "adHoc": []
+  }
+}

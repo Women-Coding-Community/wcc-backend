@@ -1,0 +1,61 @@
+info:
+  name: Create Page (program)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/program?type=Book Club"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: type
+      value: Book Club
+      type: query
+      description: "Program Type, for example: BOOK_CLUB"
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Create program page content by program type
+
+  `POST /api/platform/v1/program`
+
+  Create program new page with any content type.
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `type` | query | string | yes | Program Type, for example: BOOK_CLUB; Allowed: `Book Club`, `Writing Club`, `Coding Club Python`, `Career Club`, `Speaking Club`, `Machine Learning`, `Cloud and DevOps`, `Interview Preparation`, `CV Clinic`, `Mock Interview`, `Leetcode`, `Mentorship`, `Others`, `Online and in-person Events`, `Tech Talk` |
+
+  ## Request body
+
+  `application/json`: object
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

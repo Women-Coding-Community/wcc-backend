@@ -13,6 +13,18 @@ public class SetupFeedbackFactories {
   private static final String REVIEWER_NAME = "Mentee Reviewer";
   private static final String REVIEWEE_NAME = "Mentor Reviewee";
   private static final String FEEDBACK_TEXT = "This is a test feedback";
+  private static final String MENTOR_DTO_TEXT =
+      "This mentor provided clear, structured guidance throughout the entire mentorship cycle, "
+          + "helped me prepare for senior backend engineering interviews, reviewed my system design "
+          + "work carefully, and gave actionable career advice.";
+  private static final String COMMUNITY_DTO_TEXT =
+      "Great community experience overall! The workshops, study groups, and technical talks are "
+          + "consistently welcoming and practical, and I have learned so much from supportive "
+          + "engineers who genuinely care about helping members grow.";
+  private static final String PROGRAM_DTO_TEXT =
+      "Excellent mentorship program with thoughtful mentor matching, clear monthly milestones, "
+          + "and helpful check-ins that kept our collaboration focused, productive, and rewarding "
+          + "from the kickoff session all the way to completion.";
   private static final Integer RATING = 5;
   private static final Integer YEAR = 2026;
 
@@ -28,7 +40,7 @@ public class SetupFeedbackFactories {
         .mentorshipCycleId(1L)
         .feedbackType(FeedbackType.MENTOR_REVIEW)
         .rating(RATING)
-        .feedbackText(FEEDBACK_TEXT)
+        .feedbackText(MENTOR_DTO_TEXT)
         .year(YEAR)
         .isAnonymous(false)
         .build();
@@ -44,7 +56,7 @@ public class SetupFeedbackFactories {
         .reviewerId(REVIEWER_ID)
         .feedbackType(FeedbackType.COMMUNITY_GENERAL)
         .rating(4)
-        .feedbackText("Great community experience")
+        .feedbackText(COMMUNITY_DTO_TEXT)
         .year(YEAR)
         .isAnonymous(true)
         .build();
@@ -61,7 +73,7 @@ public class SetupFeedbackFactories {
         .mentorshipCycleId(1L)
         .feedbackType(FeedbackType.MENTORSHIP_PROGRAM)
         .rating(5)
-        .feedbackText("Excellent mentorship program")
+        .feedbackText(PROGRAM_DTO_TEXT)
         .year(YEAR)
         .isAnonymous(false)
         .build();

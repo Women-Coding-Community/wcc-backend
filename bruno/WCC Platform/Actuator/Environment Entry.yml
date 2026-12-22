@@ -1,0 +1,46 @@
+info:
+  name: Environment Entry
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{host}}/actuator/env/:toMatch"
+  headers:
+    - name: accept
+      value: "*/*"
+  params:
+    - name: toMatch
+      value: string
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Actuator web endpoint 'env-toMatch'
+
+  `GET /actuator/env/{toMatch}`
+
+  **Access:** public
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `toMatch` | path | string | yes |  |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found |  |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

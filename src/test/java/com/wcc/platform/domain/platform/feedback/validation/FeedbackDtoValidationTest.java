@@ -16,7 +16,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Test class for FeedbackDto validation. */
+@SuppressWarnings("PMD.TooManyMethods")
 class FeedbackDtoValidationTest {
+
+  private static final String VALID_TEXT = "A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH);
 
   private Validator validator;
 
@@ -36,7 +39,7 @@ class FeedbackDtoValidationTest {
             .mentorshipCycleId(1L)
             .feedbackType(FeedbackType.MENTOR_REVIEW)
             .rating(5)
-            .feedbackText("Great mentor")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -53,7 +56,7 @@ class FeedbackDtoValidationTest {
             .mentorshipCycleId(1L)
             .feedbackType(FeedbackType.MENTOR_REVIEW)
             .rating(5)
-            .feedbackText("Great mentor")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -75,7 +78,7 @@ class FeedbackDtoValidationTest {
             .revieweeId(2L)
             .feedbackType(FeedbackType.MENTOR_REVIEW)
             .rating(5)
-            .feedbackText("Great mentor")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -97,7 +100,7 @@ class FeedbackDtoValidationTest {
             .mentorshipCycleId(1L)
             .feedbackType(FeedbackType.MENTORSHIP_PROGRAM)
             .rating(4)
-            .feedbackText("Great program")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(true)
             .build();
 
@@ -113,7 +116,7 @@ class FeedbackDtoValidationTest {
             .reviewerId(1L)
             .feedbackType(FeedbackType.MENTORSHIP_PROGRAM)
             .rating(4)
-            .feedbackText("Great program")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(true)
             .build();
 
@@ -137,7 +140,7 @@ class FeedbackDtoValidationTest {
             .revieweeId(2L)
             .mentorshipCycleId(1L)
             .feedbackType(FeedbackType.MENTOR_REVIEW)
-            .feedbackText("Great mentor")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -157,7 +160,7 @@ class FeedbackDtoValidationTest {
             .reviewerId(1L)
             .mentorshipCycleId(1L)
             .feedbackType(FeedbackType.MENTORSHIP_PROGRAM)
-            .feedbackText("Great program")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(true)
             .build();
 
@@ -178,7 +181,7 @@ class FeedbackDtoValidationTest {
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
             .rating(5)
-            .feedbackText("Amazing community")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -194,7 +197,7 @@ class FeedbackDtoValidationTest {
         FeedbackDto.builder()
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
-            .feedbackText("Amazing community")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .build();
 
@@ -223,7 +226,7 @@ class FeedbackDtoValidationTest {
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
             .rating(6) // Invalid: must be 1-5
-            .feedbackText("Great!")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(true)
             .build();
 
@@ -257,7 +260,7 @@ class FeedbackDtoValidationTest {
         FeedbackDto.builder()
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
-            .feedbackText("Great!")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .year(1999)
             .build();
@@ -274,7 +277,7 @@ class FeedbackDtoValidationTest {
         FeedbackDto.builder()
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
-            .feedbackText("Great!")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .year(2101)
             .build();
@@ -291,7 +294,7 @@ class FeedbackDtoValidationTest {
         FeedbackDto.builder()
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
-            .feedbackText("Great!")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .year(2000)
             .build();
@@ -300,12 +303,141 @@ class FeedbackDtoValidationTest {
         FeedbackDto.builder()
             .reviewerId(1L)
             .feedbackType(FeedbackType.COMMUNITY_GENERAL)
-            .feedbackText("Great!")
+            .feedbackText(VALID_TEXT)
             .isAnonymous(false)
             .year(2100)
             .build();
 
     assertTrue(validator.validate(dtoMin).isEmpty(), "Year 2000 (min boundary) should be valid");
     assertTrue(validator.validate(dtoMax).isEmpty(), "Year 2100 (max boundary) should be valid");
+  }
+
+  @Test
+  @DisplayName(
+      "Given DTO with feedback text shorter than 200 characters, when validating, then fails")
+  void testShortFeedbackTextFails() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText("A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH - 1))
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Feedback shorter than 200 characters should fail");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "feedbackText".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("at least 200 characters")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given DTO with whitespace-padded text under 200 trimmed chars, when validating, then fails")
+  void testWhitespacePaddedShortFeedbackTextFails() {
+    final String padded = "   " + "A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH - 1) + "   ";
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText(padded)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Whitespace-padded short feedback should fail");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "feedbackText".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("at least 200 characters")));
+  }
+
+  @Test
+  @DisplayName("Given DTO with exactly 200 characters feedback text, when validating, then passes")
+  void testExactMinLengthFeedbackTextPasses() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText(VALID_TEXT)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertTrue(violations.isEmpty(), "Feedback with exactly 200 characters should be valid");
+  }
+
+  @Test
+  @DisplayName("Given mentor review where reviewer equals reviewee, when validating, then fails")
+  void testMentorReviewSelfReviewFails() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(2L)
+            .revieweeId(2L)
+            .mentorshipCycleId(1L)
+            .feedbackType(FeedbackType.MENTOR_REVIEW)
+            .rating(5)
+            .feedbackText(VALID_TEXT)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Self-review should fail validation");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "revieweeId".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("cannot be the same")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given Unicode-whitespace-padded text under 200 stripped chars, when validating, then fails")
+  void testUnicodeWhitespacePaddedShortFeedbackTextFails() {
+    final String padded = "\u2003\u2003" + "A".repeat(FeedbackDto.MIN_FEEDBACK_LENGTH - 1);
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText(padded)
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Unicode-whitespace-padded short feedback should fail");
+    assertTrue(
+        violations.stream()
+            .anyMatch(
+                v ->
+                    "feedbackText".equals(v.getPropertyPath().toString())
+                        && v.getMessage().contains("at least 200 characters")));
+  }
+
+  @Test
+  @DisplayName("Given feedback text exceeding max length, when validating, then fails")
+  void testFeedbackTextExceedingMaxLengthFails() {
+    final FeedbackDto dto =
+        FeedbackDto.builder()
+            .reviewerId(1L)
+            .feedbackType(FeedbackType.COMMUNITY_GENERAL)
+            .rating(5)
+            .feedbackText("A".repeat(FeedbackDto.MAX_FEEDBACK_LENGTH + 1))
+            .isAnonymous(false)
+            .build();
+
+    final Set<ConstraintViolation<FeedbackDto>> violations = validator.validate(dto);
+    assertFalse(violations.isEmpty(), "Feedback exceeding max length should fail");
+    assertTrue(
+        violations.stream().anyMatch(v -> "feedbackText".equals(v.getPropertyPath().toString())));
   }
 }

@@ -2,6 +2,7 @@ package com.wcc.platform.repository;
 
 import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.feedback.FeedbackSearchCriteria;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import java.util.List;
 
 /**
@@ -24,6 +25,14 @@ public interface FeedbackRepository extends CrudRepository<Feedback, Long> {
    * @param feedbackId the ID of the feedback to approve
    */
   void approveFeedback(Long feedbackId);
+
+  /**
+   * Update moderation status of feedback by ID.
+   *
+   * @param feedbackId the ID of the feedback
+   * @param status new moderation status
+   */
+  void updateStatus(Long feedbackId, FeedbackStatus status);
 
   /**
    * Set anonymous status of feedback.

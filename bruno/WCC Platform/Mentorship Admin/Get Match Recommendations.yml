@@ -1,0 +1,402 @@
+info:
+  name: Get Match Recommendations
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/admin/mentorship/matches/recommendations"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get suggested mentee matches for unmatched mentors
+
+  `GET /api/platform/v1/admin/mentorship/matches/recommendations`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MentorshipRecommendationResponse |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "matchedMentors": [
+      {
+        "mentees": [
+          {
+            "applicationStatus": "pending",
+            "mentee": {
+              "availableHsMonth": 1,
+              "bio": "string",
+              "country": {
+                "countryCode": "string",
+                "countryName": "string"
+              },
+              "email": "user@example.com",
+              "fullName": "string",
+              "memberTypes": [
+                "DIRECTOR"
+              ],
+              "position": "string",
+              "skills": {
+                "areas": [
+                  {
+                    "proficiencyLevel": "ADVANCED",
+                    "technicalArea": "BACKEND"
+                  }
+                ],
+                "mentorshipFocus": [
+                  "SWITCH_CAREER_TO_IT"
+                ],
+                "yearsExperience": 1,
+                "languages": [
+                  {
+                    "language": "C_LANGUAGE",
+                    "proficiencyLevel": "ADVANCED"
+                  }
+                ]
+              },
+              "slackDisplayName": "string",
+              "spokenLanguages": [
+                "string"
+              ],
+              "city": "string",
+              "companyName": "string",
+              "id": 1,
+              "images": [
+                {
+                  "alt": "string",
+                  "path": "string",
+                  "type": "DESKTOP"
+                }
+              ],
+              "isWomen": true,
+              "network": [
+                {
+                  "link": "string",
+                  "type": "default_link"
+                }
+              ],
+              "profileStatus": "ACTIVE",
+              "pronounCategory": "Feminine",
+              "pronouns": "string"
+            },
+            "score": 1
+          }
+        ],
+        "mentor": {
+          "bio": "string",
+          "country": {
+            "countryCode": "string",
+            "countryName": "string"
+          },
+          "email": "user@example.com",
+          "fullName": "string",
+          "memberTypes": [
+            "DIRECTOR"
+          ],
+          "menteeSection": {
+            "idealMentee": "string",
+            "adHoc": [
+              {
+                "hours": 1,
+                "month": "JANUARY"
+              }
+            ],
+            "additional": "string",
+            "longTerm": {
+              "hours": 2,
+              "numMentee": 1
+            }
+          },
+          "position": "string",
+          "profileStatus": "ACTIVE",
+          "skills": {
+            "areas": [
+              {
+                "proficiencyLevel": "ADVANCED",
+                "technicalArea": "BACKEND"
+              }
+            ],
+            "mentorshipFocus": [
+              "SWITCH_CAREER_TO_IT"
+            ],
+            "yearsExperience": 1,
+            "languages": [
+              {
+                "language": "C_LANGUAGE",
+                "proficiencyLevel": "ADVANCED"
+              }
+            ]
+          },
+          "slackDisplayName": "string",
+          "acceptMale": true,
+          "acceptPromotion": true,
+          "calendlyLink": "string",
+          "city": "string",
+          "companyName": "string",
+          "feedbackSection": {
+            "feedbacks": [
+              {
+                "feedback": "string",
+                "name": "string",
+                "date": "string",
+                "memberType": "DIRECTOR",
+                "rating": "string",
+                "type": "string",
+                "year": "string"
+              }
+            ],
+            "title": "string"
+          },
+          "id": 1,
+          "images": [
+            {
+              "alt": "string",
+              "path": "string",
+              "type": "DESKTOP"
+            }
+          ],
+          "isWomen": true,
+          "meetingLink": "string",
+          "network": [
+            {
+              "link": "string",
+              "type": "default_link"
+            }
+          ],
+          "pronounCategory": "Feminine",
+          "pronouns": "string",
+          "resources": {
+            "books": [
+              "string"
+            ],
+            "id": "string",
+            "links": [
+              {
+                "uri": "string",
+                "label": "string",
+                "title": "string"
+              }
+            ],
+            "resources": [
+              {
+                "contentType": "string",
+                "createdAt": "2026-01-31T10:00:00Z",
+                "description": "string",
+                "driveFileId": "string",
+                "driveFileLink": "string",
+                "fileName": "string",
+                "id": "00000000-0000-0000-0000-000000000001",
+                "name": "string",
+                "resourceType": "PROFILE_PICTURE",
+                "size": 1,
+                "updatedAt": "2026-01-31T10:00:00Z"
+              }
+            ]
+          },
+          "spokenLanguages": [
+            "string"
+          ]
+        }
+      }
+    ],
+    "notMatchedMentees": [
+      {
+        "availableHsMonth": 1,
+        "bio": "string",
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "memberTypes": [
+          "DIRECTOR"
+        ],
+        "position": "string",
+        "skills": {
+          "areas": [
+            {
+              "proficiencyLevel": "ADVANCED",
+              "technicalArea": "BACKEND"
+            }
+          ],
+          "mentorshipFocus": [
+            "SWITCH_CAREER_TO_IT"
+          ],
+          "yearsExperience": 1,
+          "languages": [
+            {
+              "language": "C_LANGUAGE",
+              "proficiencyLevel": "ADVANCED"
+            }
+          ]
+        },
+        "slackDisplayName": "string",
+        "spokenLanguages": [
+          "string"
+        ],
+        "city": "string",
+        "companyName": "string",
+        "id": 1,
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "profileStatus": "ACTIVE",
+        "pronounCategory": "Feminine",
+        "pronouns": "string"
+      }
+    ],
+    "notMatchedMentors": [
+      {
+        "bio": "string",
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "memberTypes": [
+          "DIRECTOR"
+        ],
+        "menteeSection": {
+          "idealMentee": "string",
+          "adHoc": [
+            {
+              "hours": 1,
+              "month": "JANUARY"
+            }
+          ],
+          "additional": "string",
+          "longTerm": {
+            "hours": 2,
+            "numMentee": 1
+          }
+        },
+        "position": "string",
+        "profileStatus": "ACTIVE",
+        "skills": {
+          "areas": [
+            {
+              "proficiencyLevel": "ADVANCED",
+              "technicalArea": "BACKEND"
+            }
+          ],
+          "mentorshipFocus": [
+            "SWITCH_CAREER_TO_IT"
+          ],
+          "yearsExperience": 1,
+          "languages": [
+            {
+              "language": "C_LANGUAGE",
+              "proficiencyLevel": "ADVANCED"
+            }
+          ]
+        },
+        "slackDisplayName": "string",
+        "acceptMale": true,
+        "acceptPromotion": true,
+        "calendlyLink": "string",
+        "city": "string",
+        "companyName": "string",
+        "feedbackSection": {
+          "feedbacks": [
+            {
+              "feedback": "string",
+              "name": "string",
+              "date": "string",
+              "memberType": "DIRECTOR",
+              "rating": "string",
+              "type": "string",
+              "year": "string"
+            }
+          ],
+          "title": "string"
+        },
+        "id": 1,
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "meetingLink": "string",
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "pronounCategory": "Feminine",
+        "pronouns": "string",
+        "resources": {
+          "books": [
+            "string"
+          ],
+          "id": "string",
+          "links": [
+            {
+              "uri": "string",
+              "label": "string",
+              "title": "string"
+            }
+          ],
+          "resources": [
+            {
+              "contentType": "string",
+              "createdAt": "2026-01-31T10:00:00Z",
+              "description": "string",
+              "driveFileId": "string",
+              "driveFileLink": "string",
+              "fileName": "string",
+              "id": "00000000-0000-0000-0000-000000000001",
+              "name": "string",
+              "resourceType": "PROFILE_PICTURE",
+              "size": 1,
+              "updatedAt": "2026-01-31T10:00:00Z"
+            }
+          ]
+        },
+        "spokenLanguages": [
+          "string"
+        ]
+      }
+    ]
+  }
+  ```

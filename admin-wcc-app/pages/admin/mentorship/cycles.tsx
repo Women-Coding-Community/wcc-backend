@@ -26,7 +26,7 @@ import NewCycleDialog from '@/components/mentorship/NewCycleDialog';
 import { useAuth } from '@/components/AuthProvider';
 import { getErrorMessage } from '@/lib/api';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
-import { CYCLE_STATUSES } from '@/lib/cycleStatuses';
+import { CYCLE_STATUSES, cycleName } from '@/lib/cycleStatuses';
 import Router from 'next/router';
 import { getCycles, updateCycleStatus } from '@/services/mentorshipService';
 import { CycleStatus, MentorshipCycle } from '@/types/mentorship';
@@ -45,11 +45,6 @@ const STATUS_STYLES: Record<CycleStatus, Pick<ChipProps, 'color' | 'variant'>> =
 
 function statusDescription(value: CycleStatus): string {
   return CYCLE_STATUSES.find((status) => status.value === value)?.description ?? '';
-}
-
-function cycleName(cycle: MentorshipCycle): string {
-  const month = cycle.cycleMonth.charAt(0) + cycle.cycleMonth.slice(1).toLowerCase();
-  return `${month} ${cycle.cycleYear}`;
 }
 
 function formatDate(date: string): string {

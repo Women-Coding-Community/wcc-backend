@@ -1,0 +1,116 @@
+info:
+  name: Get All Feedback
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{host}}/api/platform/v1/feedback"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: reviewerId
+      value: "1"
+      type: query
+      description: Reviewer ID
+      disabled: true
+    - name: revieweeId
+      value: "1"
+      type: query
+      description: Reviewee ID
+      disabled: true
+    - name: mentorshipCycleId
+      value: "1"
+      type: query
+      description: Mentorship Cycle ID
+      disabled: true
+    - name: feedbackType
+      value: MENTOR_REVIEW
+      type: query
+      description: Feedback Type
+      disabled: true
+    - name: year
+      value: "2000"
+      type: query
+      description: Year
+      disabled: true
+    - name: isAnonymous
+      value: "true"
+      type: query
+      description: Anonymous status
+      disabled: true
+    - name: isApproved
+      value: "true"
+      type: query
+      description: Approved status
+      disabled: true
+    - name: status
+      value: PENDING
+      type: query
+      description: Moderation status
+      disabled: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get all feedback with optional filters
+
+  `GET /api/platform/v1/feedback`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `reviewerId` | query | integer (int64) | no | Reviewer ID |
+  | `revieweeId` | query | integer (int64) | no | Reviewee ID |
+  | `mentorshipCycleId` | query | integer (int64) | no | Mentorship Cycle ID |
+  | `feedbackType` | query | string | no | Feedback Type; Allowed: `MENTOR_REVIEW`, `COMMUNITY_GENERAL`, `MENTORSHIP_PROGRAM` |
+  | `year` | query | integer (int32) | no | Year; min `2000`; max `2100` |
+  | `isAnonymous` | query | boolean | no | Anonymous status |
+  | `isApproved` | query | boolean | no | Approved status |
+  | `status` | query | string | no | Moderation status; Allowed: `PENDING`, `APPROVED`, `NOT_PUBLISHED` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Feedback[] |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  [
+    {
+      "feedbackText": "string",
+      "feedbackType": "MENTOR_REVIEW",
+      "reviewerId": 1,
+      "createdAt": "2026-01-31T10:00:00Z",
+      "id": 1,
+      "isAnonymous": true,
+      "isApproved": true,
+      "mentorshipCycleId": 1,
+      "rating": 1,
+      "revieweeId": 1,
+      "revieweeName": "string",
+      "reviewerName": "string",
+      "status": "PENDING",
+      "updatedAt": "2026-01-31T10:00:00Z",
+      "year": 2000
+    }
+  ]
+  ```

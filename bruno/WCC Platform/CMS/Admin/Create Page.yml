@@ -1,0 +1,146 @@
+info:
+  name: Create Page
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/page?pageType=EVENTS"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: pageType
+      value: EVENTS
+      type: query
+      description: "Page Type, for example: ABOUT_US"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "page:EVENTS",
+        "metadata": {
+          "pagination": {
+            "totalItems": 2,
+            "totalPages": 1,
+            "currentPage": 1,
+            "pageSize": 10
+          }
+        },
+        "heroSection": {
+          "title": "Online and In-Person Events",
+          "images": [
+            {
+              "path": "https://cloudprovider.com/image.png",
+              "alt": "There is a group of women showing WCC logo",
+              "type": "desktop"
+            }
+          ]
+        },
+        "section": {
+          "description": "Join the Women Coding Community for events and meetups that enhance your skills, deepen your knowledge, and expand your professional network.\n\nOur events include webinars, hands-on workshops, study groups, panel discussions, and keynotes with industry experts. Whether online or in-person, these gatherings offer valuable opportunities to share insights, learn collaboratively, and stay updated on the latest trends. Connect, grow, and thrive with fellow members in a supportive environment."
+        },
+        "contact": {
+          "title": "Contact us",
+          "links": [
+            {
+              "type": "email",
+              "link": "london@womencodingcommunity.com"
+            },
+            {
+              "type": "slack",
+              "link": "https://join.slack.com/t/womencodingcommunity/shared_invite/zt-2hpjwpx7l-rgceYBIWp6pCiwc0hVsX8A"
+            }
+          ]
+        },
+        "data": {
+          "items": [
+            {
+              "title": "Book Club: Foundations for Keeping AI Responsible",
+              "description": "Join us for Book Club: Foundations for Keeping AI Responsible.",
+              "eventType": "ONLINE_MEETUP",
+              "startDate": "Mon, Jan 25, 2027, 7:00 PM GMT",
+              "endDate": "Mon, Jan 25, 2027, 8:00 PM GMT",
+              "topics": "Book Club",
+              "images": [
+                {
+                  "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/h0/4852d3df-575b-42e5-b7ca-c60ada15e9f1.png",
+                  "alt": "WCC event image",
+                  "type": "desktop"
+                }
+              ],
+              "hostProfile": {
+                "label": "Women Coding Community & 3 others"
+              },
+              "eventLink": {
+                "label": "View event",
+                "uri": "https://luma.com/lb11er6l"
+              }
+            },
+            {
+              "title": "🎄 Christmas Coding Challenge 2026: Kick-Off Call",
+              "description": "Join us for 🎄 Christmas Coding Challenge 2026: Kick-Off Call.",
+              "eventType": "ONLINE_MEETUP",
+              "startDate": "Mon, Nov 30, 2026, 8:00 PM GMT",
+              "endDate": "Mon, Nov 30, 2026, 9:00 PM GMT",
+              "topics": "Tech Talk",
+              "images": [
+                {
+                  "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/p3/f57118cb-40b4-464d-bfcb-e863c25375f7.png",
+                  "alt": "WCC event image",
+                  "type": "desktop"
+                }
+              ],
+              "hostProfile": {
+                "label": "Adriana Zencke, Sonali Goel and Sophia Sussa"
+              },
+              "eventLink": {
+                "label": "Watch recording",
+                "uri": "https://youtu.be/auKT-lky9g0"
+              }
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Create page content by page type
+
+  `POST /api/platform/v1/page`
+
+  Create new page with any content type.
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `pageType` | query | string | yes | Page Type, for example: ABOUT_US; Allowed: `FOOTER`, `LANDING_PAGE`, `MENTORSHIP`, `MENTORS`, `MENTORSHIP_FAQ`, `MENTORSHIP_CONDUCT`, `MENTORSHIP_RESOURCES`, `TIMELINE_LONG_TERM`, `TIMELINE_AD_HOC`, `STUDY_GROUPS`, `EVENTS`, `EVENT_FILTERS`, `CELEBRATE_HER`, `ABOUT_US`, `TEAM`, `COLLABORATOR`, `CODE_OF_CONDUCT`, `PARTNERS`, `PROGRAMMES`, `VOLUNTEER` |
+
+  ## Request body
+
+  `application/json`: object
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

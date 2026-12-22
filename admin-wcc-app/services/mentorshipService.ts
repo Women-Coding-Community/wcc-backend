@@ -8,6 +8,7 @@ import {
 } from '@/types/mentorship';
 
 const MENTORSHIP_ADMIN_PATH = '/api/platform/v1/admin/mentorship';
+const MENTORSHIP_PATH = '/api/platform/v1/mentorship';
 const MENTEES_PATH = '/api/platform/v1/mentees';
 
 export async function getMentorshipRecommendations(
@@ -61,6 +62,14 @@ export async function createManualMatch(
 
 export async function getCycles(year: number, token: string): Promise<MentorshipCycle[]> {
   return apiFetch<MentorshipCycle[]>(`${MENTORSHIP_ADMIN_PATH}/cycles/all?year=${year}`, { token });
+}
+
+/**
+ * Fetches every cycle that is not draft or cancelled. Unlike {@link getCycles}, any signed-in user
+ * can call it.
+ */
+export async function getPublishedCycles(token: string): Promise<MentorshipCycle[]> {
+  return apiFetch<MentorshipCycle[]>(`${MENTORSHIP_PATH}/cycles`, { token });
 }
 
 export async function createCycle(

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -215,6 +216,7 @@ class FeedbackTest {
             2026,
             true,
             false,
+            FeedbackStatus.PENDING,
             now,
             now);
 
@@ -230,6 +232,7 @@ class FeedbackTest {
     assertEquals(2026, fullFeedback.getYear());
     assertTrue(fullFeedback.getIsAnonymous());
     assertFalse(fullFeedback.getIsApproved());
+    assertEquals(FeedbackStatus.PENDING, fullFeedback.getStatus());
     assertEquals(now, fullFeedback.getCreatedAt());
     assertEquals(now, fullFeedback.getUpdatedAt());
   }

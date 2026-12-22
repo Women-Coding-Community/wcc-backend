@@ -1,0 +1,74 @@
+info:
+  name: Approve Application
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/mentees/applications/:applicationId/approve"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: applicationId
+      value: "1"
+      type: path
+      description: Application ID
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Admin approves mentee application
+
+  `PATCH /api/platform/v1/mentees/applications/{applicationId}/approve`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `applicationId` | path | integer (int64) | yes | Application ID |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | MenteeApplication |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "cycleId": 1,
+    "menteeId": 1,
+    "status": "pending",
+    "applicationId": 1,
+    "applicationMessage": "string",
+    "appliedAt": "2026-01-31T10:00:00Z",
+    "createdAt": "2026-01-31T10:00:00Z",
+    "daysSinceApplied": 1,
+    "matched": true,
+    "matchedAt": "2026-01-31T10:00:00Z",
+    "mentorId": 1,
+    "mentorResponse": "string",
+    "priorityOrder": 1,
+    "reviewed": true,
+    "reviewedAt": "2026-01-31T10:00:00Z",
+    "updatedAt": "2026-01-31T10:00:00Z",
+    "whyMentor": "string"
+  }
+  ```

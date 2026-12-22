@@ -2,7 +2,9 @@ package com.wcc.platform.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -49,12 +51,16 @@ class MentorshipServiceFilteringTest {
   @Mock private MemberProfilePictureRepository profilePicRepo;
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipNotificationService notificationService;
+  @Mock private MentorFeedbackService mentorFeedbackService;
   private MentorshipService service;
   private Mentor mentor1;
   private MentorsPage mentorsPage;
 
   @BeforeEach
   void setUp() {
+    lenient()
+        .when(mentorFeedbackService.enrichMentors(any()))
+        .thenAnswer(inv -> inv.getArgument(0));
     service =
         spy(
             new MentorshipService(
@@ -63,7 +69,8 @@ class MentorshipServiceFilteringTest {
                 cycleRepository,
                 userProvisionService,
                 profilePicRepo,
-                notificationService));
+                notificationService,
+                mentorFeedbackService));
     var cycle =
         MentorshipCycleEntity.builder()
             .mentorshipType(MentorshipType.AD_HOC)

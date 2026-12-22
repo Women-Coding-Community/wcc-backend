@@ -1,0 +1,287 @@
+info:
+  name: Update Page
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{host}}/api/platform/v1/page?pageType=LANDING_PAGE"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: pageType
+      value: LANDING_PAGE
+      type: query
+      description: "Page Type, for example: ABOUT_US"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "page:LANDING_PAGE",
+        "heroSection": {
+          "title": "Women Coding Community",
+          "subtitle": "Empowering Women in Their Tech Careers",
+          "images": [
+            {
+              "path": "https://drive.google.com/uc?id=1rzQtZnlyPHxdWHI6lS8bd0UeMkJnh7HF&export=download",
+              "alt": "There are two women talking during a productive mentoring session",
+              "type": "desktop"
+            }
+          ],
+          "customStyle": {
+            "backgroundColour": {
+              "color": "primary",
+              "shade": {
+                "name": "light",
+                "value": 90
+              }
+            }
+          }
+        },
+        "fullBannerSection": {
+          "title": "Become a Mentor",
+          "description": "Ready to empower and be empowered in tech? Become a mentor! Expand your network, give back, share expertise, and discover new perspectives.\n",
+          "link": {
+            "label": "Join as a mentor",
+            "uri": "/mentorship/mentor-registration"
+          },
+          "images": [
+            {
+              "path": "https://drive.google.com/uc?id=1efbBcw8yaASbSx3pgqcj06tIN-P2Wf55&export=download",
+              "alt": "There are two women talking during a productive mentoring session",
+              "type": "desktop"
+            }
+          ]
+        },
+        "programmes": {
+          "title": "Opportunities and Programmes",
+          "description": "Join our community and unlock endless opportunities. Network, find mentors, and access leadership programs. Whether you're aiming to enhance your skills, grow your professional network, or advance your career, we have what you need. We offer a wide range of opportunities to help you achieve your goals.",
+          "items": [
+            {
+              "name": "Mentorship",
+              "link": {
+                "label": "mentorship link",
+                "uri": "/mentorship"
+              },
+              "icon": "diversity_2"
+            },
+            {
+              "name": "Online and in-person Events",
+              "link": {
+                "label": "events",
+                "uri": "/events"
+              },
+              "icon": "calendar_month"
+            },
+            {
+              "name": "Book Club",
+              "link": {
+                "uri": "/programmes/book-club"
+              },
+              "icon": "book_2"
+            },
+            {
+              "name": "CV Clinic",
+              "link": {
+                "uri": "/programmes/cv-clinic"
+              },
+              "icon": "work"
+            },
+            {
+              "name": "Mock interview",
+              "link": {
+                "uri": "/programmes/interviews"
+              },
+              "icon": "group"
+            },
+            {
+              "name": "Leetcode",
+              "link": {
+                "uri": "/programmes/leetcode"
+              },
+              "icon": "code_blocks"
+            }
+          ]
+        },
+        "announcements": {
+          "title": "Announcements",
+          "items": [
+            {
+              "title": "Book Club: The Pragmatic Programmer",
+              "description": "Join us for a discussion of this essential guide to writing clear and maintainable code!",
+              "eventType": "IN_PERSON",
+              "startDate": "Thu, May 30, 2024, 8:00 PM CEST",
+              "endDate": "Thu, May 30, 2024, 9:30 PM CEST",
+              "topics": "Book Club",
+              "images": [
+                {
+                  "path": "https://secure.meetupstatic.com/photos/event/7/d/a/6/600_520892166.webp",
+                  "alt": "Pragmatic programmer book cover",
+                  "type": "desktop"
+                }
+              ],
+              "speakerProfile": {
+                "label": "Jane Doe Profile",
+                "uri": "https://linkedin"
+              },
+              "hostProfile": {
+                "label": "Host Profile",
+                "uri": "https://linkedin.host"
+              },
+              "eventLink": {
+                "label": "Go to Meetup Event",
+                "uri": "https://meetup.com/event1"
+              }
+            }
+          ]
+        },
+        "events": {
+          "title": "Events",
+          "link": {
+            "label": "View all events",
+            "uri": "/events"
+          },
+          "items": [
+            {
+              "title": "Book Club: Foundations for Keeping AI Responsible",
+              "description": "Join us for Book Club: Foundations for Keeping AI Responsible.",
+              "eventType": "ONLINE_MEETUP",
+              "startDate": "Mon, Jan 25, 2027, 7:00 PM GMT",
+              "endDate": "Mon, Jan 25, 2027, 8:00 PM GMT",
+              "topics": "Book Club",
+              "images": [
+                {
+                  "path": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/h0/4852d3df-575b-42e5-b7ca-c60ada15e9f1.png",
+                  "alt": "Book Club",
+                  "type": "desktop"
+                }
+              ],
+              "speakerProfile": {
+                "label": "Madhura Chaganty",
+                "uri": "https://www.linkedin.com/in/madhurachaganty"
+              },
+              "hostProfile": {
+                "label": "Silke Nodwell, Prabha Venkatesh"
+              },
+              "eventLink": {
+                "label": "View event",
+                "uri": "https://luma.com/lb11er6l"
+              }
+            },
+            {
+              "title": "Coding Club with Women Coding Community",
+              "description": "We are excited to announce our next Coding Club session as a part of Women Coding Community!",
+              "eventType": "ONLINE_MEETUP",
+              "startDate": "Sun, Jun 30, 2024, 8:00 PM CEST",
+              "endDate": "Sun, Jun 30, 2024, 9:30 PM CEST",
+              "topics": "Tech Talk",
+              "images": [
+                {
+                  "path": "https://secure.meetupstatic.com/photos/event/1/7/b/a/600_522666074.webp?w=750",
+                  "alt": "Event banner with events details",
+                  "type": "desktop"
+                }
+              ],
+              "speakerProfile": {
+                "label": "Nonna Shakhova",
+                "uri": "https://www.linkedin.com/in/nonna-shakhova"
+              },
+              "hostProfile": {
+                "label": "Irina Kamalova",
+                "uri": "https://linkedin.com/in/irina-kamalova"
+              },
+              "eventLink": {
+                "label": "View Event",
+                "uri": "https://www.meetup.com/women-coding-community/events/302579035/"
+              }
+            }
+          ]
+        },
+        "feedbackSection": {
+          "title": "What do our community members and supporters say about the WCC?",
+          "feedbacks": [
+            {
+              "name": "Lucy Mentor",
+              "feedback": "It is great to be able to share my experience as a newbie in Tech with someone that has more years and experience in the industry. It has definitely made me feel more comfortable with been a completely beginner again and confident that, if a put the hours in, one day it will be pay off.",
+              "memberType": "Mentor",
+              "year": 2024
+            },
+            {
+              "name": "Ana Mentee",
+              "feedback": "I am exciting with this mentorship program. This is really help me to pursue my goals. I got encouragement, insights, knowledge from my mentor that makes me back on the track and focus to what I have now, upgrade it, then reach out my goals.",
+              "memberType": "Mentee",
+              "year": 2024
+            },
+            {
+              "name": "Jane from SurrealDB",
+              "feedback": "Add text ...",
+              "memberType": "Partner",
+              "year": 2025
+            },
+            {
+              "name": "JetBrains",
+              "feedback": "Add text ...",
+              "memberType": "Partner",
+              "year": 2025
+            }
+          ]
+        },
+        "volunteerSection": {
+          "title": "Do you want to volunteer with us?",
+          "description": "Empowering women in their tech careers through education, mentorship, community building, and career services is our mission. We provide workshops and events, connect members with industry mentors, foster a supportive community through meetups and conferences, and raise awareness for more inclusive industry practices.",
+          "link": {
+            "title": "Learn more about volunteering",
+            "uri": "/about-us/volunteer"
+          },
+          "images": [
+            {
+              "path": "https://drive.google.com/uc?id=1fWzte4q2adiMf7MFAjMRlNDbccZVs7iL&export=download",
+              "alt": "There are two women talking during a productive mentoring session",
+              "type": "desktop"
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update page content by page type
+
+  `PUT /api/platform/v1/page`
+
+  Update the content of existent page.
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `pageType` | query | string | yes | Page Type, for example: ABOUT_US; Allowed: `FOOTER`, `LANDING_PAGE`, `MENTORSHIP`, `MENTORS`, `MENTORSHIP_FAQ`, `MENTORSHIP_CONDUCT`, `MENTORSHIP_RESOURCES`, `TIMELINE_LONG_TERM`, `TIMELINE_AD_HOC`, `STUDY_GROUPS`, `EVENTS`, `EVENT_FILTERS`, `CELEBRATE_HER`, `ABOUT_US`, `TEAM`, `COLLABORATOR`, `CODE_OF_CONDUCT`, `PARTNERS`, `PROGRAMMES`, `VOLUNTEER` |
+
+  ## Request body
+
+  `application/json`: object
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | object |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

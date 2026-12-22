@@ -8,20 +8,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorsPage;
+import com.wcc.platform.domain.platform.feedback.Feedback;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
+import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.Mentor;
+import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
+import com.wcc.platform.domain.platform.mentorship.MentorshipType;
+import com.wcc.platform.domain.platform.type.FeedbackType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
+import com.wcc.platform.repository.FeedbackRepository;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.MentorRepository;
+import com.wcc.platform.repository.MentorshipCycleRepository;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.repository.ResourceRepository;
 import com.wcc.platform.repository.postgres.DefaultDatabaseSetup;
 import com.wcc.platform.service.MentorshipService;
 import com.wcc.platform.service.PageService;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.Year;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +56,8 @@ class MentorshipServiceIntegrationTest extends DefaultDatabaseSetup {
   @Autowired private PageRepository pageRepository;
   @Autowired private ResourceRepository resourceRepository;
   @Autowired private MemberProfilePictureRepository profilePicRepository;
+  @Autowired private FeedbackRepository feedbackRepository;
+  @Autowired private MentorshipCycleRepository cycleRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
 
   private Mentor setupMentor;
@@ -117,9 +129,9 @@ class MentorshipServiceIntegrationTest extends DefaultDatabaseSetup {
             .orElseThrow();
 
     assertThat(mentorWithPicture.getImages()).hasSize(1);
-    assertThat(mentorWithPicture.getImages().get(0).path())
-        .isEqualTo(createdResource.getDriveFileLink());
-    assertThat(mentorWithPicture.getImages().get(0).type()).isEqualTo(ImageType.DESKTOP);
+    assertThat(mentorWithPicture.getImages().getFirst().path())
+        .isEqualTo("https://drive.google.com/thumbnail?id=integration-test-file&sz=w400");
+    assertThat(mentorWithPicture.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
 
     profilePicRepository.deleteByMemberId(createdMentor.getId());
     resourceRepository.deleteById(createdResource.getId());
@@ -305,6 +317,120 @@ class MentorshipServiceIntegrationTest extends DefaultDatabaseSetup {
             m -> assertThat(m.getProfileStatus()).isEqualTo(ProfileStatus.DISABLED));
 
     cleanupMentor(createdMentor);
+  }
+
+  @Test
+  @DisplayName(
+      "Given active mentor with approved and pending reviews in database, when getMentorsPage is"
+          + " called, then only approved reviews with rating and anonymity rules are returned")
+  void shouldReturnApprovedMentorFeedbackOnMentorsPage() {
+    var mentor = createMentorTestWithoutImages(10L, "mentor with reviews", "reviews@domain.com");
+    cleanupMentor(mentor);
+    var createdMentor = repository.create(mentor);
+    repository.updateProfileStatus(createdMentor.getId(), ProfileStatus.ACTIVE);
+
+    memberRepository.deleteByEmail("reviewer@domain.com");
+    var reviewer =
+        memberRepository.create(
+            Member.builder()
+                .fullName("Jane Mentee")
+                .email("reviewer@domain.com")
+                .position("Developer")
+                .slackDisplayName("@jane")
+                .country(new com.wcc.platform.domain.cms.attributes.Country("GB", "United Kingdom"))
+                .city("London")
+                .companyName("Tech Co")
+                .memberTypes(List.of(MemberType.MENTEE))
+                .images(List.of())
+                .network(List.of())
+                .build());
+
+    var cycle =
+        cycleRepository
+            .findByYearAndTypeAndMonth(Year.of(2026), MentorshipType.AD_HOC, Month.OCTOBER)
+            .orElseGet(
+                () ->
+                    cycleRepository.create(
+                        MentorshipCycleEntity.builder()
+                            .cycleYear(Year.of(2026))
+                            .mentorshipType(MentorshipType.AD_HOC)
+                            .cycleMonth(Month.OCTOBER)
+                            .registrationStartDate(LocalDate.of(2026, 9, 1))
+                            .registrationEndDate(LocalDate.of(2026, 9, 15))
+                            .cycleStartDate(LocalDate.of(2026, 10, 1))
+                            .cycleEndDate(LocalDate.of(2026, 10, 31))
+                            .status(CycleStatus.COMPLETED)
+                            .maxMenteesPerMentor(2)
+                            .description("Feedback integration cycle")
+                            .build()));
+
+    var approvedNamed =
+        feedbackRepository.create(
+            Feedback.builder()
+                .reviewerId(reviewer.getId())
+                .revieweeId(createdMentor.getId())
+                .mentorshipCycleId(cycle.getCycleId())
+                .feedbackType(FeedbackType.MENTOR_REVIEW)
+                .rating(5)
+                .feedbackText("Very clear and encouraging mentor.")
+                .year(2026)
+                .isAnonymous(false)
+                .isApproved(true)
+                .build());
+
+    var approvedAnon =
+        feedbackRepository.create(
+            Feedback.builder()
+                .reviewerId(reviewer.getId())
+                .revieweeId(createdMentor.getId())
+                .mentorshipCycleId(cycle.getCycleId())
+                .feedbackType(FeedbackType.MENTOR_REVIEW)
+                .rating(4)
+                .feedbackText("Great architecture advice.")
+                .year(2025)
+                .isAnonymous(true)
+                .isApproved(true)
+                .build());
+
+    var pendingReview =
+        feedbackRepository.create(
+            Feedback.builder()
+                .reviewerId(reviewer.getId())
+                .revieweeId(createdMentor.getId())
+                .mentorshipCycleId(cycle.getCycleId())
+                .feedbackType(FeedbackType.MENTOR_REVIEW)
+                .rating(2)
+                .feedbackText("Should not appear publicly yet.")
+                .year(2026)
+                .isAnonymous(false)
+                .isApproved(false)
+                .build());
+
+    try {
+      var mentorsPage = service.getMentorsPage(page);
+      var returnedMentor =
+          mentorsPage.mentors().stream()
+              .filter(item -> item.getId().equals(createdMentor.getId()))
+              .findFirst()
+              .orElseThrow();
+
+      assertThat(returnedMentor.getFeedbackSection()).isNotNull();
+      assertThat(returnedMentor.getFeedbackSection().feedbacks()).hasSize(2);
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(0).name())
+          .isEqualTo("Jane Mentee");
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(0).rating()).isEqualTo("5");
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(0).type()).isEqualTo("Ad-Hoc");
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(1).name())
+          .isEqualTo("Anonymous");
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(1).rating()).isEqualTo("4");
+      assertThat(returnedMentor.getFeedbackSection().feedbacks().get(1).date()).isEqualTo("2025");
+    } finally {
+      feedbackRepository.deleteById(approvedNamed.getId());
+      feedbackRepository.deleteById(approvedAnon.getId());
+      feedbackRepository.deleteById(pendingReview.getId());
+      memberRepository.deleteById(reviewer.getId());
+      cleanupMentor(createdMentor);
+    }
   }
 
   private void cleanupMentor(final Mentor mentor) {

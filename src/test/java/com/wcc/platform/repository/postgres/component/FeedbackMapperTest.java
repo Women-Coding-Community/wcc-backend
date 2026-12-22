@@ -14,6 +14,7 @@ import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.C
 import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_REVIEWEE_NAME;
 import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_REVIEWER_ID;
 import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_REVIEWER_NAME;
+import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_STATUS;
 import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_UPDATED_AT;
 import static com.wcc.platform.repository.postgres.constants.FeedbackConstants.COL_YEAR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.wcc.platform.domain.platform.feedback.Feedback;
+import com.wcc.platform.domain.platform.type.FeedbackStatus;
 import com.wcc.platform.domain.platform.type.FeedbackType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -175,7 +177,18 @@ class FeedbackMapperTest {
             .build();
 
     when(jdbc.queryForObject(
-            INSERT_SQL, Long.class, 1L, 2L, 5L, 1, 5, "Excellent mentor!", 2026, true, false))
+            INSERT_SQL,
+            Long.class,
+            1L,
+            2L,
+            5L,
+            1,
+            5,
+            "Excellent mentor!",
+            2026,
+            true,
+            false,
+            "PENDING"))
         .thenReturn(100L);
 
     Long feedbackId = feedbackMapper.addFeedback(feedback);
@@ -183,7 +196,18 @@ class FeedbackMapperTest {
     assertEquals(100L, feedbackId);
     verify(jdbc)
         .queryForObject(
-            INSERT_SQL, Long.class, 1L, 2L, 5L, 1, 5, "Excellent mentor!", 2026, true, false);
+            INSERT_SQL,
+            Long.class,
+            1L,
+            2L,
+            5L,
+            1,
+            5,
+            "Excellent mentor!",
+            2026,
+            true,
+            false,
+            "PENDING");
   }
 
   @Test
@@ -200,7 +224,18 @@ class FeedbackMapperTest {
             .build();
 
     when(jdbc.queryForObject(
-            INSERT_SQL, Long.class, 1L, null, null, 2, null, "Great community!", null, false, true))
+            INSERT_SQL,
+            Long.class,
+            1L,
+            null,
+            null,
+            2,
+            null,
+            "Great community!",
+            null,
+            false,
+            true,
+            "APPROVED"))
         .thenReturn(200L);
 
     Long feedbackId = feedbackMapper.addFeedback(feedback);
@@ -208,7 +243,18 @@ class FeedbackMapperTest {
     assertEquals(200L, feedbackId);
     verify(jdbc)
         .queryForObject(
-            INSERT_SQL, Long.class, 1L, null, null, 2, null, "Great community!", null, false, true);
+            INSERT_SQL,
+            Long.class,
+            1L,
+            null,
+            null,
+            2,
+            null,
+            "Great community!",
+            null,
+            false,
+            true,
+            "APPROVED");
   }
 
   @Test
@@ -232,7 +278,18 @@ class FeedbackMapperTest {
 
     verify(jdbc)
         .update(
-            UPDATE_SQL, 1L, 2L, 5L, 1, 4, "Updated feedback text", 2026, false, true, feedbackId);
+            UPDATE_SQL,
+            1L,
+            2L,
+            5L,
+            1,
+            4,
+            "Updated feedback text",
+            2026,
+            false,
+            true,
+            "APPROVED",
+            feedbackId);
   }
 
   @Test
@@ -263,6 +320,24 @@ class FeedbackMapperTest {
             null,
             true,
             false,
+            "PENDING",
             feedbackId);
+  }
+
+  @Test
+  @DisplayName("Given ResultSet with NOT_PUBLISHED status, when mapping row, then sets status")
+  void testMapRowWithNotPublishedStatus() throws SQLException {
+    when(resultSet.getLong(COL_ID)).thenReturn(3L);
+    when(resultSet.getLong(COL_REVIEWER_ID)).thenReturn(10L);
+    when(resultSet.getInt(COL_FB_TYPE_ID)).thenReturn(2);
+    when(resultSet.getString(COL_FEEDBACK_TEXT)).thenReturn("Kept internal");
+    when(resultSet.getBoolean(COL_IS_ANONYMOUS)).thenReturn(false);
+    when(resultSet.getBoolean(COL_IS_APPROVED)).thenReturn(false);
+    when(resultSet.getString(COL_STATUS)).thenReturn("NOT_PUBLISHED");
+
+    Feedback feedback = feedbackMapper.mapRowToFeedback(resultSet);
+
+    assertEquals(FeedbackStatus.NOT_PUBLISHED, feedback.getStatus());
+    assertEquals(false, feedback.getIsApproved());
   }
 }

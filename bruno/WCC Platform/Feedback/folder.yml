@@ -1,0 +1,11 @@
+info:
+  name: Feedback
+  type: folder
+  seq: 12
+
+request:
+  auth: inherit
+
+docs:
+  content: Feedback management APIs
+  type: text/markdown

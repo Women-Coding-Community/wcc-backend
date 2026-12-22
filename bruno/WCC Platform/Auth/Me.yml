@@ -1,0 +1,84 @@
+info:
+  name: Me
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{host}}/api/auth/me"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get current authenticated user and member info
+
+  `GET /api/auth/me`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | LoginResponse |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "expiresAt": "string",
+    "member": {
+      "country": {
+        "countryCode": "string",
+        "countryName": "string"
+      },
+      "email": "user@example.com",
+      "fullName": "string",
+      "position": "string",
+      "slackDisplayName": "string",
+      "city": "string",
+      "companyName": "string",
+      "id": 1,
+      "images": [
+        {
+          "alt": "string",
+          "path": "string",
+          "type": "DESKTOP"
+        }
+      ],
+      "isWomen": true,
+      "memberTypes": [
+        "DIRECTOR"
+      ],
+      "network": [
+        {
+          "link": "string",
+          "type": "default_link"
+        }
+      ],
+      "pronounCategory": "Feminine",
+      "pronouns": "string"
+    },
+    "message": "string",
+    "roles": [
+      "Platform Administrator"
+    ],
+    "token": "string"
+  }
+  ```

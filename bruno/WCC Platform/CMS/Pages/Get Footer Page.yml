@@ -1,0 +1,85 @@
+info:
+  name: Get Footer Page
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{host}}/api/cms/v1/footer"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to retrieve footer section details
+
+  `GET /api/cms/v1/footer`
+
+  **Access:** `X-API-KEY` header
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | FooterSection |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "description": "string",
+    "id": "string",
+    "link": {
+      "uri": "string",
+      "label": "string",
+      "title": "string"
+    },
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "subtitle": "string",
+    "title": "string",
+    "partners": {
+      "title": "string",
+      "description": "string",
+      "items": [
+        {
+          "image": {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          },
+          "link": {
+            "uri": "string",
+            "label": "string",
+            "title": "string"
+          },
+          "name": "string",
+          "description": "string"
+        }
+      ],
+      "link": {
+        "uri": "string",
+        "label": "string",
+        "title": "string"
+      }
+    }
+  }
+  ```

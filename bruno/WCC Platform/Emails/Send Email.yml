@@ -1,0 +1,81 @@
+info:
+  name: Send Email
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/email/send"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "body": "Hello, welcome to Women Coding Community!",
+        "recipients": [
+          "bcc@example.com"
+        ],
+        "subject": "Welcome to WCC!",
+        "html": false,
+        "replyTo": "noreply@womencodingcommunity.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Send a single email
+
+  `POST /api/platform/v1/email/send`
+
+  Sends an email to the specified recipient
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Request body
+
+  `application/json`: EmailRequest
+
+  ### EmailRequest
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `body` | string | yes | Email body content (can be plain text or HTML); min length `1` |
+  | `recipients` | string (email)[] | yes | BCC recipients; min items `1` |
+  | `subject` | string | yes | Email subject; min length `0`; max length `255` |
+  | `html` | boolean | no | Whether the email body contains HTML content; default `True` |
+  | `replyTo` | string | no | Reply-to email address |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | Email sent successfully | EmailResponse |
+  | 400 | Invalid email request |  |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Failed to send email |  |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "error": "SMTP server error",
+    "message": "Email sent successfully",
+    "recipient": "recipient@example.com;recipient2@example.com",
+    "success": true,
+    "timestamp": "2025-11-16T10:48:50.992574288Z"
+  }
+  ```

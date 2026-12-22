@@ -1,0 +1,50 @@
+info:
+  name: Unpublish Feedback
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{host}}/api/platform/v1/feedback/:feedbackId/unpublish"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+  params:
+    - name: feedbackId
+      value: "1"
+      type: path
+      description: ID of the feedback
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Mark feedback as Not Published (not pending and not shown on the website)
+
+  `PATCH /api/platform/v1/feedback/{feedbackId}/unpublish`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `feedbackId` | path | integer (int64) | yes | ID of the feedback |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK |  |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |

@@ -16,6 +16,7 @@ import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
+import com.wcc.platform.domain.resource.GoogleDriveImageUrl;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
@@ -54,6 +55,7 @@ public class MentorshipService {
   private final UserProvisionService userProvisionService;
   private final MemberProfilePictureRepository profilePicRepo;
   @Getter private final MentorshipNotificationService notificationService;
+  private final MentorFeedbackService mentorFeedback;
 
   private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
     return filters != null
@@ -109,7 +111,10 @@ public class MentorshipService {
               .meetingLink(mentor.getMeetingLink())
               .build();
 
-      return mentorRepository.create(mentorWithExistingId);
+      validateMentorCommitment(mentorWithExistingId);
+      final var mentorCreated = mentorRepository.create(mentorWithExistingId);
+      userProvisionService.provisionUserRole(existingMemberId, member.getEmail(), RoleType.MENTOR);
+      return mentorCreated;
     }
 
     if (mentor.getId() != null) {
@@ -157,9 +162,11 @@ public class MentorshipService {
    * @return list of all mentor DTOs regardless of {@link ProfileStatus}.
    */
   public List<MentorDto> getAllMentors() {
-    return mentorRepository.getAll().stream()
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto()))
-        .toList();
+    final List<MentorDto> mentors =
+        mentorRepository.getAll().stream()
+            .map(mentor -> enrichWithProfilePicture(mentor.toDto()))
+            .toList();
+    return mentorFeedback.enrichMentors(mentors);
   }
 
   /**
@@ -172,6 +179,20 @@ public class MentorshipService {
     final var openCycle = cycleRepository.findOpenCycle();
 
     return openCycle.orElse(CLOSED_CYCLE);
+  }
+
+  /**
+   * Return every mentorship cycle that was made public, so excluding DRAFT and CANCELLED cycles.
+   *
+   * @return list of published cycles, newest year first
+   */
+  public List<MentorshipCycleEntity> getPublishedCycles() {
+    return cycleRepository.getAll().stream()
+        .filter(
+            cycle ->
+                cycle.getStatus() != CycleStatus.DRAFT
+                    && cycle.getStatus() != CycleStatus.CANCELLED)
+        .toList();
   }
 
   /**
@@ -189,13 +210,16 @@ public class MentorshipService {
         mentorRepository.getAll().stream()
             .filter(m -> m.getProfileStatus() == ProfileStatus.ACTIVE);
 
-    if (currentCycle.getStatus() == CycleStatus.CLOSED) {
-      return allActiveMentors.map(mentor -> enrichWithProfilePicture(mentor.toDto())).toList();
-    }
+    final List<MentorDto> mentors =
+        currentCycle.getStatus() == CycleStatus.CLOSED
+            ? allActiveMentors.map(mentor -> enrichWithProfilePicture(mentor.toDto())).toList()
+            : allActiveMentors
+                .map(
+                    mentor ->
+                        enrichWithProfilePicture(mentor.toDto(currentCycle.toMentorshipCycle())))
+                .toList();
 
-    return allActiveMentors
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto(currentCycle.toMentorshipCycle())))
-        .toList();
+    return mentorFeedback.enrichMentors(mentors);
   }
 
   private MentorDto enrichWithProfilePicture(final MentorDto dto) {
@@ -286,7 +310,7 @@ public class MentorshipService {
 
   private Image convertResourceToImage(final Resource resource) {
     return new Image(
-        resource.getDriveFileLink(),
+        GoogleDriveImageUrl.toBrowserLoadableUrl(resource.getDriveFileLink()),
         resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
         ImageType.DESKTOP);
   }
@@ -303,7 +327,7 @@ public class MentorshipService {
         mentorRepository
             .findById(mentorId)
             .orElseThrow(() -> new MemberNotFoundException(mentorId));
-    return enrichWithProfilePicture(mentor.toDto());
+    return mentorFeedback.enrichMentor(enrichWithProfilePicture(mentor.toDto()));
   }
 
   /**
@@ -417,7 +441,7 @@ public class MentorshipService {
   private void validateMentorCommitment(final Mentor mentor) {
     final var menteeSection = mentor.getMenteeSection();
 
-    if (menteeSection.longTerm() != null) {
+    if (menteeSection != null && menteeSection.longTerm() != null) {
       final var longTerm = menteeSection.longTerm();
       final String requiredMessage =
           "Long-term mentorship requires at least 1 mentee and a number of hours.";

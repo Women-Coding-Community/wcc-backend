@@ -1,0 +1,105 @@
+info:
+  name: Update Feedback
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{host}}/api/platform/v1/feedback/:feedbackId"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: feedbackId
+      value: "1"
+      type: path
+      description: ID of the feedback
+  body:
+    type: json
+    data: |-
+      {
+        "feedbackText": "string",
+        "feedbackType": "MENTOR_REVIEW",
+        "isAnonymous": true,
+        "reviewerId": 1,
+        "id": 1,
+        "mentorshipCycleId": 1,
+        "rating": 1,
+        "revieweeId": 1,
+        "year": 2000
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update feedback
+
+  `PUT /api/platform/v1/feedback/{feedbackId}`
+
+  **Access:** `X-API-KEY` header + Bearer token (run `Auth/Login` first)
+
+  ## Parameters
+
+  | Name | In | Type | Required | Description |
+  |---|---|---|---|---|
+  | `feedbackId` | path | integer (int64) | yes | ID of the feedback |
+
+  ## Request body
+
+  `application/json`: FeedbackDto
+
+  ### FeedbackDto
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `feedbackText` | string | yes | min length `200`; max length `5000` |
+  | `feedbackType` | string | yes | Allowed: `MENTOR_REVIEW`, `COMMUNITY_GENERAL`, `MENTORSHIP_PROGRAM` |
+  | `isAnonymous` | boolean | yes |  |
+  | `reviewerId` | integer (int64) | yes |  |
+  | `id` | integer (int64) | no |  |
+  | `mentorshipCycleId` | integer (int64) | no |  |
+  | `rating` | integer (int32) | no | min `1`; max `5` |
+  | `revieweeId` | integer (int64) | no |  |
+  | `year` | integer (int32) | no | min `2000`; max `2100` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 200 | OK | Feedback |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 200 response
+
+  ```json
+  {
+    "feedbackText": "string",
+    "feedbackType": "MENTOR_REVIEW",
+    "reviewerId": 1,
+    "createdAt": "2026-01-31T10:00:00Z",
+    "id": 1,
+    "isAnonymous": true,
+    "isApproved": true,
+    "mentorshipCycleId": 1,
+    "rating": 1,
+    "revieweeId": 1,
+    "revieweeName": "string",
+    "reviewerName": "string",
+    "status": "PENDING",
+    "updatedAt": "2026-01-31T10:00:00Z",
+    "year": 2000
+  }
+  ```

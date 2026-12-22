@@ -1,0 +1,424 @@
+info:
+  name: Create Mentor
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{host}}/api/platform/v1/mentors"
+  headers:
+    - name: accept
+      value: "*/*"
+    - name: X-API-KEY
+      value: "{{process.env.API_KEY}}"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "country": {
+          "countryCode": "string",
+          "countryName": "string"
+        },
+        "email": "user@example.com",
+        "fullName": "string",
+        "position": "string",
+        "slackDisplayName": "string",
+        "acceptMale": true,
+        "acceptPromotion": true,
+        "bio": "string",
+        "calendlyLink": "string",
+        "city": "string",
+        "companyName": "string",
+        "feedbackSection": {
+          "feedbacks": [
+            {
+              "feedback": "string",
+              "name": "string",
+              "date": "string",
+              "memberType": "DIRECTOR",
+              "rating": "string",
+              "type": "string",
+              "year": "string"
+            }
+          ],
+          "title": "string"
+        },
+        "images": [
+          {
+            "alt": "string",
+            "path": "string",
+            "type": "DESKTOP"
+          }
+        ],
+        "isWomen": true,
+        "meetingLink": "string",
+        "menteeSection": {
+          "idealMentee": "string",
+          "adHoc": [
+            {
+              "hours": 1,
+              "month": "JANUARY"
+            }
+          ],
+          "additional": "string",
+          "longTerm": {
+            "hours": 2,
+            "numMentee": 1
+          }
+        },
+        "network": [
+          {
+            "link": "string",
+            "type": "default_link"
+          }
+        ],
+        "pronounCategory": "Feminine",
+        "pronouns": "string",
+        "resources": {
+          "books": [
+            "string"
+          ],
+          "id": "string",
+          "links": [
+            {
+              "uri": "string",
+              "label": "string",
+              "title": "string"
+            }
+          ],
+          "resources": [
+            {
+              "contentType": "string",
+              "createdAt": "2026-01-31T10:00:00Z",
+              "description": "string",
+              "driveFileId": "string",
+              "driveFileLink": "string",
+              "fileName": "string",
+              "id": "00000000-0000-0000-0000-000000000001",
+              "name": "string",
+              "resourceType": "PROFILE_PICTURE",
+              "size": 1,
+              "updatedAt": "2026-01-31T10:00:00Z"
+            }
+          ]
+        },
+        "skills": {
+          "areas": [
+            {
+              "proficiencyLevel": "ADVANCED",
+              "technicalArea": "BACKEND"
+            }
+          ],
+          "mentorshipFocus": [
+            "SWITCH_CAREER_TO_IT"
+          ],
+          "yearsExperience": 1,
+          "languages": [
+            {
+              "language": "C_LANGUAGE",
+              "proficiencyLevel": "ADVANCED"
+            }
+          ]
+        },
+        "spokenLanguages": [
+          "string"
+        ]
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # API to submit mentor registration
+
+  `POST /api/platform/v1/mentors`
+
+  **Access:** `X-API-KEY` header
+
+  ## Request body
+
+  `application/json`: MentorDto
+
+  ### MentorDto
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `country` | Country | yes |  |
+  | `email` | string (email) | yes | min length `1` |
+  | `fullName` | string | yes | min length `1` |
+  | `position` | string | yes | min length `1` |
+  | `slackDisplayName` | string | yes | min length `1` |
+  | `acceptMale` | boolean | no |  |
+  | `acceptPromotion` | boolean | no |  |
+  | `bio` | string | no |  |
+  | `calendlyLink` | string | no |  |
+  | `city` | string | no |  |
+  | `companyName` | string | no |  |
+  | `feedbackSection` | FeedbackSection | no |  |
+  | `images` | Image[] | no |  |
+  | `isWomen` | boolean | no |  |
+  | `meetingLink` | string | no |  |
+  | `menteeSection` | MenteeSection | no |  |
+  | `network` | SocialNetwork[] | no |  |
+  | `pronounCategory` | string | no | Allowed: `Feminine`, `Masculine`, `Neutral`, `Multiple`, `Neopronouns`, `Any`, `Unspecified` |
+  | `pronouns` | string | no |  |
+  | `resources` | MentorResource | no |  |
+  | `skills` | Skills | no |  |
+  | `spokenLanguages` | string[] | no |  |
+
+  ### Country
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `countryCode` | string | yes | min length `1` |
+  | `countryName` | string | yes | min length `1` |
+
+  ### FeedbackSection
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `feedbacks` | FeedbackItem[] | yes | min items `1` |
+  | `title` | string | yes | min length `1` |
+
+  ### MenteeSection
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `idealMentee` | string | yes | min length `1` |
+  | `adHoc` | MentorMonthAvailability[] | no |  |
+  | `additional` | string | no |  |
+  | `longTerm` | LongTermMentorship | no |  |
+
+  ### MentorResource
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `books` | string[] | no |  |
+  | `id` | string | no |  |
+  | `links` | LabelLink[] | no |  |
+  | `resources` | Resource[] | no |  |
+
+  ### Skills
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `areas` | TechnicalAreaProficiency[] | yes | min items `1` |
+  | `mentorshipFocus` | string[] | yes | Allowed: `SWITCH_CAREER_TO_IT`, `GROW_BEGINNER_TO_MID`, `GROW_MID_TO_SENIOR`, `GROW_BEYOND_SENIOR`, `SWITCH_TO_MANAGEMENT`, `CHANGE_SPECIALISATION`; min items `1` |
+  | `yearsExperience` | integer (int32) | yes |  |
+  | `languages` | LanguageProficiency[] | no |  |
+
+  ### Image
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `alt` | string | yes | min length `1` |
+  | `path` | string | yes | min length `1` |
+  | `type` | string | yes | Allowed: `DESKTOP`, `MOBILE`, `TABLET` |
+
+  ### LongTermMentorship
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `hours` | integer (int32) | no | min `2` |
+  | `numMentee` | integer (int32) | no | min `1` |
+
+  ### SocialNetwork
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `link` | string | yes | min length `1`; pattern `^(https?)://[^\s/$.?#].[^\s]*$` |
+  | `type` | string | yes | Allowed: `default_link`, `email`, `facebook`, `github`, `instagram`, `linkedin`, `meetup`, `medium`, `slack`, `unknown`, `website`, `youtube`, `luma` |
+
+  ### FeedbackItem
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `feedback` | string | yes | min length `1` |
+  | `name` | string | yes | min length `1` |
+  | `date` | string | no |  |
+  | `memberType` | string | no | Allowed: `DIRECTOR`, `COLLABORATOR`, `EVANGELIST`, `LEADER`, `MENTEE`, `MENTOR`, `MEMBER`, `PARTNER`, `SPEAKER`, `VOLUNTEER` |
+  | `rating` | string | no |  |
+  | `type` | string | no |  |
+  | `year` | string | no |  |
+
+  ### MentorMonthAvailability
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `hours` | integer (int32) | yes | min `1` |
+  | `month` | string | yes | Allowed: `JANUARY`, `FEBRUARY`, `MARCH`, `APRIL`, `MAY`, `JUNE`, `JULY`, `AUGUST`, `SEPTEMBER`, `OCTOBER`, `NOVEMBER`, `DECEMBER` |
+
+  ### LabelLink
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `uri` | string | yes | min length `1` |
+  | `label` | string | no |  |
+  | `title` | string | no |  |
+
+  ### Resource
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `contentType` | string | no |  |
+  | `createdAt` | string (date-time) | no |  |
+  | `description` | string | no |  |
+  | `driveFileId` | string | no |  |
+  | `driveFileLink` | string | no |  |
+  | `fileName` | string | no |  |
+  | `id` | string (uuid) | no |  |
+  | `name` | string | no |  |
+  | `resourceType` | string | no | Allowed: `PROFILE_PICTURE`, `EVENT_IMAGE`, `EVENT_PDF`, `EVENT_PRESENTATION`, `OTHER`, `MENTOR_RESOURCE`, `IMAGE`, `RESOURCE`, `MENTORSHIP` |
+  | `size` | integer (int64) | no |  |
+  | `updatedAt` | string (date-time) | no |  |
+
+  ### TechnicalAreaProficiency
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `proficiencyLevel` | string | yes | Proficiency level can be populated using the enum NAME (e.g., BEGINNER), description (e.g., Beginner), or id (e.g., 1).; Allowed: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`, `EXPERT` |
+  | `technicalArea` | string | yes | Allowed: `BACKEND`, `BUSINESS_ANALYSIS`, `CLOUD_ENGINEER`, `DATA_SCIENCE`, `DATA_ENGINEERING`, `DEVOPS`, `DISTRIBUTED_SYSTEMS`, `ENG_MANAGEMENT`, `FRONTEND`, `FULLSTACK`, `MACHINE_LEARNING`, `MOBILE_ANDROID`, `MOBILE_IOS`, `OTHER`, `PROD_MANAGEMENT`, `PROJ_MANAGEMENT`, `QA`, `SECURITY`, `SRE`, `NETWORK_ENGINEERING` |
+
+  ### LanguageProficiency
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `language` | string | yes | Allowed: `C_LANGUAGE`, `C_PLUS_PLUS`, `C_SHARP`, `GO`, `JAVA`, `JAVASCRIPT`, `KOTLIN`, `PHP`, `PYTHON`, `RUBY`, `RUST`, `TYPESCRIPT`, `OTHER`, `SCALA`, `SWIFT`, `DART`, `REGO`, `BASH`, `YAML`, `HCL`, `TERRAFORM`, `OPENTOFU` |
+  | `proficiencyLevel` | string | yes | Proficiency level can be populated using the enum NAME (e.g., BEGINNER), description (e.g., Beginner), or id (e.g., 1).; Allowed: `BEGINNER`, `INTERMEDIATE`, `ADVANCED`, `EXPERT` |
+
+  ## Responses
+
+  | Status | Description | Body |
+  |---|---|---|
+  | 201 | Created | MentorDto |
+  | 400 | Bad Request | ErrorDetails |
+  | 404 | Not Found | ErrorDetails |
+  | 406 | Not Acceptable | ErrorDetails |
+  | 409 | Conflict | ErrorDetails |
+  | 500 | Internal Server Error | ErrorDetails |
+
+  ### Example 201 response
+
+  ```json
+  {
+    "country": {
+      "countryCode": "string",
+      "countryName": "string"
+    },
+    "email": "user@example.com",
+    "fullName": "string",
+    "position": "string",
+    "slackDisplayName": "string",
+    "acceptMale": true,
+    "acceptPromotion": true,
+    "bio": "string",
+    "calendlyLink": "string",
+    "city": "string",
+    "companyName": "string",
+    "feedbackSection": {
+      "feedbacks": [
+        {
+          "feedback": "string",
+          "name": "string",
+          "date": "string",
+          "memberType": "DIRECTOR",
+          "rating": "string",
+          "type": "string",
+          "year": "string"
+        }
+      ],
+      "title": "string"
+    },
+    "id": 1,
+    "images": [
+      {
+        "alt": "string",
+        "path": "string",
+        "type": "DESKTOP"
+      }
+    ],
+    "isWomen": true,
+    "meetingLink": "string",
+    "memberTypes": [
+      "DIRECTOR"
+    ],
+    "menteeSection": {
+      "idealMentee": "string",
+      "adHoc": [
+        {
+          "hours": 1,
+          "month": "JANUARY"
+        }
+      ],
+      "additional": "string",
+      "longTerm": {
+        "hours": 2,
+        "numMentee": 1
+      }
+    },
+    "network": [
+      {
+        "link": "string",
+        "type": "default_link"
+      }
+    ],
+    "profileStatus": "ACTIVE",
+    "pronounCategory": "Feminine",
+    "pronouns": "string",
+    "resources": {
+      "books": [
+        "string"
+      ],
+      "id": "string",
+      "links": [
+        {
+          "uri": "string",
+          "label": "string",
+          "title": "string"
+        }
+      ],
+      "resources": [
+        {
+          "contentType": "string",
+          "createdAt": "2026-01-31T10:00:00Z",
+          "description": "string",
+          "driveFileId": "string",
+          "driveFileLink": "string",
+          "fileName": "string",
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "string",
+          "resourceType": "PROFILE_PICTURE",
+          "size": 1,
+          "updatedAt": "2026-01-31T10:00:00Z"
+        }
+      ]
+    },
+    "skills": {
+      "areas": [
+        {
+          "proficiencyLevel": "ADVANCED",
+          "technicalArea": "BACKEND"
+        }
+      ],
+      "mentorshipFocus": [
+        "SWITCH_CAREER_TO_IT"
+      ],
+      "yearsExperience": 1,
+      "languages": [
+        {
+          "language": "C_LANGUAGE",
+          "proficiencyLevel": "ADVANCED"
+        }
+      ]
+    },
+    "spokenLanguages": [
+      "string"
+    ]
+  }
+  ```

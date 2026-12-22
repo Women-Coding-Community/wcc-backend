@@ -1,0 +1,7 @@
+name: Prod
+variables:
+  - name: host
+    value: "{{process.env.URL_PROD}}"
+    enabled: true
+    secret: false
+    type: text

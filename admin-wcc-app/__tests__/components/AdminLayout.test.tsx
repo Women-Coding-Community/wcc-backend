@@ -66,7 +66,7 @@ describe('AdminLayout', () => {
   });
 
   describe('Given user has no special roles', () => {
-    it('when rendered, then only Home and Logout are visible', () => {
+    it('when rendered, then only Home, Feedback and Logout are visible', () => {
       renderLayout([]);
       expect(screen.getByRole('link', { name: /^home$/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /logout/i })).toBeInTheDocument();
@@ -78,4 +78,15 @@ describe('AdminLayout', () => {
       expect(screen.queryByRole('link', { name: /^users$/i })).not.toBeInTheDocument();
     });
   });
+
+  it.each(['ADMIN', 'MENTORSHIP_ADMIN', 'LEADER', 'MENTOR', 'MENTEE', 'CONTRIBUTOR', 'VIEWER'])(
+    'Given user is %s, when rendered, then the Feedback link is visible',
+    (role) => {
+      renderLayout([role]);
+      expect(screen.getByRole('link', { name: /^feedback$/i })).toHaveAttribute(
+        'href',
+        '/admin/feedback'
+      );
+    }
+  );
 });

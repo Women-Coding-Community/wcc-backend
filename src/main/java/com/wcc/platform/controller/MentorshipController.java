@@ -5,6 +5,7 @@ import com.wcc.platform.service.MentorshipService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,5 +34,18 @@ public class MentorshipController {
   @ResponseStatus(HttpStatus.OK)
   public ResponseEntity<MentorshipCycleEntity> getCurrentCycle() {
     return ResponseEntity.ok(mentorshipService.getCurrentCycle());
+  }
+
+  /**
+   * API to list the mentorship cycles members can refer to, for example when giving feedback about
+   * a past cycle.
+   *
+   * @return All cycles except the ones in DRAFT or CANCELLED status
+   */
+  @GetMapping("/cycles")
+  @Operation(summary = "API to retrieve all mentorship cycles that are not draft or cancelled")
+  @ResponseStatus(HttpStatus.OK)
+  public ResponseEntity<List<MentorshipCycleEntity>> getPublishedCycles() {
+    return ResponseEntity.ok(mentorshipService.getPublishedCycles());
   }
 }
