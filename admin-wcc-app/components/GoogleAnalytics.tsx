@@ -72,18 +72,21 @@ export const GoogleAnalytics: React.FC = () => {
 
   return (
     <>
+      <Script id="google-analytics-init" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+gtag('consent', 'update', { analytics_storage: 'granted' });
+gtag('js', new Date());
+gtag('config', ${serializedMeasurementId}, { send_page_view: false, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname });
+gtag('event', 'page_view', { send_to: ${serializedMeasurementId}, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname, page_title: document.title });`}
+      </Script>
       <Script
         id="google-analytics-src"
         src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
         strategy="afterInteractive"
       />
-      <Script id="google-analytics-init" strategy="afterInteractive">
-        {`window.dataLayer = window.dataLayer || [];
-function gtag(){window.dataLayer.push(arguments);}
-window.gtag = gtag;
-gtag('js', new Date());
-gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname });`}
-      </Script>
     </>
   );
 };
