@@ -119,6 +119,12 @@ describe('GoogleAnalytics', () => {
     });
 
     act(() => {
+      routeChangeHandlers.forEach((handler) => handler('/admin/mentees?status=approved'));
+    });
+
+    expect(gtagMock).toHaveBeenCalledTimes(2);
+
+    act(() => {
       routeChangeHandlers.forEach((handler) => handler('/reset-password?token=secret-token'));
     });
 
