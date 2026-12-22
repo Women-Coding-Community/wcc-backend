@@ -36,7 +36,7 @@
         ],
         "link": {
           "label": "program page",
-          "uri": "/programmes/code-club"
+          "uri": "/programmes/coding-club"
         },
         "customStyle": {
           "icon": "code_blocks",
@@ -61,7 +61,7 @@
         ],
         "link": {
           "label": "program page",
-          "uri": "programmes/book-club"
+          "uri": "/programmes/book-club"
         },
         "customStyle": {
           "icon": "book_2",
@@ -79,7 +79,7 @@
         "description": "Writing club is a series of short workshops that teach basic coding skills to young people.",
         "link": {
           "label": "program page",
-          "uri": "/programmes/writing-club"
+          "uri": "/programmes/write-club"
         },
         "customStyle": {
           "icon": "group",
