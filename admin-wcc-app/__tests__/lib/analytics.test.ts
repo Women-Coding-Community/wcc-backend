@@ -1,0 +1,223 @@
+import {
+  CONSENT_STORAGE_KEY,
+  getGaMeasurementId,
+  getStoredConsent,
+  isAnalyticsEnabled,
+  isLocalHostname,
+  isSensitiveRoute,
+  isValidMeasurementId,
+  sanitizePagePath,
+  setStoredConsent,
+  trackPageView,
+} from '@/lib/analytics';
+
+describe('admin analytics utilities', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+    delete process.env.NEXT_PUBLIC_GA_FORCE_ENABLE;
+    delete process.env.NEXT_PUBLIC_VERCEL_ENV;
+    window.localStorage.clear();
+    delete window.gtag;
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
+  describe('getGaMeasurementId & isValidMeasurementId', () => {
+    it('returns trimmed measurement ID when configured', () => {
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = '  G-ADMIN12345  ';
+      expect(getGaMeasurementId()).toBe('G-ADMIN12345');
+    });
+
+    it('returns empty string when unset', () => {
+      delete process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+      expect(getGaMeasurementId()).toBe('');
+    });
+
+    it('validates GA4 measurement IDs strictly', () => {
+      expect(isValidMeasurementId('G-ADMIN12345')).toBe(true);
+      expect(isValidMeasurementId('')).toBe(false);
+      expect(isValidMeasurementId('UA-12345-1')).toBe(false);
+      expect(isValidMeasurementId("G-123';alert(1)//")).toBe(false);
+    });
+  });
+
+  describe('isLocalHostname', () => {
+    it('identifies local hostnames', () => {
+      expect(isLocalHostname('localhost')).toBe(true);
+      expect(isLocalHostname('127.0.0.1')).toBe(true);
+      expect(isLocalHostname('::1')).toBe(true);
+      expect(isLocalHostname('[::1]')).toBe(true);
+      expect(isLocalHostname('0.0.0.0')).toBe(true);
+      expect(isLocalHostname('admin.local')).toBe(true);
+      expect(isLocalHostname('')).toBe(true);
+    });
+
+    it('returns false for production hostnames', () => {
+      expect(isLocalHostname('wcc-admin.vercel.app')).toBe(false);
+    });
+  });
+
+  describe('isAnalyticsEnabled', () => {
+    const setNodeEnv = (value: string) => {
+      Object.defineProperty(process.env, 'NODE_ENV', {
+        value,
+        configurable: true,
+        writable: true,
+      });
+    };
+
+    it('returns false when measurement ID is missing', () => {
+      setNodeEnv('production');
+      delete process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(false);
+    });
+
+    it('returns false in development and test environments', () => {
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+
+      setNodeEnv('development');
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(false);
+
+      setNodeEnv('test');
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(false);
+    });
+
+    it('returns false in Vercel preview and development environments', () => {
+      setNodeEnv('production');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+
+      process.env.NEXT_PUBLIC_VERCEL_ENV = 'preview';
+      expect(isAnalyticsEnabled('wcc-admin-preview.vercel.app')).toBe(false);
+
+      process.env.NEXT_PUBLIC_VERCEL_ENV = 'development';
+      expect(isAnalyticsEnabled('wcc-admin-dev.vercel.app')).toBe(false);
+    });
+
+    it('returns false on localhost, IPv6 loopback, and empty hostname in production mode', () => {
+      setNodeEnv('production');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_VERCEL_ENV = 'production';
+      expect(isAnalyticsEnabled('localhost')).toBe(false);
+      expect(isAnalyticsEnabled('[::1]')).toBe(false);
+      expect(isAnalyticsEnabled('')).toBe(false);
+    });
+
+    it('returns true in production with valid ID and production hostname', () => {
+      setNodeEnv('production');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_VERCEL_ENV = 'production';
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(true);
+    });
+
+    it('allows local testing when NEXT_PUBLIC_GA_FORCE_ENABLE is true with a valid ID', () => {
+      setNodeEnv('development');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('localhost')).toBe(true);
+    });
+
+    it('stays disabled in test environment even when NEXT_PUBLIC_GA_FORCE_ENABLE is true', () => {
+      setNodeEnv('test');
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-ADMIN12345';
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('wcc-admin.vercel.app')).toBe(false);
+    });
+
+    it('stays disabled when NEXT_PUBLIC_GA_FORCE_ENABLE is true but ID is missing', () => {
+      setNodeEnv('development');
+      delete process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+      process.env.NEXT_PUBLIC_GA_FORCE_ENABLE = 'true';
+      expect(isAnalyticsEnabled('localhost')).toBe(false);
+    });
+  });
+
+  describe('consent persistence', () => {
+    it('returns null when no consent has been stored', () => {
+      expect(getStoredConsent()).toBeNull();
+    });
+
+    it('persists and reads granted and denied consent values', () => {
+      setStoredConsent('granted');
+      expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBe('granted');
+      expect(getStoredConsent()).toBe('granted');
+
+      setStoredConsent('denied');
+      expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBe('denied');
+      expect(getStoredConsent()).toBe('denied');
+    });
+
+    it('ignores unexpected string values like "false" or "true"', () => {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, 'false');
+      expect(getStoredConsent()).toBeNull();
+
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, 'true');
+      expect(getStoredConsent()).toBeNull();
+    });
+
+    it('handles localStorage errors safely', () => {
+      const getItemSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
+      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
+
+      expect(getStoredConsent()).toBeNull();
+      expect(() => setStoredConsent('granted')).not.toThrow();
+
+      getItemSpy.mockRestore();
+      setItemSpy.mockRestore();
+    });
+  });
+
+  describe('sanitizePagePath, isSensitiveRoute & trackPageView', () => {
+    it('strips sensitive query parameters like password reset tokens', () => {
+      expect(sanitizePagePath('/reset-password?token=secret-token-123#form')).toBe(
+        '/reset-password'
+      );
+      expect(sanitizePagePath('/admin/mentors')).toBe('/admin/mentors');
+      expect(sanitizePagePath('?token=secret')).toBe('/');
+    });
+
+    it('identifies sensitive routes such as password reset', () => {
+      expect(isSensitiveRoute('/reset-password')).toBe(true);
+      expect(isSensitiveRoute('/reset-password?token=secret-token-123')).toBe(true);
+      expect(isSensitiveRoute('/admin/mentors')).toBe(false);
+    });
+
+    it('sends sanitized page_path and page_location via window.gtag for non-sensitive routes', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      trackPageView('/admin/mentors?status=active', 'G-ADMIN12345');
+
+      expect(gtagMock).toHaveBeenCalledTimes(1);
+      expect(gtagMock).toHaveBeenCalledWith('config', 'G-ADMIN12345', {
+        page_path: '/admin/mentors',
+        page_location: `${window.location.origin}/admin/mentors`,
+      });
+    });
+
+    it('skips tracking on sensitive routes like /reset-password', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      trackPageView('/reset-password?token=secret-token-123', 'G-ADMIN12345');
+
+      expect(gtagMock).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when window.gtag is unavailable or ID is invalid', () => {
+      expect(() => trackPageView('/admin', 'G-ADMIN12345')).not.toThrow();
+
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      trackPageView('/admin', '');
+      expect(gtagMock).not.toHaveBeenCalled();
+    });
+  });
+});

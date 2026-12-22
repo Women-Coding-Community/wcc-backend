@@ -4,6 +4,7 @@ import Head from 'next/head';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import theme from '@/theme';
 import { AuthProvider } from '@/components/AuthProvider';
+import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (
@@ -18,6 +19,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         <AuthProvider>
           <Component {...pageProps} />
         </AuthProvider>
+        <GoogleAnalytics />
       </ThemeProvider>
     </React.Fragment>
   );
