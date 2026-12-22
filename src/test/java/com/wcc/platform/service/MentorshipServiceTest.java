@@ -222,6 +222,46 @@ class MentorshipServiceTest {
 
   @Test
   @DisplayName(
+      "Given existing member with long-term mentorship under 2 hours per mentee, when registering as mentor, then throw IllegalArgumentException and do not persist")
+  void shouldRejectExistingMemberMentorWithInsufficientHours() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    final var menteeSection = mock(MenteeSection.class);
+    when(mentor.getEmail()).thenReturn(email);
+    when(mentor.getMenteeSection()).thenReturn(menteeSection);
+    when(menteeSection.longTerm()).thenReturn(new LongTermMentorship(3, 3));
+
+    final var existingMember =
+        Member.builder().id(999L).email(email).memberTypes(List.of(MemberType.MEMBER)).build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+
+    final var expectedMsg = "Long-term mentorship requires at least 2 hours per mentee.";
+    final var exception = assertThrows(IllegalArgumentException.class, () -> service.create(mentor));
+    assertEquals(expectedMsg, exception.getMessage());
+
+    verify(mentorRepository, never()).create(any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given existing member registers as mentor, when mentor is created, then grant the MENTOR role to the member")
+  void shouldGrantMentorRoleWhenExistingMemberRegistersAsMentor() {
+    final var email = "existing@test.com";
+    final var mentor = mock(Mentor.class);
+    when(mentor.getEmail()).thenReturn(email);
+
+    final var existingMember =
+        Member.builder().id(999L).email(email).memberTypes(List.of(MemberType.MEMBER)).build();
+    when(memberRepository.findByEmail(email)).thenReturn(Optional.of(existingMember));
+    when(mentorRepository.create(any(Mentor.class))).thenReturn(mock(Mentor.class));
+
+    service.create(mentor);
+
+    verify(userProvisionService).provisionUserRole(999L, email, RoleType.MENTOR);
+  }
+
+  @Test
+  @DisplayName(
       "Given mentor with long-term mentorship and exactly 2 hours per mentee, when creating, then"
           + " create mentor and return it")
   void testCreateLongTermMentorWithMinimumHours() {
