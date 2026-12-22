@@ -1,0 +1,88 @@
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import Script from 'next/script';
+import {
+  AnalyticsConsent,
+  getGaMeasurementId,
+  getStoredConsent,
+  isAnalyticsEnabled,
+  setStoredConsent,
+  trackPageView,
+} from '@/lib/analytics';
+import { CookieConsentBanner } from '@/components/CookieConsentBanner';
+
+type ConsentState = AnalyticsConsent | 'undecided' | 'disabled';
+
+export const GoogleAnalytics: React.FC = () => {
+  const router = useRouter();
+  const [consent, setConsent] = useState<ConsentState>('disabled');
+  const [measurementId, setMeasurementId] = useState<string>('');
+
+  useEffect(() => {
+    if (!isAnalyticsEnabled()) {
+      setConsent('disabled');
+      setMeasurementId('');
+      return;
+    }
+
+    setMeasurementId(getGaMeasurementId());
+    const stored = getStoredConsent();
+    setConsent(stored ?? 'undecided');
+  }, []);
+
+  useEffect(() => {
+    if (consent !== 'granted' || !measurementId) {
+      return undefined;
+    }
+
+    const handleRouteChange = (url: string) => {
+      trackPageView(url, measurementId);
+    };
+
+    router.events.on('routeChangeComplete', handleRouteChange);
+    return () => {
+      router.events.off('routeChangeComplete', handleRouteChange);
+    };
+  }, [consent, measurementId, router.events]);
+
+  const handleAccept = () => {
+    setStoredConsent('granted');
+    setConsent('granted');
+  };
+
+  const handleReject = () => {
+    setStoredConsent('denied');
+    setConsent('denied');
+  };
+
+  if (consent === 'disabled' || !measurementId) {
+    return null;
+  }
+
+  if (consent === 'undecided') {
+    return <CookieConsentBanner onAccept={handleAccept} onReject={handleReject} />;
+  }
+
+  if (consent !== 'granted') {
+    return null;
+  }
+
+  const serializedMeasurementId = JSON.stringify(measurementId);
+
+  return (
+    <>
+      <Script
+        id="google-analytics-src"
+        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
+        strategy="afterInteractive"
+      />
+      <Script id="google-analytics-init" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('js', new Date());
+gtag('config', ${serializedMeasurementId}, { page_path: window.location.pathname });`}
+      </Script>
+    </>
+  );
+};

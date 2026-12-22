@@ -51,8 +51,9 @@ Edit `.env` after copying it:
 | ---------------------- | ----------------------- | -------------------------------------------- |
 | `NEXT_PUBLIC_API_BASE` | `http://localhost:8080` | Backend URL.                                 |
 | `NEXT_PUBLIC_API_KEY`  | `local`                 | **Required** — see below.                    |
-| `NEXT_PUBLIC_APP_URL`  | `http://localhost:3000` | This app's own URL.                          |
-| `PORT`                 | _(optional)_            | Overrides the dev-server port; default 3000. |
+| `NEXT_PUBLIC_APP_URL`           | `http://localhost:3000` | This app's own URL.                                                   |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | _(optional)_            | Google Analytics 4 ID (loaded in production only after user consent). |
+| `PORT`                          | _(optional)_            | Overrides the dev-server port; default 3000.                          |
 
 **Set `NEXT_PUBLIC_API_KEY=local`.** `.env.example` ships it empty, but the backend enables
 API-key security by default (`security.enabled: true`, `security.api.key: local` in
