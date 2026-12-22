@@ -88,6 +88,9 @@ describe('GoogleAnalytics', () => {
     );
     const initScript = screen.getByTestId('google-analytics-init');
     expect(initScript).toBeInTheDocument();
+    expect(initScript.textContent).toContain(
+      "gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })"
+    );
     expect(initScript.textContent).toContain('send_page_view: false');
     expect(initScript.textContent).toContain("gtag('event', 'page_view'");
     expect(initScript.textContent).toContain(

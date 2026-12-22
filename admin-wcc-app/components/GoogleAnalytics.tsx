@@ -81,6 +81,7 @@ export const GoogleAnalytics: React.FC = () => {
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
+gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
 gtag('js', new Date());
 gtag('config', ${serializedMeasurementId}, { send_page_view: false });
 gtag('event', 'page_view', { send_to: ${serializedMeasurementId}, page_path: window.location.pathname, page_location: window.location.origin + window.location.pathname, page_title: document.title });`}
