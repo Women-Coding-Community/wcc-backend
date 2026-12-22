@@ -46,4 +46,37 @@ class GoogleDriveImageUrlTest {
 
     assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(imageUrl)).isEqualTo(imageUrl);
   }
+
+  @Test
+  @DisplayName(
+      "Given a null, blank, or malformed URL, when converting it, "
+          + "then return it unchanged")
+  void shouldPreserveNullBlankAndMalformedUrls() {
+    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(null)).isNull();
+    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl("   ")).isEqualTo("   ");
+
+    final String malformedUrl = "not a valid uri";
+    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(malformedUrl)).isEqualTo(malformedUrl);
+  }
+
+  @Test
+  @DisplayName(
+      "Given a Drive URL with an invalid file ID, when converting it, "
+          + "then preserve the URL")
+  void shouldPreserveDriveUrlWithInvalidFileIdQueryParam() {
+    final String imageUrl = "https://drive.google.com/uc?id=bad/id&export=download";
+
+    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(imageUrl)).isEqualTo(imageUrl);
+  }
+
+  @Test
+  @DisplayName(
+      "Given an existing thumbnail URL, when converting it again, "
+          + "then preserve the URL")
+  void shouldPreserveAlreadyConvertedThumbnailUrl() {
+    final String thumbnailUrl =
+        "https://drive.google.com/thumbnail?id=existing-file-id&sz=w400";
+
+    assertThat(GoogleDriveImageUrl.toBrowserLoadableUrl(thumbnailUrl)).isEqualTo(thumbnailUrl);
+  }
 }

@@ -7,7 +7,9 @@ import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.MemberType;
+import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
+import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.ResourceRepository;
@@ -142,5 +144,50 @@ class MemberProfilePictureAspectIntegrationTest extends DefaultDatabaseSetup {
     assertThat(updatedPic.get().getResource().getName()).isEqualTo("Updated Profile Picture");
 
     testMember = createdMember;
+  }
+
+  @Test
+  @DisplayName(
+      "Given an uploaded Drive picture, when updating a mapped member, "
+          + "then preserve the picture resource")
+  void shouldPreserveDrivePictureWhenMemberUpdateUsesThumbnailUrl() {
+    final Member memberWithoutImage = testMember.toBuilder().images(List.of()).build();
+    final Member createdMember = memberRepository.create(memberWithoutImage);
+    testMember = createdMember;
+
+    final String driveFileId = "aspect-test-drive-file-id";
+    final String driveFileLink =
+        "https://drive.google.com/file/d/" + driveFileId + "/view?usp=sharing";
+    final Resource resource =
+        resourceRepository.create(
+            Resource.builder()
+                .name("Uploaded profile picture")
+                .description("")
+                .fileName("profile.png")
+                .contentType("image/png")
+                .size(256L)
+                .driveFileId(driveFileId)
+                .driveFileLink(driveFileLink)
+                .resourceType(ResourceType.PROFILE_PICTURE)
+                .build());
+    profilePicRepo.create(
+        MemberProfilePicture.builder()
+            .memberId(createdMember.getId())
+            .resourceId(resource.getId())
+            .resource(resource)
+            .build());
+
+    final Member mappedMember = memberRepository.findById(createdMember.getId()).orElseThrow();
+    final String thumbnailUrl =
+        "https://drive.google.com/thumbnail?id=" + driveFileId + "&sz=w400";
+    assertThat(mappedMember.getImages().getFirst().path()).isEqualTo(thumbnailUrl);
+
+    memberRepository.update(createdMember.getId(), mappedMember);
+
+    final MemberProfilePicture updatedPicture =
+        profilePicRepo.findByMemberId(createdMember.getId()).orElseThrow();
+    assertThat(updatedPicture.getResourceId()).isEqualTo(resource.getId());
+    assertThat(updatedPicture.getResource().getDriveFileId()).isEqualTo(driveFileId);
+    assertThat(updatedPicture.getResource().getDriveFileLink()).isEqualTo(driveFileLink);
   }
 }
