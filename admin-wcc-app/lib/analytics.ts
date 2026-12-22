@@ -1,10 +1,12 @@
 export const CONSENT_STORAGE_KEY = 'wcc_admin_analytics_consent';
 
 export type AnalyticsConsent = 'granted' | 'denied';
+export type AnalyticsEventParams = Record<string, string | number | boolean | undefined>;
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0']);
 const SENSITIVE_ROUTES = new Set(['/reset-password']);
+const ROLE_PRIORITY = ['ADMIN', 'MENTORSHIP_ADMIN', 'LEADER', 'MENTOR', 'VIEWER'];
 
 declare global {
   interface Window {
@@ -118,5 +120,69 @@ export function trackPageView(url: string, measurementId: string = getGaMeasurem
     page_path: sanitizedPath,
     page_location: sanitizedLocation,
     page_title: document.title,
+  });
+}
+
+export function getPrimaryRole(roles: string[]): string {
+  const normalized = roles.map((role) => role.trim().toUpperCase()).filter(Boolean);
+  for (const preferred of ROLE_PRIORITY) {
+    if (normalized.includes(preferred)) {
+      return preferred;
+    }
+  }
+  return normalized[0] ?? 'ANONYMOUS';
+}
+
+export function normalizeEndpointGroup(path: string): string {
+  const withoutQuery = sanitizePagePath(path);
+  return withoutQuery
+    .replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/gi, '/:id')
+    .replace(/\/\d+(?=\/|$)/g, '/:id');
+}
+
+export function setAnalyticsUserRole(
+  roles: string[],
+  measurementId: string = getGaMeasurementId()
+): void {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.gtag !== 'function' ||
+    !isValidMeasurementId(measurementId) ||
+    isSensitiveRoute(window.location.pathname)
+  ) {
+    return;
+  }
+
+  window.gtag('set', 'user_properties', {
+    user_role: getPrimaryRole(roles),
+  });
+}
+
+export function trackEvent(
+  eventName: string,
+  params: AnalyticsEventParams = {},
+  measurementId: string = getGaMeasurementId()
+): void {
+  const normalizedEventName = eventName.trim();
+  if (
+    typeof window === 'undefined' ||
+    typeof window.gtag !== 'function' ||
+    !normalizedEventName ||
+    !isValidMeasurementId(measurementId) ||
+    isSensitiveRoute(window.location.pathname)
+  ) {
+    return;
+  }
+
+  const sanitizedParams: Record<string, string | number | boolean> = {};
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      sanitizedParams[key] = value;
+    }
+  });
+
+  window.gtag('event', normalizedEventName, {
+    send_to: measurementId,
+    ...sanitizedParams,
   });
 }

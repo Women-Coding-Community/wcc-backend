@@ -1,13 +1,17 @@
 import {
   CONSENT_STORAGE_KEY,
   getGaMeasurementId,
+  getPrimaryRole,
   getStoredConsent,
   isAnalyticsEnabled,
   isLocalHostname,
   isSensitiveRoute,
   isValidMeasurementId,
+  normalizeEndpointGroup,
   sanitizePagePath,
+  setAnalyticsUserRole,
   setStoredConsent,
+  trackEvent,
   trackPageView,
 } from '@/lib/analytics';
 
@@ -227,6 +231,71 @@ describe('admin analytics utilities', () => {
       window.gtag = gtagMock;
       trackPageView('/admin', '');
       expect(gtagMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getPrimaryRole, normalizeEndpointGroup, setAnalyticsUserRole & trackEvent', () => {
+    it('selects highest-priority role without exposing PII', () => {
+      expect(getPrimaryRole(['MENTOR', 'ADMIN'])).toBe('ADMIN');
+      expect(getPrimaryRole(['LEADER', 'MENTORSHIP_ADMIN'])).toBe('MENTORSHIP_ADMIN');
+      expect(getPrimaryRole(['mentor'])).toBe('MENTOR');
+      expect(getPrimaryRole([])).toBe('ANONYMOUS');
+    });
+
+    it('normalizes numeric and UUID path segments and strips query strings', () => {
+      expect(normalizeEndpointGroup('/api/platform/v1/mentors/42/approve?foo=bar')).toBe(
+        '/api/platform/v1/mentors/:id/approve'
+      );
+      expect(
+        normalizeEndpointGroup('/api/platform/v1/items/550e8400-e29b-41d4-a716-446655440000')
+      ).toBe('/api/platform/v1/items/:id');
+    });
+
+    it('sets user_role user property via gtag', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      setAnalyticsUserRole(['MENTOR', 'LEADER'], 'G-ADMIN12345');
+
+      expect(gtagMock).toHaveBeenCalledWith('set', 'user_properties', {
+        user_role: 'LEADER',
+      });
+    });
+
+    it('sends sanitized custom events and preserves falsy values like 0 and false', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+
+      trackEvent(
+        'admin_api_error',
+        {
+          endpoint_group: '/api/platform/v1/mentors/:id',
+          http_status: 403,
+          retries: 0,
+          empty: '',
+          missing: undefined,
+        },
+        'G-ADMIN12345'
+      );
+
+      expect(gtagMock).toHaveBeenCalledWith('event', 'admin_api_error', {
+        send_to: 'G-ADMIN12345',
+        endpoint_group: '/api/platform/v1/mentors/:id',
+        http_status: 403,
+        retries: 0,
+      });
+    });
+
+    it('blocks custom events and user role updates on /reset-password', () => {
+      const gtagMock = jest.fn();
+      window.gtag = gtagMock;
+      window.history.pushState({}, '', '/reset-password?token=secret');
+
+      setAnalyticsUserRole(['ADMIN'], 'G-ADMIN12345');
+      trackEvent('admin_login', { status: 'failure' }, 'G-ADMIN12345');
+
+      expect(gtagMock).not.toHaveBeenCalled();
+      window.history.pushState({}, '', '/admin');
     });
   });
 });
