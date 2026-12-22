@@ -129,9 +129,9 @@ class MentorshipServiceIntegrationTest extends DefaultDatabaseSetup {
             .orElseThrow();
 
     assertThat(mentorWithPicture.getImages()).hasSize(1);
-    assertThat(mentorWithPicture.getImages().get(0).path())
-        .isEqualTo(createdResource.getDriveFileLink());
-    assertThat(mentorWithPicture.getImages().get(0).type()).isEqualTo(ImageType.DESKTOP);
+    assertThat(mentorWithPicture.getImages().getFirst().path())
+        .isEqualTo("https://drive.google.com/thumbnail?id=integration-test-file&sz=w400");
+    assertThat(mentorWithPicture.getImages().getFirst().type()).isEqualTo(ImageType.DESKTOP);
 
     profilePicRepository.deleteByMemberId(createdMentor.getId());
     resourceRepository.deleteById(createdResource.getId());

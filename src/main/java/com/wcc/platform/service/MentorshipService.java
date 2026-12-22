@@ -16,6 +16,7 @@ import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
 import com.wcc.platform.domain.platform.mentorship.MentorshipType;
 import com.wcc.platform.domain.platform.type.MemberType;
 import com.wcc.platform.domain.platform.type.RoleType;
+import com.wcc.platform.domain.resource.GoogleDriveImageUrl;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
@@ -306,7 +307,7 @@ public class MentorshipService {
 
   private Image convertResourceToImage(final Resource resource) {
     return new Image(
-        resource.getDriveFileLink(),
+        GoogleDriveImageUrl.toBrowserLoadableUrl(resource.getDriveFileLink()),
         resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
         ImageType.DESKTOP);
   }

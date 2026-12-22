@@ -142,8 +142,8 @@ All accounts use the password **`wcc-admin`**.
 | `mentee@wcc.dev`           | MENTEE           | MENTEE      | Login account only — **not** a registered mentee (no application, no cycle)  |
 
 All of them except admin come from [`scripts/seed-data/`](../scripts/seed-data) (see
-[How the seeding works](#how-the-seeding-works)). There is no other sample data — no extra
-mentors, members or mentees — so what you see in the portal is exactly this list. The disabled
+[How the seeding works](#how-the-seeding-works)). No extra members or mentees are seeded. The
+Google Drive-only mentor photo fixture is described below. The disabled
 `sonali.learn.ai@gmail.com` row you may notice in the database is shipped by a Flyway migration
 and cannot log in.
 
@@ -232,7 +232,26 @@ after the backend is healthy. It is **idempotent** — re-run it any time with
 | About Us pages | [`scripts/seed-about-pages.sh`](../scripts/seed-about-pages.sh): `POST /api/platform/v1/page` for `ABOUT_US`, `TEAM`, `COLLABORATOR`, `CODE_OF_CONDUCT`, `PARTNERS` and `CELEBRATE_HER` with their [`init-data`](../src/main/resources/init-data) JSON. Existing pages are kept; `--force` resets them | Without a row the public API serves the static fallback, but the page cannot be edited (`PUT` returns 404). Local only: the script refuses a non-local `API_BASE` unless `ALLOW_REMOTE=true`. |
 | Mentorship cycle | [`scripts/seed-cycles.sh`](../scripts/seed-cycles.sh) (direct SQL) | There is no API to create or reopen a cycle, and the cycles shipped by Flyway have expired registration windows. |
 | Mentors | `mentor@wcc.dev` (long-term) and `mentor-adhoc@wcc.dev` (ad-hoc), registered then **accepted** as admin | Listed on the public mentors page — one per `mentorshipTypes` filter value — and targets for mentee applications. |
+| Google Drive photo mentor | `mentor-drive-image@wcc.dev`, seeded only with Google Drive storage | Profile picture is uploaded to Drive and linked to this mentor for testing image URLs. |
 | Mentees | none shipped — drop a `mentee-<name>.json` into `scripts/seed-data/` to add one (applications reference mentors by email) | Registers against the open cycle; skipped when the scenario is `none`. |
+
+### Google Drive profile-picture fixture
+
+To reproduce the mentor-photo issue with a real Google Drive file, configure Google Drive using
+[`docs/google_drive_setup.md`](google_drive_setup.md), then start the stack without `--purge`:
+
+```shell
+GOOGLE_DRIVE_ENV_FILE=/path/to/.env.local ./scripts/app-stack.sh up --google-drive
+```
+
+The seed adds **QA Mentor Google Drive Image**, uploads
+[`qa-google-drive-profile.png`](../scripts/seed-data/qa-google-drive-profile.png) to the configured
+mentor-picture folder, and links it to the mentor. Search for `drive image` at
+`http://localhost:3001/mentorship/mentors`. The mentor image response uses the Google Drive
+thumbnail URL. Omitting `--purge` preserves existing database resources for compatibility testing.
+
+The QA Docker stack sends mail to MailHog at `http://localhost:8025`; it does not send email
+externally.
 
 ### Switching the cycle scenario
 

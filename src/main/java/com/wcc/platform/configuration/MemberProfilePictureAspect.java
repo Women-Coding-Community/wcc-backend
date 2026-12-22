@@ -3,6 +3,7 @@ package com.wcc.platform.configuration;
 import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.type.ResourceType;
+import com.wcc.platform.domain.resource.GoogleDriveImageUrl;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
@@ -150,7 +151,9 @@ public class MemberProfilePictureAspect {
                 ? existingPicture.get().getResource().getDriveFileLink()
                 : null;
 
-        if (newProfileImage.path().equals(existingUrl)) {
+        final String newImageUrl = GoogleDriveImageUrl.toBrowserLoadableUrl(newProfileImage.path());
+        final String existingImageUrl = GoogleDriveImageUrl.toBrowserLoadableUrl(existingUrl);
+        if (newImageUrl.equals(existingImageUrl)) {
           log.debug("Profile picture URL unchanged for member {}, skipping update", memberId);
           return;
         }
