@@ -36,6 +36,8 @@ export const SIGNED_IN_ROUTES: readonly string[] = [ADMIN_ROOT, '/admin/feedback
 export const ROUTE_ROLES: Readonly<Record<string, readonly string[]>> = {
   '/admin/mentor/profile': [MENTOR],
   '/admin/mentor': [ADMIN, MENTOR],
+  '/admin/mentors/create': STAFF,
+  '/admin/mentors/[id]': MENTORSHIP_STAFF,
   '/admin/mentors': STAFF,
   '/admin/members': STAFF,
   '/admin/mentees': MENTORSHIP_STAFF,
@@ -47,6 +49,8 @@ export const ROUTE_ROLES: Readonly<Record<string, readonly string[]>> = {
 export const ACTION_ROLES = {
   createMember: STAFF,
   resetPassword: USER_MANAGERS,
+  approveMentor: MENTORSHIP_STAFF,
+  editMentor: MENTORSHIP_STAFF,
 } as const satisfies Record<string, readonly string[]>;
 
 export type RestrictedAction = keyof typeof ACTION_ROLES;
@@ -55,8 +59,39 @@ export function hasAnyRole(userRoles: readonly string[], allowed: readonly strin
   return allowed.some((role) => userRoles.includes(role));
 }
 
+function isDynamicSegment(segment: string): boolean {
+  return segment.startsWith('[') && segment.endsWith(']');
+}
+
+function splitSegments(path: string): string[] {
+  return path.split('/').filter(Boolean);
+}
+
+/**
+ * Returns a positive specificity score if `pathname` is equal to or nested under `route`,
+ * supporting Next.js dynamic segments like `[id]`. Exact segments score higher than dynamic ones
+ * so static siblings (e.g. `/admin/mentors/create`) beat dynamic routes (`/admin/mentors/[id]`).
+ */
+function matchSpecificity(pathname: string, route: string): number {
+  const pathSegments = splitSegments(pathname);
+  const routeSegments = splitSegments(route);
+  if (pathSegments.length < routeSegments.length) return -1;
+
+  let exactMatches = 0;
+  for (let i = 0; i < routeSegments.length; i++) {
+    const ruleSeg = routeSegments[i];
+    const pathSeg = pathSegments[i];
+    if (ruleSeg === pathSeg) {
+      exactMatches += 1;
+    } else if (!isDynamicSegment(ruleSeg)) {
+      return -1;
+    }
+  }
+  return exactMatches * 1000 + routeSegments.length;
+}
+
 function isWithin(pathname: string, route: string): boolean {
-  return pathname === route || pathname.startsWith(`${route}/`);
+  return matchSpecificity(pathname, route) >= 0;
 }
 
 /** Whether the path is part of the admin area and therefore needs a session. */
@@ -75,8 +110,9 @@ export function canAccessRoute(pathname: string, userRoles: readonly string[]): 
   if (SIGNED_IN_ROUTES.includes(path)) return true;
 
   const rule = Object.keys(ROUTE_ROLES)
-    .filter((route) => isWithin(path, route))
-    .sort((a, b) => b.length - a.length)[0];
+    .map((route) => ({ route, score: matchSpecificity(path, route) }))
+    .filter(({ score }) => score >= 0)
+    .sort((a, b) => b.score - a.score)[0]?.route;
 
   return rule !== undefined && hasAnyRole(userRoles, ROUTE_ROLES[rule]);
 }

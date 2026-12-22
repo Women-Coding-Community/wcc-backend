@@ -114,18 +114,27 @@ public class AuthService {
 
     final UserAccount.User caller = getCurrentUser();
     if (Objects.equals(caller.userAccount().getId(), userId)) {
-      throw new ForbiddenException("Users cannot modify their own roles");
+      log.warn("Role update denied: user {} attempted to modify their own roles", userId);
+      throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
     }
 
     if (!caller.hasAnyRole(RoleType.ADMIN)) {
       final Set<RoleType> elevatedRoles = EnumSet.of(RoleType.ADMIN, RoleType.MENTORSHIP_ADMIN);
       if (userAccount.getRoles() != null
           && userAccount.getRoles().stream().anyMatch(elevatedRoles::contains)) {
-        throw new ForbiddenException("Only admins can modify accounts with elevated roles");
+        log.warn(
+            "Role update denied: user {} attempted to modify elevated account {}",
+            caller.userAccount().getId(),
+            userId);
+        throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
       }
       if (!ASSIGNABLE_ROLES.containsAll(roles)) {
-        throw new ForbiddenException(
-            "Role assignment is outside the permitted set: " + ASSIGNABLE_ROLES);
+        log.warn(
+            "Role update denied: user {} attempted to assign roles {} outside permitted set {}",
+            caller.userAccount().getId(),
+            roles,
+            ASSIGNABLE_ROLES);
+        throw new ForbiddenException(ACCESS_DENIED_MESSAGE);
       }
     }
 

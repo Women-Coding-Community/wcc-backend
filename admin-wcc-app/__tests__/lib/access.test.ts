@@ -23,6 +23,12 @@ describe('access rules', () => {
       ['/admin/members/create', ['MENTOR'], false],
       ['/admin/mentors', ['MENTOR'], false],
       ['/admin/mentors/[id]', ['MENTOR'], false],
+      ['/admin/mentors/[id]', ['LEADER'], false],
+      ['/admin/mentors/42', ['LEADER'], false],
+      ['/admin/mentors', ['LEADER'], true],
+      ['/admin/mentors/create', ['LEADER'], true],
+      ['/admin/mentors/[id]', ['MENTORSHIP_ADMIN'], true],
+      ['/admin/mentors/42', ['ADMIN'], true],
       ['/admin/users', ['MENTOR'], false],
       ['/admin/users', ['MENTORSHIP_ADMIN', 'VIEWER'], false],
       ['/admin/mentees', ['LEADER'], false],
@@ -66,8 +72,15 @@ describe('access rules', () => {
       expect(canPerform('resetPassword', ['MENTORSHIP_ADMIN'])).toBe(false);
     });
 
-    it('when a leader views members, then they may reset passwords', () => {
+    it('when a leader views members and mentors, then they may reset passwords but not approve or edit mentors', () => {
       expect(canPerform('resetPassword', ['LEADER'])).toBe(true);
+      expect(canPerform('approveMentor', ['LEADER'])).toBe(false);
+      expect(canPerform('editMentor', ['LEADER'])).toBe(false);
+    });
+
+    it('when a mentorship admin views mentors, then they may approve and edit mentors', () => {
+      expect(canPerform('approveMentor', ['MENTORSHIP_ADMIN'])).toBe(true);
+      expect(canPerform('editMentor', ['MENTORSHIP_ADMIN'])).toBe(true);
     });
 
     it('when a mentor views members, then no restricted action is allowed', () => {

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import mockRouter from 'next-router-mock';
 import RouteGuard from '@/components/RouteGuard';
 import * as AuthProvider from '@/components/AuthProvider';
@@ -11,10 +12,23 @@ const mockUseAuth = AuthProvider.useAuth as jest.Mock;
 
 function renderAt(
   url: string,
-  auth: { token: string | null; roles: string[]; authReady: boolean }
+  auth: {
+    token: string | null;
+    roles: string[];
+    authReady: boolean;
+    authError?: boolean;
+    retryAuth?: jest.Mock;
+  }
 ) {
   mockRouter.setCurrentUrl(url);
-  mockUseAuth.mockReturnValue({ ...auth, member: null, login: jest.fn(), logout: jest.fn() });
+  mockUseAuth.mockReturnValue({
+    authError: false,
+    retryAuth: jest.fn(),
+    ...auth,
+    member: null,
+    login: jest.fn(),
+    logout: jest.fn(),
+  });
   render(
     <RouteGuard>
       <div>page content</div>
@@ -67,5 +81,24 @@ describe('RouteGuard', () => {
     renderAt('/login', { token: null, roles: [], authReady: false });
 
     expect(screen.getByText('page content')).toBeInTheDocument();
+  });
+
+  it('Given session verification failed with a transient error, when opening an admin page, then a retryable error is shown instead of 403', async () => {
+    const user = userEvent.setup();
+    const retryAuth = jest.fn();
+    renderAt('/admin/users', {
+      token: 'tok',
+      roles: [],
+      authReady: true,
+      authError: true,
+      retryAuth,
+    });
+
+    expect(screen.queryByText('page content')).not.toBeInTheDocument();
+    expect(screen.queryByText(/403/)).not.toBeInTheDocument();
+    expect(screen.getByText(/unable to verify session/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    expect(retryAuth).toHaveBeenCalledTimes(1);
   });
 });

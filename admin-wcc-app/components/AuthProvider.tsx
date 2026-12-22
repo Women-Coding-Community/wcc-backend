@@ -1,5 +1,13 @@
 'use client';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter } from 'next/router';
 import { apiFetch, getErrorStatus } from '@/lib/api';
 import {
@@ -25,6 +33,9 @@ export type AuthContextType = {
   roles: string[];
   /** False until the stored session has been checked, so route guards do not decide on stale roles. */
   authReady: boolean;
+  /** True when verifying the stored session failed with a non-401 error (e.g. network/500). */
+  authError: boolean;
+  retryAuth: () => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 };
@@ -36,36 +47,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState(false);
   const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
 
-  useEffect(() => {
-    const token = getStoredToken();
-    if (token && !isTokenExpired(token)) {
-      setToken(token);
+  const loadCurrentUser = useCallback(() => {
+    const storedToken = getStoredToken();
+    if (storedToken && !isTokenExpired(storedToken)) {
+      setToken(storedToken);
+      setAuthReady(false);
+      setAuthError(false);
 
-      apiFetch<{ roles: string[]; member: Member }>(`/api/auth/me`, { token: token })
+      apiFetch<{ roles: string[]; member: Member }>(`/api/auth/me`, { token: storedToken })
         .then((data) => {
+          if (getStoredToken() !== storedToken) return; // a newer login or logout replaced the token
           setRoles(data.roles);
           setMember(data.member);
+          setAuthReady(true);
         })
         .catch((error: unknown) => {
+          if (getStoredToken() !== storedToken) return; // a newer login or logout replaced the token
           if (getErrorStatus(error) === 401) {
-            if (getStoredToken() !== token) return; // a newer login replaced the token
             clearToken();
             setToken(null);
-            if (!PUBLIC_ROUTES.includes(router.pathname)) {
-              router.replace('/login');
+            setAuthReady(true);
+            if (!PUBLIC_ROUTES.includes(routerRef.current.pathname)) {
+              routerRef.current.replace('/login');
             }
             return;
           }
           console.error('Failed to load the current user', error);
-        })
-        .finally(() => setAuthReady(true));
+          setAuthError(true);
+          setAuthReady(true);
+        });
     } else {
       clearToken();
+      setToken(null);
+      setAuthError(false);
       setAuthReady(true);
     }
   }, []);
+
+  useEffect(() => {
+    loadCurrentUser();
+  }, [loadCurrentUser]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -85,6 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(res.token);
       setRoles(res.roles);
       setMember(res.member);
+      setAuthError(false);
       setAuthReady(true);
 
       await router.push('/admin');
@@ -98,13 +125,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     setRoles([]);
     setMember(null);
+    setAuthError(false);
+    setAuthReady(true);
 
     router.push('/login');
   }, [router]);
 
   const value = useMemo(
-    () => ({ token, member, roles, authReady, login, logout }),
-    [login, logout, member, token, roles, authReady]
+    () => ({
+      token,
+      member,
+      roles,
+      authReady,
+      authError,
+      retryAuth: loadCurrentUser,
+      login,
+      logout,
+    }),
+    [login, logout, loadCurrentUser, member, token, roles, authReady, authError]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

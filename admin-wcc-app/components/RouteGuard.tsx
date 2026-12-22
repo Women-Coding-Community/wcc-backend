@@ -24,6 +24,25 @@ function AccessDenied() {
   );
 }
 
+/** Shown when session verification fails due to a transient backend or network error. */
+function SessionError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8, px: 2 }}>
+      <Paper sx={{ p: 4, maxWidth: 480, textAlign: 'center' }}>
+        <Typography variant="h5" component="h1" gutterBottom>
+          Unable to verify session
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>
+          We could not confirm your permissions right now. Please try again.
+        </Typography>
+        <Button onClick={onRetry} variant="contained">
+          Try again
+        </Button>
+      </Paper>
+    </Box>
+  );
+}
+
 /**
  * Enforces route-level access for the admin area. A page is rendered only once the session has
  * been checked and the user holds one of the roles allowed for the route, so a restricted page
@@ -31,7 +50,7 @@ function AccessDenied() {
  */
 export default function RouteGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { token, roles, authReady } = useAuth();
+  const { token, roles, authReady, authError, retryAuth } = useAuth();
   const isProtected = isProtectedRoute(router.pathname);
   const signedOut = isProtected && authReady && !token;
 
@@ -48,6 +67,8 @@ export default function RouteGuard({ children }: { children: React.ReactNode }) 
       </Box>
     );
   }
+
+  if (authError) return <SessionError onRetry={retryAuth} />;
 
   if (!canAccessRoute(router.pathname, roles)) return <AccessDenied />;
 
