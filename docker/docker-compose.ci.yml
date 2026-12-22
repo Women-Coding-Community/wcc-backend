@@ -1,0 +1,8 @@
+# CI override for docker/docker-compose.qa.yml: builds springboot-app from the
+# JAR pre-built on the CI runner (with cached Gradle dependencies) instead of
+# running an uncached Gradle build inside Docker.
+services:
+  springboot-app:
+    build:
+      context: ..
+      dockerfile: docker/ci.Dockerfile
