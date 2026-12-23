@@ -28,16 +28,19 @@ public class CachingUserTokenRepository implements UserTokenRepository {
 
   private final PostgresUserTokenRepository delegate;
   private final Cache cache;
+  private final Cache unknownTokensCache;
 
   public CachingUserTokenRepository(
       final PostgresUserTokenRepository delegate, final CacheManager cacheManager) {
     this.delegate = delegate;
     this.cache = cacheManager.getCache(CacheConfig.USER_TOKENS_CACHE);
+    this.unknownTokensCache = cacheManager.getCache(CacheConfig.UNKNOWN_TOKENS_CACHE);
   }
 
   @Override
   public UserToken create(final UserToken token) {
     final UserToken created = delegate.create(token);
+    unknownTokensCache.evictIfPresent(created.getToken());
     cache.put(created.getToken(), created);
     return created;
   }
@@ -56,9 +59,13 @@ public class CachingUserTokenRepository implements UserTokenRepository {
     if (cached != null && !cached.isRevoked() && !cached.getExpiresAt().isAfter(now)) {
       return Optional.empty();
     }
+    if (isUnknownToken(token)) {
+      return Optional.empty();
+    }
 
     final Optional<UserToken> fromDb = delegate.findValidByToken(token, now);
     if (fromDb.isPresent()) {
+      unknownTokensCache.evictIfPresent(token);
       cache.put(token, fromDb.get());
     } else {
       cache.evictIfPresent(token);
@@ -72,20 +79,30 @@ public class CachingUserTokenRepository implements UserTokenRepository {
     if (cached != null && !cached.isRevoked()) {
       return Optional.of(cached);
     }
+    if (isUnknownToken(token)) {
+      return Optional.empty();
+    }
 
     final Optional<UserToken> fromDb = delegate.findByToken(token);
     if (fromDb.isPresent()) {
+      unknownTokensCache.evictIfPresent(token);
       cache.put(token, fromDb.get());
     } else {
       cache.evictIfPresent(token);
+      unknownTokensCache.put(token, Boolean.TRUE);
     }
     return fromDb;
+  }
+
+  private boolean isUnknownToken(final String token) {
+    return Boolean.TRUE.equals(unknownTokensCache.get(token, Boolean.class));
   }
 
   @Override
   public void revoke(final String token) {
     delegate.revoke(token);
     cache.evictIfPresent(token);
+    unknownTokensCache.put(token, Boolean.TRUE);
   }
 
   @Override
@@ -96,7 +113,11 @@ public class CachingUserTokenRepository implements UserTokenRepository {
   @Override
   public List<String> revokeAllForUser(final Integer userId) {
     final List<String> revokedTokens = delegate.revokeAllForUser(userId);
-    revokedTokens.forEach(cache::evictIfPresent);
+    revokedTokens.forEach(
+        token -> {
+          cache.evictIfPresent(token);
+          unknownTokensCache.put(token, Boolean.TRUE);
+        });
     return revokedTokens;
   }
 
