@@ -146,6 +146,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
+  @EvictMentorshipCaches
   public MenteeApplication update(final Long id, final MenteeApplication entity) {
     // TODO: Implement update - not needed for Phase 3
     throw new UnsupportedOperationException("Update not yet implemented");

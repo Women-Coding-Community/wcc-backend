@@ -11,6 +11,7 @@ import com.wcc.platform.factories.SetupMentorFactories;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMentorRepository;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,11 @@ class PostgresMentorRepositoryIntegrationTest extends DefaultDatabaseSetup
   @BeforeEach
   void setUp() {
     mentor = SetupMentorFactories.createMentorTest(14L, "Mentor 14", "mentor14@email.com");
+    deleteMentor(mentor, repository, memberRepository);
+  }
+
+  @AfterEach
+  void tearDown() {
     deleteMentor(mentor, repository, memberRepository);
   }
 
@@ -61,7 +67,7 @@ class PostgresMentorRepositoryIntegrationTest extends DefaultDatabaseSetup
 
   @Test
   @DisplayName(
-      "Given active mentors are cached, when admin approves a pending mentor, "
+      "Given active mentors are cached, when a pending mentor is approved, "
           + "then the active mentors list includes the mentor immediately")
   void shouldEvictMentorsStatusCacheWhenProfileStatusChanges() {
     final Mentor created = repository.create(mentor);
@@ -72,12 +78,11 @@ class PostgresMentorRepositoryIntegrationTest extends DefaultDatabaseSetup
 
     assertThat(mentorIds(repository.findAvailableMentors(ProfileStatus.ACTIVE)))
         .contains(created.getId());
-    deleteMentor(created, repository, memberRepository);
   }
 
   @Test
   @DisplayName(
-      "Given active mentors are cached, when admin rejects an active mentor, "
+      "Given active mentors are cached, when an active mentor is rejected, "
           + "then the active mentors list excludes the mentor immediately")
   void shouldEvictMentorsStatusCacheWhenMentorRejected() {
     final Mentor created = repository.create(mentor);
@@ -89,7 +94,6 @@ class PostgresMentorRepositoryIntegrationTest extends DefaultDatabaseSetup
 
     assertThat(mentorIds(repository.findAvailableMentors(ProfileStatus.ACTIVE)))
         .doesNotContain(created.getId());
-    deleteMentor(created, repository, memberRepository);
   }
 
   private static List<Long> mentorIds(final List<Mentor> mentors) {

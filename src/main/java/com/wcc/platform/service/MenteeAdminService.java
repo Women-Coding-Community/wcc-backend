@@ -41,6 +41,7 @@ public class MenteeAdminService {
    * @throws ContentNotFoundException if mentee not found
    */
   @Transactional
+  @EvictMentorshipCaches
   public Mentee activateMentee(final Long menteeId) {
     menteeRepository
         .findById(menteeId)

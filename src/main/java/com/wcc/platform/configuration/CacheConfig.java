@@ -48,10 +48,7 @@ public class CacheConfig {
   public CacheManager cacheManager() {
     final CaffeineCacheManager cacheManager =
         new CaffeineCacheManager(
-            MENTORS_AVAILABLE,
-            MENTORS_STATUS,
-            UNMATCHED_MENTEES,
-            MENTEE_APPLICATIONS);
+            MENTORS_AVAILABLE, MENTORS_STATUS, UNMATCHED_MENTEES, MENTEE_APPLICATIONS);
     cacheManager.setCaffeine(
         Caffeine.newBuilder().expireAfterWrite(20, TimeUnit.MINUTES).maximumSize(500));
 

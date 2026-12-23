@@ -17,19 +17,15 @@ import org.springframework.cache.annotation.CacheEvict;
  * CacheConfig#MENTORS_STATUS}, {@value CacheConfig#UNMATCHED_MENTEES} and {@value
  * CacheConfig#MENTEE_APPLICATIONS}) after the annotated method returns.
  *
- * <p>Apply it to any method that writes mentor, mentee, application or match data, so the admin
- * and matching views never serve stale results until the cache TTL expires. Keeping the cache list
- * in one place means a new cache or write path cannot silently be left out.
+ * <p>Apply it to every method that writes member, mentor, mentee, application or match data, so
+ * the admin and matching views never serve stale results until the cache TTL expires. Keeping the
+ * cache list in one place means a new cache cannot be left out of an eviction, and {@code
+ * MentorshipCacheEvictionCoverageTest} fails when a repository write method lacks the annotation.
  */
-@Target({ElementType.METHOD, ElementType.TYPE})
+@Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @CacheEvict(
-    cacheNames = {
-      MENTORS_AVAILABLE,
-      MENTORS_STATUS,
-      UNMATCHED_MENTEES,
-      MENTEE_APPLICATIONS
-    },
+    cacheNames = {MENTORS_AVAILABLE, MENTORS_STATUS, UNMATCHED_MENTEES, MENTEE_APPLICATIONS},
     allEntries = true)
 public @interface EvictMentorshipCaches {}

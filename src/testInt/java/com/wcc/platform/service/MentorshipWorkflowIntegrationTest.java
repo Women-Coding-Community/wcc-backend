@@ -4,6 +4,7 @@ import static com.wcc.platform.factories.SetupMenteeFactories.createMenteeTest;
 import static com.wcc.platform.factories.SetupMentorFactories.createMentorTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MatchStatus;
@@ -256,5 +257,41 @@ class MentorshipWorkflowIntegrationTest extends DefaultDatabaseSetup
     // All cycles should have a valid year
     assertThat(cycles)
         .allMatch(cycle -> cycle.getCycleYear() != null && cycle.getCycleYear().getValue() > 2025);
+  }
+
+  @Test
+  @DisplayName(
+      "Given recommendation caches were read while a match was active, when the match is "
+          + "cancelled, then the freed mentee and mentor are recommended again immediately")
+  void shouldEvictRecommendationCachesWhenMatchCancelled() {
+    final var cycleId = cycleRepository.findOpenCycle().orElseThrow().getCycleId();
+    final var registration =
+        new MenteeRegistration(
+            mentee,
+            MentorshipType.LONG_TERM,
+            Year.of(2026),
+            List.of(
+                new MenteeApplicationDto(
+                    mentor1.getId(), 1, "Test application", "Test why mentor")));
+    final var savedMentee = menteeService.saveRegistration(registration);
+    menteeRepository.updateProfileStatus(savedMentee.getId(), ProfileStatus.ACTIVE);
+    mentorRepository.updateProfileStatus(mentor1.getId(), ProfileStatus.ACTIVE);
+    final var application =
+        applicationRepository.findByMenteeAndCycle(savedMentee.getId(), cycleId).get(0);
+    applicationService.acceptApplication(application.getApplicationId(), "Happy to mentor");
+    final MentorshipMatch match = matchingService.confirmMatch(application.getApplicationId());
+    assertThat(menteeRepository.findUnmatchedMenteesForCycle(cycleId))
+        .extracting(Mentee::getId)
+        .doesNotContain(savedMentee.getId());
+    final var mentorsBefore = mentorRepository.findMentorsWithAvailabilityForCycle(cycleId);
+
+    matchingService.cancelMatch(match.getMatchId(), "Mentor unavailable", "admin");
+
+    assertThat(menteeRepository.findUnmatchedMenteesForCycle(cycleId))
+        .extracting(Mentee::getId)
+        .contains(savedMentee.getId());
+    assertThat(mentorRepository.findMentorsWithAvailabilityForCycle(cycleId))
+        .as("mentor availability is re-queried instead of served from cache")
+        .isNotSameAs(mentorsBefore);
   }
 }
