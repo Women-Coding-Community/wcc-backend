@@ -65,38 +65,54 @@ public class TokenAuthFilter extends OncePerRequestFilter {
     final String authHeader = request.getHeader(AUTHORIZATION);
     if (StringUtils.hasText(authHeader) && authHeader.startsWith(BEARER)) {
       final String token = extractToken(authHeader);
-      if (authService.isExpiredToken(token)) {
-        request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
-      } else {
-        final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
-        if (userOpt.isPresent()) {
-          final UserAccount.User user = userOpt.get();
-
-          final var authorities =
-              List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
-          final UsernamePasswordAuthenticationToken authentication =
-              new UsernamePasswordAuthenticationToken(user, null, authorities);
-
-          SecurityContextHolder.getContext().setAuthentication(authentication);
-        } else {
-          final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
-          if (userAccount.isPresent()) {
-            final UserAccount account = userAccount.get();
-            final var authorities =
-                account.getRoles() == null
-                    ? List.<SimpleGrantedAuthority>of()
-                    : account.getRoles().stream()
-                        .map(role -> new SimpleGrantedAuthority(role.name()))
-                        .toList();
-            final UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                    new UserAccount.User(account, null), null, authorities);
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-          }
-        }
-      }
+      authenticateRequest(request, token);
     }
     filterChain.doFilter(request, response);
+  }
+
+  private void authenticateRequest(final HttpServletRequest request, final String token) {
+    if (authService.isExpiredToken(token)) {
+      request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
+      return;
+    }
+
+    if (authenticateWithMember(token)) {
+      return;
+    }
+    authenticateAccount(token);
+  }
+
+  private boolean authenticateWithMember(final String token) {
+    final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
+    if (userOpt.isEmpty()) {
+      return false;
+    }
+
+    final UserAccount.User user = userOpt.get();
+    final var authorities = List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
+    final var authentication =
+        new UsernamePasswordAuthenticationToken(user, null, authorities);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+    return true;
+  }
+
+  private void authenticateAccount(final String token) {
+    final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
+    if (userAccount.isEmpty()) {
+      return;
+    }
+
+    final UserAccount account = userAccount.get();
+    final var authorities =
+        account.getRoles() == null
+            ? List.<SimpleGrantedAuthority>of()
+            : account.getRoles().stream()
+                .map(role -> new SimpleGrantedAuthority(role.name()))
+                .toList();
+    final var authentication =
+        new UsernamePasswordAuthenticationToken(
+            new UserAccount.User(account, null), null, authorities);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
   }
 
   /**
