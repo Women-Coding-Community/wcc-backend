@@ -1,5 +1,6 @@
 package com.wcc.platform.service;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
@@ -60,6 +61,7 @@ public class MenteeAdminService {
    * @throws ContentNotFoundException if mentee not found
    */
   @Transactional
+  @EvictMentorshipCaches
   public Mentee rejectMentee(final Long menteeId, final String reason) {
     menteeRepository
         .findById(menteeId)

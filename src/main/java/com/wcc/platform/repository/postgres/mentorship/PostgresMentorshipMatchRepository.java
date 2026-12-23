@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres.mentorship;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.mentorship.MatchStatus;
 import com.wcc.platform.domain.platform.mentorship.MentorshipMatch;
 import com.wcc.platform.repository.MentorshipMatchRepository;
@@ -78,6 +79,7 @@ public class PostgresMentorshipMatchRepository implements MentorshipMatchReposit
   private final JdbcTemplate jdbc;
 
   @Override
+  @EvictMentorshipCaches
   public MentorshipMatch create(final MentorshipMatch entity) {
     final Long matchId =
         jdbc.queryForObject(
@@ -109,6 +111,7 @@ public class PostgresMentorshipMatchRepository implements MentorshipMatchReposit
   }
 
   @Override
+  @EvictMentorshipCaches
   public MentorshipMatch update(final Long id, final MentorshipMatch entity) {
     jdbc.update(
         UPDATE_SQL,
@@ -135,6 +138,7 @@ public class PostgresMentorshipMatchRepository implements MentorshipMatchReposit
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long id) {
     jdbc.update(DELETE, id);
   }

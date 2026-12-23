@@ -14,6 +14,15 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class CacheConfig {
 
+  /** Name of the cache of mentors with capacity in a mentorship cycle. */
+  public static final String MENTORS_AVAILABLE = "mentorsAvailable";
+  /** Name of the cache of mentors by profile status. */
+  public static final String MENTORS_STATUS = "mentorsStatus";
+  /** Name of the cache of mentees without an active match in a cycle. */
+  public static final String UNMATCHED_MENTEES = "unmatchedMentees";
+  /** Name of the cache of mentee applications by cycle and status. */
+  public static final String MENTEE_APPLICATIONS = "menteeApplications";
+
   /** Name of the cache holding the single active {@code UserToken} per user session. */
   public static final String USER_TOKENS_CACHE = "activeUserTokens";
   /** Name of the short-lived cache for unknown or revoked user tokens. */
@@ -39,7 +48,10 @@ public class CacheConfig {
   public CacheManager cacheManager() {
     final CaffeineCacheManager cacheManager =
         new CaffeineCacheManager(
-            "mentorsAvailable", "mentorsStatus", "unmatchedMentees", "menteeApplications");
+            MENTORS_AVAILABLE,
+            MENTORS_STATUS,
+            UNMATCHED_MENTEES,
+            MENTEE_APPLICATIONS);
     cacheManager.setCaffeine(
         Caffeine.newBuilder().expireAfterWrite(20, TimeUnit.MINUTES).maximumSize(500));
 

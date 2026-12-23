@@ -1,5 +1,6 @@
 package com.wcc.platform.service;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
 import com.wcc.platform.domain.exceptions.MentorCapacityExceededException;
 import com.wcc.platform.domain.exceptions.MentorNotFoundException;
@@ -20,7 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,9 +49,7 @@ public class MentorshipMatchingService {
    * @throws MentorCapacityExceededException if mentor at capacity
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MentorshipMatch confirmMatch(final Long applicationId) {
     final MenteeApplication application =
         applicationRepository
@@ -129,9 +127,7 @@ public class MentorshipMatchingService {
    * @throws IllegalArgumentException if match not found
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MentorshipMatch completeMatch(final Long matchId, final String notes) {
     final MentorshipMatch match = getMatchOrThrow(matchId);
 
@@ -179,6 +175,7 @@ public class MentorshipMatchingService {
    * @throws IllegalArgumentException if match not found
    */
   @Transactional
+  @EvictMentorshipCaches
   public MentorshipMatch cancelMatch(
       final Long matchId, final String reason, final String cancelledBy) {
 

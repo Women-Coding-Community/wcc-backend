@@ -1,5 +1,6 @@
 package com.wcc.platform.service;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.ApplicationMenteeWorkflowException;
 import com.wcc.platform.domain.exceptions.ApplicationNotFoundException;
 import com.wcc.platform.domain.exceptions.ApplicationWithdrawNotAllowedException;
@@ -28,7 +29,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -99,9 +99,7 @@ public class MenteeWorkflowService {
    * @return updated application
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication approveApplication(final Long applicationId) {
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
@@ -149,9 +147,7 @@ public class MenteeWorkflowService {
    * @throws ApplicationNotFoundException if application not found
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication rejectApplication(final Long applicationId, final String reason) {
     final MenteeApplication application = getApplicationOrThrow(applicationId);
 
@@ -189,9 +185,7 @@ public class MenteeWorkflowService {
    * @throws MentorCapacityExceededException if mentor at capacity
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication acceptApplication(
       final Long applicationId, final String mentorResponse) {
 
@@ -233,9 +227,7 @@ public class MenteeWorkflowService {
    * @throws ApplicationNotFoundException if application not found
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication declineApplication(final Long applicationId, final String reason) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
@@ -274,9 +266,7 @@ public class MenteeWorkflowService {
    * @throws ApplicationWithdrawNotAllowedException if the application is not awaiting mentor action
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication withdrawApplication(final Long applicationId, final String reason) {
 
     final MenteeApplication application = getApplicationOrThrow(applicationId);
@@ -368,9 +358,7 @@ public class MenteeWorkflowService {
    * @return the newly created application
    */
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public MenteeApplication assignMentor(
       final Long menteeId, final Long cycleId, final Long mentorId, final String notes) {
     final Mentor mentor =
@@ -434,6 +422,7 @@ public class MenteeWorkflowService {
    * @throws ContentNotFoundException if no pending manual match exists
    */
   @Transactional
+  @EvictMentorshipCaches
   public MenteeApplication confirmNoMatch(
       final Long menteeId, final Long cycleId, final String reason) {
 
