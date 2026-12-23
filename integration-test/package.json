@@ -20,7 +20,7 @@
   "license": "ISC",
   "dependencies": {
     "playwright": "^1.48.2",
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "github:apidevtools/swagger-parser",
@@ -30,7 +30,7 @@
     "@typescript-eslint/parser": "^8.18.2",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
-    "axios": "^1.10.0",
+    "axios": "^1.21.0",
     "dotenv": "^16.4.5",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^9.1.0",
