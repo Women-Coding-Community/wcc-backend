@@ -163,8 +163,6 @@ class TokenAuthFilterTest {
       throws ServletException, IOException {
     final String expiredToken = "expiredToken123";
     when(request.getHeader("Authorization")).thenReturn("Bearer " + expiredToken);
-    when(authService.authenticateByTokenWithMember(expiredToken)).thenReturn(Optional.empty());
-    when(authService.authenticateByToken(expiredToken)).thenReturn(Optional.empty());
     when(authService.isExpiredToken(expiredToken)).thenReturn(true);
 
     tokenAuthFilter.doFilterInternal(request, response, filterChain);

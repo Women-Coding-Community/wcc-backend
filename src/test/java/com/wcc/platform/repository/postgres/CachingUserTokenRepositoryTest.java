@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,6 +69,17 @@ class CachingUserTokenRepositoryTest {
   }
 
   @Test
+  void shouldReturnExpiredCachedTokenWhenFindingByTokenWithoutHittingDatabase() {
+    final UserToken expired = buildToken("tok-1", 1, OffsetDateTime.now().minusMinutes(1));
+    cache.put("tok-1", expired);
+
+    final Optional<UserToken> result = repository.findByToken("tok-1");
+
+    assertThat(result).contains(expired);
+    verify(delegate, never()).findByToken(any());
+  }
+
+  @Test
   void shouldFallBackToDatabaseAndPopulateCacheOnCacheMiss() {
     final UserToken token = buildToken("tok-1", 1, OffsetDateTime.now().plusHours(1));
     when(delegate.findValidByToken(eq("tok-1"), any(OffsetDateTime.class)))
@@ -82,16 +92,14 @@ class CachingUserTokenRepositoryTest {
   }
 
   @Test
-  void shouldNotTrustCachedEntryPastItsRealExpiryEvenIfStillCached() {
+  void shouldNotReturnCachedEntryPastItsRealExpiryWithoutDatabaseLookup() {
     final UserToken expired = buildToken("tok-1", 1, OffsetDateTime.now().minusMinutes(1));
     cache.put("tok-1", expired);
-    when(delegate.findValidByToken(eq("tok-1"), any(OffsetDateTime.class)))
-        .thenReturn(Optional.empty());
 
     final Optional<UserToken> result = repository.findValidByToken("tok-1", OffsetDateTime.now());
 
     assertThat(result).isEmpty();
-    verify(delegate, times(1)).findValidByToken(eq("tok-1"), any(OffsetDateTime.class));
+    verify(delegate, never()).findValidByToken(eq("tok-1"), any(OffsetDateTime.class));
   }
 
   @Test

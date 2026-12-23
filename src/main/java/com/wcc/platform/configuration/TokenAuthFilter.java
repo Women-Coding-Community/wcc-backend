@@ -65,31 +65,34 @@ public class TokenAuthFilter extends OncePerRequestFilter {
     final String authHeader = request.getHeader(AUTHORIZATION);
     if (StringUtils.hasText(authHeader) && authHeader.startsWith(BEARER)) {
       final String token = extractToken(authHeader);
-      final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
-      if (userOpt.isPresent()) {
-        final UserAccount.User user = userOpt.get();
-
-        final var authorities = List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
-        final UsernamePasswordAuthenticationToken authentication =
-            new UsernamePasswordAuthenticationToken(user, null, authorities);
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+      if (authService.isExpiredToken(token)) {
+        request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
       } else {
-        final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
-        if (userAccount.isPresent()) {
-          final UserAccount account = userAccount.get();
+        final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
+        if (userOpt.isPresent()) {
+          final UserAccount.User user = userOpt.get();
+
           final var authorities =
-              account.getRoles() == null
-                  ? List.<SimpleGrantedAuthority>of()
-                  : account.getRoles().stream()
-                      .map(role -> new SimpleGrantedAuthority(role.name()))
-                      .toList();
+              List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
           final UsernamePasswordAuthenticationToken authentication =
-              new UsernamePasswordAuthenticationToken(
-                  new UserAccount.User(account, null), null, authorities);
+              new UsernamePasswordAuthenticationToken(user, null, authorities);
+
           SecurityContextHolder.getContext().setAuthentication(authentication);
-        } else if (authService.isExpiredToken(token)) {
-          request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
+        } else {
+          final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
+          if (userAccount.isPresent()) {
+            final UserAccount account = userAccount.get();
+            final var authorities =
+                account.getRoles() == null
+                    ? List.<SimpleGrantedAuthority>of()
+                    : account.getRoles().stream()
+                        .map(role -> new SimpleGrantedAuthority(role.name()))
+                        .toList();
+            final UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                    new UserAccount.User(account, null), null, authorities);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+          }
         }
       }
     }

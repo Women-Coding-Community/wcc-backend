@@ -53,6 +53,9 @@ public class CachingUserTokenRepository implements UserTokenRepository {
     if (cached != null && !cached.isRevoked() && cached.getExpiresAt().isAfter(now)) {
       return Optional.of(cached);
     }
+    if (cached != null && !cached.isRevoked() && !cached.getExpiresAt().isAfter(now)) {
+      return Optional.empty();
+    }
 
     final Optional<UserToken> fromDb = delegate.findValidByToken(token, now);
     if (fromDb.isPresent()) {
@@ -65,7 +68,18 @@ public class CachingUserTokenRepository implements UserTokenRepository {
 
   @Override
   public Optional<UserToken> findByToken(final String token) {
-    return delegate.findByToken(token);
+    final UserToken cached = cache.get(token, UserToken.class);
+    if (cached != null && !cached.isRevoked()) {
+      return Optional.of(cached);
+    }
+
+    final Optional<UserToken> fromDb = delegate.findByToken(token);
+    if (fromDb.isPresent()) {
+      cache.put(token, fromDb.get());
+    } else {
+      cache.evictIfPresent(token);
+    }
+    return fromDb;
   }
 
   @Override
