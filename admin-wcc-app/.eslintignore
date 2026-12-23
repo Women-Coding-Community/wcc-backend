@@ -6,6 +6,7 @@ node_modules
 out
 build
 dist
+next-env.d.ts
 
 # Test coverage
 coverage
