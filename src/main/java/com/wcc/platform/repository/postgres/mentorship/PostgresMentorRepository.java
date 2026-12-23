@@ -2,6 +2,8 @@ package com.wcc.platform.repository.postgres.mentorship;
 
 import static com.wcc.platform.repository.postgres.constants.MentorConstants.COLUMN_MENTOR_ID;
 
+import com.wcc.platform.configuration.CacheConfig;
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.MentorNotFoundException;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.MatchStatus;
@@ -16,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -119,14 +120,14 @@ public class PostgresMentorRepository implements MentorRepository {
   }
 
   @Override
-  @Cacheable(value = "mentorsStatus", key = "#status.getStatusId()")
+  @Cacheable(value = CacheConfig.MENTORS_STATUS, key = "#status.getStatusId()")
   public List<Mentor> findAvailableMentors(final ProfileStatus status) {
     return jdbc.query(
         SQL_GET_BY_STATUS, (rs, rowNum) -> mentorMapper.mapRowToMentor(rs), status.getStatusId());
   }
 
   @Override
-  @Cacheable(value = "mentorsAvailable", key = "#cycleId")
+  @Cacheable(value = CacheConfig.MENTORS_AVAILABLE, key = "#cycleId")
   public List<Mentor> findMentorsWithAvailabilityForCycle(final Long cycleId) {
     return jdbc.query(
         SQL_MENTOR_CAPACITY, (rs, rowNum) -> mentorMapper.mapRowToMentor(rs), cycleId);
@@ -134,9 +135,7 @@ public class PostgresMentorRepository implements MentorRepository {
 
   @Override
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public Mentor create(final Mentor mentor) {
     validate(mentor);
 
@@ -160,6 +159,7 @@ public class PostgresMentorRepository implements MentorRepository {
 
   @Override
   @Transactional
+  @EvictMentorshipCaches
   public Mentor update(final Long mentorId, final Mentor mentor) {
     validate(mentor);
     memberMapper.updateMember(mentor, mentorId);
@@ -170,6 +170,7 @@ public class PostgresMentorRepository implements MentorRepository {
 
   @Override
   @Transactional
+  @EvictMentorshipCaches
   public Mentor updateProfileStatus(final Long mentorId, final ProfileStatus profileStatus) {
     jdbc.update(SQL_SET_MENTOR_STATUS, profileStatus.getStatusId(), mentorId);
     return findById(mentorId)
@@ -178,6 +179,7 @@ public class PostgresMentorRepository implements MentorRepository {
 
   @Transactional
   @Override
+  @EvictMentorshipCaches
   public Mentor updateToRejected(
       final Long mentorId, final ProfileStatus profileStatus, final String rejectionReason) {
     jdbc.update(SQL_REJECT_MENTOR, profileStatus.getStatusId(), rejectionReason, mentorId);
@@ -206,6 +208,7 @@ public class PostgresMentorRepository implements MentorRepository {
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long mentorId) {
     jdbc.update(SQL_DELETE_BY_ID, mentorId);
   }

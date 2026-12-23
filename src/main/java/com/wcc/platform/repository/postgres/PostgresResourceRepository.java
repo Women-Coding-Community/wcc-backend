@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.type.ResourceType;
 import com.wcc.platform.domain.resource.Resource;
 import com.wcc.platform.repository.ResourceRepository;
@@ -48,6 +49,7 @@ public class PostgresResourceRepository implements ResourceRepository {
 
   @SuppressWarnings("PMD.LawOfDemeter")
   @Override
+  @EvictMentorshipCaches
   public Resource create(final Resource resource) {
     final var builder = resource.toBuilder();
     if (resource.getId() == null) {
@@ -79,6 +81,7 @@ public class PostgresResourceRepository implements ResourceRepository {
 
   @SuppressWarnings("PMD.LawOfDemeter")
   @Override
+  @EvictMentorshipCaches
   public Resource update(final UUID id, final Resource update) {
     final var resource = update.toBuilder().id(id).updatedAt(OffsetDateTime.now()).build();
     final var resourceType = resource.getResourceType();
@@ -110,6 +113,7 @@ public class PostgresResourceRepository implements ResourceRepository {
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final UUID id) {
     jdbcTemplate.update(DELETE_SQL, id);
   }

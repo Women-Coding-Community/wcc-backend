@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.resource.MemberProfilePicture;
 import com.wcc.platform.repository.MemberProfilePictureRepository;
 import java.util.Optional;
@@ -34,6 +35,7 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
   private final RowMapper<MemberProfilePicture> rowMapper = new MemberProfilePictureRowMapper();
 
   @Override
+  @EvictMentorshipCaches
   public MemberProfilePicture create(final MemberProfilePicture profilePicture) {
     jdbcTemplate.update(INSERT_SQL, profilePicture.getMemberId(), profilePicture.getResourceId());
 
@@ -41,6 +43,7 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
   }
 
   @Override
+  @EvictMentorshipCaches
   public boolean createIfAbsent(final MemberProfilePicture profilePicture) {
     return jdbcTemplate.update(
             INSERT_IF_ABSENT_SQL, profilePicture.getMemberId(), profilePicture.getResourceId())
@@ -48,6 +51,7 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
   }
 
   @Override
+  @EvictMentorshipCaches
   public MemberProfilePicture update(final UUID id, final MemberProfilePicture profilePicture) {
     return profilePicture;
   }
@@ -95,11 +99,13 @@ public class PostgresMemberProfilePictureRepository implements MemberProfilePict
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final UUID id) {
     jdbcTemplate.update(DEL_BY_RESOURCE_ID, id);
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteByMemberId(final Long memberId) {
     jdbcTemplate.update(DEL_BY_MEMBER_ID, memberId);
   }

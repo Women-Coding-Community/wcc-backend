@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.repository.MemberRepository;
 import com.wcc.platform.repository.postgres.component.MemberMapper;
@@ -36,6 +37,7 @@ public class PostgresMemberRepository implements MemberRepository {
   private final MemberMapper memberMapper;
 
   @Override
+  @EvictMentorshipCaches
   public Member create(final Member entity) {
     final Long memberId = memberMapper.addMember(entity);
 
@@ -97,17 +99,20 @@ public class PostgresMemberRepository implements MemberRepository {
   }
 
   @Override
+  @EvictMentorshipCaches
   public Member update(final Long id, final Member member) {
     memberMapper.updateMember(member, id);
     return findById(id).orElseThrow();
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long memberId) {
     jdbc.update(DELETE_SQL, memberId);
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteByEmail(final String email) {
     jdbc.update(DELETE_BY_SQL, email.toLowerCase(Locale.ENGLISH));
   }

@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.type.MemberType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class PostgresMemberMemberTypeRepository {
   }
 
   /** Add a member type to a member, ignoring if the association already exists. */
+  @EvictMentorshipCaches
   public void addMemberType(final Long memberId, final int memberTypeId) {
     final String sql =
         "INSERT INTO member_member_types (member_id, member_type_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
@@ -27,6 +29,7 @@ public class PostgresMemberMemberTypeRepository {
   }
 
   /** Deletes all member types associated with a specific member. */
+  @EvictMentorshipCaches
   public void deleteByMemberId(final Long memberId) {
     final String sql = "DELETE FROM member_member_types WHERE member_id = ?";
     jdbc.update(sql, memberId);

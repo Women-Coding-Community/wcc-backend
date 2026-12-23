@@ -4,6 +4,8 @@ import static com.wcc.platform.factories.SetupMenteeFactories.createMenteeTest;
 import static com.wcc.platform.factories.SetupMentorFactories.createMentorTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.wcc.platform.domain.cms.attributes.Image;
+import com.wcc.platform.domain.platform.member.ProfileStatus;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MatchStatus;
@@ -47,6 +49,7 @@ class MentorshipWorkflowIntegrationTest extends DefaultDatabaseSetup
   @Autowired private MenteeService menteeService;
   @Autowired private MenteeWorkflowService applicationService;
   @Autowired private MentorshipMatchingService matchingService;
+  @Autowired private ResourceService resourceService;
 
   @Autowired private MentorshipMatchRepository matchRepository;
   @Autowired private MentorshipCycleRepository cycleRepository;
@@ -256,5 +259,90 @@ class MentorshipWorkflowIntegrationTest extends DefaultDatabaseSetup
     // All cycles should have a valid year
     assertThat(cycles)
         .allMatch(cycle -> cycle.getCycleYear() != null && cycle.getCycleYear().getValue() > 2025);
+  }
+
+  @Test
+  @DisplayName(
+      "Given recommendation caches were read while a match was active, when the match is "
+          + "cancelled, then the freed mentee and mentor are recommended again immediately")
+  void shouldEvictRecommendationCachesWhenMatchCancelled() {
+    final var cycleId = cycleRepository.findOpenCycle().orElseThrow().getCycleId();
+    final var registration =
+        new MenteeRegistration(
+            mentee,
+            MentorshipType.LONG_TERM,
+            Year.of(2026),
+            List.of(
+                new MenteeApplicationDto(
+                    mentor1.getId(), 1, "Test application", "Test why mentor")));
+    final var savedMentee = menteeService.saveRegistration(registration);
+    menteeRepository.updateProfileStatus(savedMentee.getId(), ProfileStatus.ACTIVE);
+    mentorRepository.updateProfileStatus(mentor1.getId(), ProfileStatus.ACTIVE);
+    final var application =
+        applicationRepository.findByMenteeAndCycle(savedMentee.getId(), cycleId).get(0);
+    applicationService.acceptApplication(application.getApplicationId(), "Happy to mentor");
+    final MentorshipMatch match = matchingService.confirmMatch(application.getApplicationId());
+    assertThat(menteeRepository.findUnmatchedMenteesForCycle(cycleId))
+        .extracting(Mentee::getId)
+        .doesNotContain(savedMentee.getId());
+    assertThat(mentorRepository.findMentorsWithAvailabilityForCycle(cycleId))
+        .extracting(Mentor::getId)
+        .doesNotContain(mentor1.getId());
+
+    matchingService.cancelMatch(match.getMatchId(), "Mentor unavailable", "admin");
+
+    assertThat(menteeRepository.findUnmatchedMenteesForCycle(cycleId))
+        .extracting(Mentee::getId)
+        .contains(savedMentee.getId());
+    assertThat(mentorRepository.findMentorsWithAvailabilityForCycle(cycleId))
+        .extracting(Mentor::getId)
+        .contains(mentor1.getId());
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentor availability was read, when the mentor's profile picture changes, "
+          + "then the recommended mentor carries the new picture immediately")
+  void shouldEvictRecommendationCachesWhenProfilePictureChanges() {
+    final var cycleId = cycleRepository.findOpenCycle().orElseThrow().getCycleId();
+    mentorRepository.updateProfileStatus(mentor1.getId(), ProfileStatus.ACTIVE);
+    final var pictureUrl = "https://example.com/wcc-744-new-picture.jpg";
+    assertThat(imagePathsOf(mentor1.getId(), cycleId)).doesNotContain(pictureUrl);
+
+    resourceService.saveExternalProfilePicture(mentor1.getId(), pictureUrl);
+
+    assertThat(imagePathsOf(mentor1.getId(), cycleId)).contains(pictureUrl);
+    resourceService.deleteMemberProfilePicture(mentor1.getId());
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentee applications of a cycle were read, when the cycle is deleted, "
+          + "then its applications are no longer listed")
+  void shouldEvictApplicationCacheWhenCycleDeleted() {
+    final var cycleId = cycleRepository.findOpenCycle().orElseThrow().getCycleId();
+    final var registration =
+        new MenteeRegistration(
+            mentee,
+            MentorshipType.LONG_TERM,
+            Year.of(2026),
+            List.of(
+                new MenteeApplicationDto(
+                    mentor1.getId(), 1, "Test application", "Test why mentor")));
+    menteeService.saveRegistration(registration);
+    final var allStatuses = List.of(ApplicationStatus.values());
+    assertThat(applicationRepository.findByCycleAndStatuses(cycleId, allStatuses)).isNotEmpty();
+
+    cycleRepository.deleteById(cycleId);
+
+    assertThat(applicationRepository.findByCycleAndStatuses(cycleId, allStatuses)).isEmpty();
+  }
+
+  private List<String> imagePathsOf(final Long mentorId, final Long cycleId) {
+    return mentorRepository.findMentorsWithAvailabilityForCycle(cycleId).stream()
+        .filter(m -> m.getId().equals(mentorId))
+        .flatMap(m -> m.getImages().stream())
+        .map(Image::path)
+        .toList();
   }
 }

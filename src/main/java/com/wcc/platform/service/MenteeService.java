@@ -1,5 +1,6 @@
 package com.wcc.platform.service;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.*;
 import com.wcc.platform.domain.platform.member.Member;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
@@ -53,6 +54,7 @@ public class MenteeService {
    * @param request The registration details to process
    * @return The created or updated Mentee record.
    */
+  @EvictMentorshipCaches
   public Mentee saveRegistration(final MenteeRegistration request) {
     validateMentors(request);
 

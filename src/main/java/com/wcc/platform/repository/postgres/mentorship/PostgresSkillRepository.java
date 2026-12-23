@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres.mentorship;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.cms.attributes.CodeLanguage;
 import com.wcc.platform.domain.cms.attributes.MentorshipFocusArea;
 import com.wcc.platform.domain.cms.attributes.ProficiencyLevel;
@@ -87,6 +88,7 @@ public class PostgresSkillRepository implements SkillRepository {
   }
 
   /** Inserts the skills (technical areas and programming languages) for the mentor. */
+  @EvictMentorshipCaches
   public void insertSkills(final Mentor mentor, final Long memberId) {
     insertTechnicalAreas(mentor.getSkills(), memberId);
     insertFocusArea(mentor.getSkills(), memberId);
@@ -94,6 +96,7 @@ public class PostgresSkillRepository implements SkillRepository {
   }
 
   /** Updates skills for a mentor (deletes old records and inserts new ones). */
+  @EvictMentorshipCaches
   public void updateSkills(final Mentor mentor, final Long mentorId) {
     jdbcTemplate.update("DELETE FROM mentor_technical_areas WHERE mentor_id = ?", mentorId);
     jdbcTemplate.update("DELETE FROM mentor_languages WHERE mentor_id = ?", mentorId);

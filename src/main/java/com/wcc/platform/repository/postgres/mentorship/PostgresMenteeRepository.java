@@ -1,5 +1,7 @@
 package com.wcc.platform.repository.postgres.mentorship;
 
+import com.wcc.platform.configuration.CacheConfig;
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.cms.attributes.MentorshipFocusArea;
 import com.wcc.platform.domain.exceptions.MenteeNotSavedException;
 import com.wcc.platform.domain.platform.member.ProfileStatus;
@@ -15,7 +17,6 @@ import jakarta.validation.Validator;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -69,6 +70,7 @@ public class PostgresMenteeRepository implements MenteeRepository {
 
   @Override
   @Transactional
+  @EvictMentorshipCaches
   public Mentee create(final Mentee mentee) {
     validate(mentee);
 
@@ -106,6 +108,7 @@ public class PostgresMenteeRepository implements MenteeRepository {
 
   @Override
   @Transactional
+  @EvictMentorshipCaches
   public Mentee update(final Long id, final Mentee mentee) {
     validate(mentee);
     memberMapper.updateMember(mentee, id);
@@ -163,6 +166,7 @@ public class PostgresMenteeRepository implements MenteeRepository {
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long menteeId) {
     jdbc.update(SQL_DELETE_BY_ID, menteeId);
   }
@@ -174,7 +178,7 @@ public class PostgresMenteeRepository implements MenteeRepository {
   }
 
   @Override
-  @Cacheable(value = "unmatchedMentees", key = "#cycleId")
+  @Cacheable(value = CacheConfig.UNMATCHED_MENTEES, key = "#cycleId")
   public List<Mentee> findUnmatchedMenteesForCycle(final Long cycleId) {
     return jdbc.query(
         SQL_UNMATCHED_MENTEES,
@@ -186,9 +190,7 @@ public class PostgresMenteeRepository implements MenteeRepository {
 
   @Override
   @Transactional
-  @CacheEvict(
-      value = {"mentorsAvailable", "unmatchedMentees", "menteeApplications"},
-      allEntries = true)
+  @EvictMentorshipCaches
   public Mentee updateProfileStatus(final Long menteeId, final ProfileStatus status) {
     jdbc.update(SQL_SET_STATUS, status.getStatusId(), menteeId);
     return findById(menteeId)

@@ -2,6 +2,7 @@ package com.wcc.platform.repository.postgres.mentorship;
 
 import static com.wcc.platform.repository.postgres.constants.MentorConstants.*;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.cms.pages.mentorship.LongTermMentorship;
 import com.wcc.platform.domain.cms.pages.mentorship.MenteeSection;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorMonthAvailability;
@@ -44,6 +45,7 @@ public class PostgresMenteeSectionRepository implements MenteeSectionRepository 
   private final JdbcTemplate jdbc;
 
   /** Inserts the mentee section details for the mentor. */
+  @EvictMentorshipCaches
   public void insertMenteeSection(final MenteeSection menteeSec, final Long memberId) {
     final var longTerm = menteeSec.longTerm();
     jdbc.update(
@@ -63,6 +65,7 @@ public class PostgresMenteeSectionRepository implements MenteeSectionRepository 
    * @param menteeSec the updated mentee section
    * @param mentorId the mentor's ID
    */
+  @EvictMentorshipCaches
   public void updateMenteeSection(final MenteeSection menteeSec, final Long mentorId) {
     final var longTerm = menteeSec.longTerm();
     jdbc.update(

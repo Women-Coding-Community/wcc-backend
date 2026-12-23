@@ -1,5 +1,7 @@
 package com.wcc.platform.repository.postgres.mentorship;
 
+import com.wcc.platform.configuration.CacheConfig;
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.mentorship.ApplicationStatus;
 import com.wcc.platform.domain.platform.mentorship.MenteeApplication;
 import com.wcc.platform.repository.MenteeApplicationRepository;
@@ -97,6 +99,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
 
   @Transactional
   @Override
+  @EvictMentorshipCaches
   public MenteeApplication create(final MenteeApplication entity) {
     if (entity.getMentorId() != null) {
       final var existing =
@@ -143,6 +146,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
+  @EvictMentorshipCaches
   public MenteeApplication update(final Long id, final MenteeApplication entity) {
     // TODO: Implement update - not needed for Phase 3
     throw new UnsupportedOperationException("Update not yet implemented");
@@ -155,6 +159,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long id) {
     jdbc.update(DELETE_BY_ID, id);
   }
@@ -192,6 +197,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
+  @EvictMentorshipCaches
   public MenteeApplication updateStatus(
       final Long applicationId, final ApplicationStatus newStatus, final String notes) {
     jdbc.update(UPDATE_STATUS, newStatus.getValue(), notes, applicationId);
@@ -230,7 +236,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
-  @Cacheable(value = "menteeApplications", key = "{#cycleId, #statuses}")
+  @Cacheable(value = CacheConfig.MENTEE_APPLICATIONS, key = "{#cycleId, #statuses}")
   public List<MenteeApplication> findByCycleAndStatuses(
       final Long cycleId, final List<ApplicationStatus> statuses) {
     final MapSqlParameterSource params = new MapSqlParameterSource();
@@ -241,7 +247,7 @@ public class PostgresMenteeApplicationRepository implements MenteeApplicationRep
   }
 
   @Override
-  @Cacheable(value = "menteeApplications", key = "{#cycleId, #statuses, #mentorId}")
+  @Cacheable(value = CacheConfig.MENTEE_APPLICATIONS, key = "{#cycleId, #statuses, #mentorId}")
   public List<MenteeApplication> findByCycleAndStatusesAndMentor(
       final Long cycleId, final List<ApplicationStatus> statuses, final Long mentorId) {
     final MapSqlParameterSource params = new MapSqlParameterSource();

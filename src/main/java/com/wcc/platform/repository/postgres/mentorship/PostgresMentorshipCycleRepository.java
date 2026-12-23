@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres.mentorship;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.exceptions.DuplicatedException;
 import com.wcc.platform.domain.platform.mentorship.CycleStatus;
 import com.wcc.platform.domain.platform.mentorship.MentorshipCycleEntity;
@@ -142,6 +143,7 @@ public class PostgresMentorshipCycleRepository implements MentorshipCycleReposit
   }
 
   @Override
+  @EvictMentorshipCaches
   public void deleteById(final Long id) {
     jdbc.update(DELETE_SQL, id);
   }
