@@ -10,6 +10,8 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Caching decorator for {@link UserTokenRepository} that sits in front of {@link
@@ -40,8 +42,11 @@ public class CachingUserTokenRepository implements UserTokenRepository {
   @Override
   public UserToken create(final UserToken token) {
     final UserToken created = delegate.create(token);
-    unknownTokensCache.evictIfPresent(created.getToken());
-    cache.put(created.getToken(), created);
+    updateCacheAfterCommit(
+        () -> {
+          unknownTokensCache.evictIfPresent(created.getToken());
+          cache.put(created.getToken(), created);
+        });
     return created;
   }
 
@@ -101,8 +106,11 @@ public class CachingUserTokenRepository implements UserTokenRepository {
   @Override
   public void revoke(final String token) {
     delegate.revoke(token);
-    cache.evictIfPresent(token);
-    unknownTokensCache.put(token, Boolean.TRUE);
+    updateCacheAfterCommit(
+        () -> {
+          cache.evictIfPresent(token);
+          unknownTokensCache.put(token, Boolean.TRUE);
+        });
   }
 
   @Override
@@ -113,12 +121,29 @@ public class CachingUserTokenRepository implements UserTokenRepository {
   @Override
   public List<String> revokeAllForUser(final Integer userId) {
     final List<String> revokedTokens = delegate.revokeAllForUser(userId);
-    revokedTokens.forEach(
-        token -> {
-          cache.evictIfPresent(token);
-          unknownTokensCache.put(token, Boolean.TRUE);
-        });
+    updateCacheAfterCommit(
+        () ->
+            revokedTokens.forEach(
+                token -> {
+                  cache.evictIfPresent(token);
+                  unknownTokensCache.put(token, Boolean.TRUE);
+                }));
     return revokedTokens;
+  }
+
+  private void updateCacheAfterCommit(final Runnable update) {
+    if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+      update.run();
+      return;
+    }
+
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          @Override
+          public void afterCommit() {
+            update.run();
+          }
+        });
   }
 
   @Override

@@ -17,6 +17,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.concurrent.ConcurrentMapCache;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronizationUtils;
 
 class CachingUserTokenRepositoryTest {
 
@@ -154,6 +157,29 @@ class CachingUserTokenRepositoryTest {
     assertThat(revoked).containsExactly("tok-1", "tok-2");
     assertThat(cache.get("tok-1")).isNull();
     assertThat(cache.get("tok-2")).isNull();
+  }
+
+  @Test
+  void shouldKeepCachedTokenWhenRevocationTransactionRollsBack() {
+    final UserToken token = buildToken("tok-1", 1, OffsetDateTime.now().plusHours(1));
+    cache.put("tok-1", token);
+    when(delegate.revokeAllForUser(1)).thenReturn(List.of("tok-1"));
+
+    TransactionSynchronizationManager.initSynchronization();
+    try {
+      repository.revokeAllForUser(1);
+
+      assertThat(cache.get("tok-1", UserToken.class)).isEqualTo(token);
+      assertThat(unknownTokensCache.get("tok-1")).isNull();
+
+      TransactionSynchronizationUtils.triggerAfterCompletion(
+          TransactionSynchronization.STATUS_ROLLED_BACK);
+
+      assertThat(cache.get("tok-1", UserToken.class)).isEqualTo(token);
+      assertThat(unknownTokensCache.get("tok-1")).isNull();
+    } finally {
+      TransactionSynchronizationManager.clearSynchronization();
+    }
   }
 
   @Test
