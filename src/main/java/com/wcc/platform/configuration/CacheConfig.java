@@ -16,8 +16,11 @@ public class CacheConfig {
 
   /** Name of the cache holding the single active {@code UserToken} per user session. */
   public static final String USER_TOKENS_CACHE = "activeUserTokens";
+  /** Name of the short-lived cache for unknown or revoked user tokens. */
+  public static final String UNKNOWN_TOKENS_CACHE = "unknownUserTokens";
 
   private static final int USER_TOKENS_MAX_SIZE = 10_000;
+  private static final int UNKNOWN_MAX_SIZE = 10_000;
 
   private final int tokenTtlMinutes;
 
@@ -45,6 +48,12 @@ public class CacheConfig {
         Caffeine.newBuilder()
             .expireAfterWrite(tokenTtlMinutes, TimeUnit.MINUTES)
             .maximumSize(USER_TOKENS_MAX_SIZE)
+            .build());
+    cacheManager.registerCustomCache(
+        UNKNOWN_TOKENS_CACHE,
+        Caffeine.newBuilder()
+            .expireAfterWrite(1, TimeUnit.MINUTES)
+            .maximumSize(UNKNOWN_MAX_SIZE)
             .build());
 
     return cacheManager;

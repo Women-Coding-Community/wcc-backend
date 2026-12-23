@@ -21,6 +21,8 @@ public class PostgresUserTokenRepository implements UserTokenRepository {
       "INSERT INTO user_tokens (token, user_id, issued_at, expires_at, revoked) VALUES (?,?,?,?,?)";
   private static final String SQL_SELECT =
       "SELECT * FROM user_tokens WHERE token = ? AND revoked = FALSE AND expires_at > ?";
+  private static final String SQL_SELECT_ANY_EXPIRY =
+      "SELECT * FROM user_tokens WHERE token = ? AND revoked = FALSE";
 
   private static final RowMapper<UserToken> ROW_MAPPER =
       new RowMapper<>() {
@@ -61,6 +63,19 @@ public class PostgresUserTokenRepository implements UserTokenRepository {
         },
         token,
         now);
+  }
+
+  @Override
+  public Optional<UserToken> findByToken(final String token) {
+    return jdbc.query(
+        SQL_SELECT_ANY_EXPIRY,
+        rs -> {
+          if (rs.next()) {
+            return Optional.ofNullable(ROW_MAPPER.mapRow(rs, 0));
+          }
+          return Optional.empty();
+        },
+        token);
   }
 
   @Override

@@ -13,6 +13,7 @@ import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.EnumSet;
@@ -205,6 +206,20 @@ public class AuthService {
     return userAccountRepository.findById(retrievedToken.getUserId());
   }
 
+  /**
+   * Checks whether the given token belongs to a session that has expired (and was not revoked).
+   *
+   * @param token the authentication token presented by the client
+   * @return {@code true} if the token exists, is not revoked and its expiry is in the past
+   */
+  public boolean isExpiredToken(final String token) {
+    final OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    return userTokenRepository
+        .findByToken(token)
+        .map(stored -> !stored.getExpiresAt().isAfter(now))
+        .orElse(false);
+  }
+
   private String generateToken() {
     final byte[] bytes = new byte[48];
     RANDOM.nextBytes(bytes);
@@ -281,8 +296,12 @@ public class AuthService {
    *
    * @return the authenticated User (UserAccount + Member)
    * @throws ForbiddenException if user is not authenticated or principal is invalid
+   * @throws com.wcc.platform.domain.exceptions.UnauthorizedException if the request has an expired
+   *     session
    */
   public UserAccount.User getCurrentUser() {
+    SessionExpiry.throwIfExpiredRequest();
+
     final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     if (authentication == null || !authentication.isAuthenticated()) {

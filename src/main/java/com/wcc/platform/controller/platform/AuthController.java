@@ -10,6 +10,7 @@ import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.service.AuthService;
 import com.wcc.platform.service.MemberService;
 import com.wcc.platform.service.PasswordResetService;
+import com.wcc.platform.service.SessionExpiry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -96,6 +97,8 @@ public class AuthController {
       summary = "Get current authenticated user and member info",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<LoginResponse> currentUser() {
+    SessionExpiry.throwIfExpiredRequest();
+
     final var auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

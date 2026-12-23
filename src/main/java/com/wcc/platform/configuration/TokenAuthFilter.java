@@ -3,6 +3,7 @@ package com.wcc.platform.configuration;
 import com.wcc.platform.domain.auth.UserAccount;
 import com.wcc.platform.domain.auth.UserAccount.User;
 import com.wcc.platform.service.AuthService;
+import com.wcc.platform.service.SessionExpiry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -63,36 +64,69 @@ public class TokenAuthFilter extends OncePerRequestFilter {
 
     final String authHeader = request.getHeader(AUTHORIZATION);
     if (StringUtils.hasText(authHeader) && authHeader.startsWith(BEARER)) {
-      String token = authHeader.substring(AUTH_TOKEN_START).trim();
-      while (token.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
-        token = token.substring(AUTH_TOKEN_START).trim();
-      }
-      final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
-      if (userOpt.isPresent()) {
-        final UserAccount.User user = userOpt.get();
-
-        final var authorities = List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
-        final UsernamePasswordAuthenticationToken authentication =
-            new UsernamePasswordAuthenticationToken(user, null, authorities);
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-      } else {
-        final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
-        if (userAccount.isPresent()) {
-          final UserAccount account = userAccount.get();
-          final var authorities =
-              account.getRoles() == null
-                  ? List.<SimpleGrantedAuthority>of()
-                  : account.getRoles().stream()
-                      .map(role -> new SimpleGrantedAuthority(role.name()))
-                      .toList();
-          final UsernamePasswordAuthenticationToken authentication =
-              new UsernamePasswordAuthenticationToken(
-                  new UserAccount.User(account, null), null, authorities);
-          SecurityContextHolder.getContext().setAuthentication(authentication);
-        }
-      }
+      final String token = extractToken(authHeader);
+      authenticateRequest(request, token);
     }
     filterChain.doFilter(request, response);
   }
+
+  private void authenticateRequest(final HttpServletRequest request, final String token) {
+    if (authService.isExpiredToken(token)) {
+      request.setAttribute(SessionExpiry.ATTRIBUTE, Boolean.TRUE);
+      return;
+    }
+
+    if (authenticateWithMember(token)) {
+      return;
+    }
+    authenticateAccount(token);
+  }
+
+  private boolean authenticateWithMember(final String token) {
+    final Optional<User> userOpt = authService.authenticateByTokenWithMember(token);
+    if (userOpt.isEmpty()) {
+      return false;
+    }
+
+    final UserAccount.User user = userOpt.get();
+    final var authorities = List.of(new SimpleGrantedAuthority(user.getPrimaryRole().name()));
+    final var authentication =
+        new UsernamePasswordAuthenticationToken(user, null, authorities);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+    return true;
+  }
+
+  private void authenticateAccount(final String token) {
+    final Optional<UserAccount> userAccount = authService.authenticateByToken(token);
+    if (userAccount.isEmpty()) {
+      return;
+    }
+
+    final UserAccount account = userAccount.get();
+    final var authorities =
+        account.getRoles() == null
+            ? List.<SimpleGrantedAuthority>of()
+            : account.getRoles().stream()
+                .map(role -> new SimpleGrantedAuthority(role.name()))
+                .toList();
+    final var authentication =
+        new UsernamePasswordAuthenticationToken(
+            new UserAccount.User(account, null), null, authorities);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+  }
+
+  /**
+   * Strips the Bearer prefix, including any duplicated prefixes, from the Authorization header.
+   *
+   * @param authHeader the Authorization header value starting with "Bearer "
+   * @return the raw token value
+   */
+  private static String extractToken(final String authHeader) {
+    String token = authHeader.substring(AUTH_TOKEN_START).trim();
+    while (token.regionMatches(true, 0, BEARER, 0, BEARER.length())) {
+      token = token.substring(AUTH_TOKEN_START).trim();
+    }
+    return token;
+  }
+
 }
