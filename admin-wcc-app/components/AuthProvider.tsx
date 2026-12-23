@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { useRouter } from 'next/router';
 import { apiFetch, getErrorStatus } from '@/lib/api';
+import { getPrimaryRole, setAnalyticsUserRole, trackEvent } from '@/lib/analytics';
 import {
   clearToken,
   getStoredToken,
@@ -64,11 +65,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (getStoredToken() !== storedToken) return; // a newer login or logout replaced the token
           setRoles(data.roles);
           setMember(data.member);
+          setAnalyticsUserRole(data.roles);
           setAuthReady(true);
         })
         .catch((error: unknown) => {
           if (getStoredToken() !== storedToken) return; // a newer login or logout replaced the token
           if (getErrorStatus(error) === 401) {
+            trackEvent('session_expired');
+            setAnalyticsUserRole([]);
             clearToken();
             setToken(null);
             setAuthReady(true);
@@ -113,6 +117,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setMember(res.member);
       setAuthError(false);
       setAuthReady(true);
+      setAnalyticsUserRole(res.roles);
+      trackEvent('admin_login', {
+        status: 'success',
+        user_role: getPrimaryRole(res.roles),
+      });
 
       await router.push('/admin');
     },
@@ -120,6 +129,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const logout = useCallback(() => {
+    trackEvent('admin_logout');
+    setAnalyticsUserRole([]);
     clearToken();
 
     setToken(null);

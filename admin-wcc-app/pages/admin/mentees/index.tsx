@@ -23,6 +23,7 @@ import {
 import AdminLayout from '@/components/AdminLayout';
 import { useAuth } from '@/components/AuthProvider';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import Router from 'next/router';
 import {
@@ -94,8 +95,10 @@ export default function MenteesPage() {
     setSubmitting(true);
     try {
       await activateMentee(menteeId, token);
+      trackEvent('mentee_review_action', { action: 'activate', status: 'success' });
       await loadData();
     } catch (error: unknown) {
+      trackEvent('mentee_review_action', { action: 'activate', status: 'error' });
       setActionError(getErrorMessage(error, 'Failed to activate mentee'));
     } finally {
       setSubmitting(false);
@@ -122,9 +125,11 @@ export default function MenteesPage() {
     setSubmitting(true);
     try {
       await rejectMenteeByMenteeId(rejectTargetId, rejectReason.trim(), token);
+      trackEvent('mentee_review_action', { action: 'reject', status: 'success' });
       closeRejectDialog();
       await loadData();
     } catch (error: unknown) {
+      trackEvent('mentee_review_action', { action: 'reject', status: 'error' });
       setActionError(getErrorMessage(error, 'Failed to reject mentee'));
     } finally {
       setSubmitting(false);

@@ -1,3 +1,5 @@
+import { normalizeEndpointGroup, trackEvent } from '@/lib/analytics';
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8080';
 export const API_KEY = process.env.NEXT_PUBLIC_API_KEY || '';
 
@@ -43,6 +45,10 @@ export async function apiFetch<T>(
     credentials: 'include',
   });
   if (!res.ok) {
+    trackEvent('admin_api_error', {
+      endpoint_group: normalizeEndpointGroup(path),
+      http_status: res.status,
+    });
     let message = `${res.status} ${res.statusText || 'Error'}`;
     try {
       const data = (await res.json()) as { message?: string; error?: string };

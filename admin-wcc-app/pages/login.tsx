@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { useAuth } from '@/components/AuthProvider';
 
 export default function LoginPage() {
@@ -17,6 +18,7 @@ export default function LoginPage() {
     try {
       await login(email, password);
     } catch (error: unknown) {
+      trackEvent('admin_login', { status: 'failure' });
       setError(getErrorMessage(error, 'Login failed'));
     } finally {
       setLoading(false);

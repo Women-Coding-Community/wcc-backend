@@ -26,6 +26,7 @@ import AdminLayout from '@/components/AdminLayout';
 import { COUNTRIES } from '@/lib/countries';
 import { SOCIAL_NETWORK_TYPES } from '@/lib/socialNetworks';
 import { apiFetch } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken } from '@/lib/auth';
 import { useRouter } from 'next/router';
 
@@ -198,8 +199,10 @@ export default function CreateMemberPage() {
       });
 
       setApiError(null);
+      trackEvent('admin_entity_save', { entity: 'member', action: 'create', status: 'success' });
       setSuccessMessage('Member created successfully!');
     } catch (e) {
+      trackEvent('admin_entity_save', { entity: 'member', action: 'create', status: 'error' });
       setSuccessMessage(null);
       const errorMessage = e instanceof Error ? e.message : 'Failed to create member';
       setApiError(errorMessage);

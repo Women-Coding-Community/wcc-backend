@@ -5,6 +5,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { apiFetch } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken } from '@/lib/auth';
 import { EditMentorFormData, editMentorSchema } from './schema';
 import ProfilePictureSection from './ProfilePictureSection';
@@ -253,8 +254,18 @@ export default function EditMentorForm({ mentorId }: EditMentorFormProps) {
         token,
       });
 
+      trackEvent('admin_entity_save', {
+        entity: 'mentor_profile',
+        action: 'update',
+        status: 'success',
+      });
       setSuccessMessage('Profile updated successfully!');
     } catch (e: unknown) {
+      trackEvent('admin_entity_save', {
+        entity: 'mentor_profile',
+        action: 'update',
+        status: 'error',
+      });
       setApiError(e instanceof Error ? e.message : 'Failed to update profile');
     } finally {
       setLoading(false);

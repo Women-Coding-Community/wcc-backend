@@ -25,6 +25,7 @@ import AdminLayout from '@/components/AdminLayout';
 import NewCycleDialog from '@/components/mentorship/NewCycleDialog';
 import { useAuth } from '@/components/AuthProvider';
 import { getErrorMessage } from '@/lib/api';
+import { trackEvent } from '@/lib/analytics';
 import { getStoredToken, isTokenExpired } from '@/lib/auth';
 import { CYCLE_STATUSES, cycleName } from '@/lib/cycleStatuses';
 import Router from 'next/router';
@@ -133,8 +134,18 @@ export default function CyclesPage() {
       setCycles((current) =>
         current.map((cycle) => (cycle.cycleId === updated.cycleId ? updated : cycle))
       );
+      trackEvent('cycle_action', {
+        action: pendingChange.status.toLowerCase(),
+        mentorship_type: updated.mentorshipType,
+        status: 'success',
+      });
       setSuccess(`${cycleName(updated)} · ${updated.mentorshipType} is now ${updated.status}.`);
     } catch (error: unknown) {
+      trackEvent('cycle_action', {
+        action: pendingChange.status.toLowerCase(),
+        mentorship_type: pendingChange.cycle.mentorshipType,
+        status: 'error',
+      });
       setError(getErrorMessage(error, 'Failed to update cycle status'));
     } finally {
       setSubmitting(false);
@@ -143,6 +154,11 @@ export default function CyclesPage() {
   }
 
   async function handleCreated(cycle: MentorshipCycle) {
+    trackEvent('cycle_action', {
+      action: 'create',
+      mentorship_type: cycle.mentorshipType,
+      status: 'success',
+    });
     setNewCycleOpen(false);
     setNewCycleId(cycle.cycleId);
     setTypeFilter(ALL);
