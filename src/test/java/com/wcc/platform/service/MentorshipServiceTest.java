@@ -39,14 +39,12 @@ import com.wcc.platform.repository.MentorshipCycleRepository;
 import java.time.Month;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @SuppressWarnings({"PMD.TooManyMethods", "PMD.ExcessiveImports"})
@@ -64,7 +62,6 @@ class MentorshipServiceTest {
   private Mentor updatedMentor;
   private MentorDto mentorDto;
   private MentorshipService service;
-  private AutoCloseable mocks;
 
   public MentorshipServiceTest() {
     super();
@@ -72,7 +69,6 @@ class MentorshipServiceTest {
 
   @BeforeEach
   void setUp() {
-    mocks = MockitoAnnotations.openMocks(this);
     mentor = createMentorTest();
     mentorDto = createMentorDtoTest(1L, MemberType.DIRECTOR);
     updatedMentor = createUpdatedMentorTest(mentor, mentorDto);
@@ -85,11 +81,6 @@ class MentorshipServiceTest {
             userProvisionService,
             profilePicture,
             notificationService);
-  }
-
-  @AfterEach
-  void tearDown() throws Exception {
-    mocks.close();
   }
 
   @Test

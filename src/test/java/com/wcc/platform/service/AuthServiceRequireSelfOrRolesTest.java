@@ -12,17 +12,18 @@ import com.wcc.platform.domain.platform.type.RoleType;
 import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+@ExtendWith(MockitoExtension.class)
 class AuthServiceRequireSelfOrRolesTest {
 
   @Mock private UserAccountRepository userAccountRepository;
@@ -33,22 +34,15 @@ class AuthServiceRequireSelfOrRolesTest {
   @Mock private MemberService memberService;
 
   private AuthService authService;
-  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    mocks = MockitoAnnotations.openMocks(this);
     authService =
         new AuthService(
             userAccountRepository,
             userTokenRepository,
             memberService,
             passwordEncoder);
-  }
-
-  @AfterEach
-  void tearDown() throws Exception {
-    mocks.close();
   }
 
   private void setupSecurityContext(final UserAccount.User user) {

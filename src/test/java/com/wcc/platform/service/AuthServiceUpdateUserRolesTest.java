@@ -15,18 +15,19 @@ import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+@ExtendWith(MockitoExtension.class)
 class AuthServiceUpdateUserRolesTest {
 
   @Mock private UserAccountRepository userAccountRepository;
@@ -37,11 +38,9 @@ class AuthServiceUpdateUserRolesTest {
   @Mock private MemberService memberService;
 
   private AuthService authService;
-  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    mocks = MockitoAnnotations.openMocks(this);
     authService =
         new AuthService(
             userAccountRepository,
@@ -49,11 +48,6 @@ class AuthServiceUpdateUserRolesTest {
             memberService,
             passwordEncoder);
     ReflectionTestUtils.setField(authService, "tokenTtlMinutes", 60);
-  }
-
-  @AfterEach
-  void tearDown() throws Exception {
-    mocks.close();
   }
 
   private void setCallerInContext(final UserAccount.User caller) {

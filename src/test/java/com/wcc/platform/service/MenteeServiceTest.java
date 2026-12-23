@@ -44,13 +44,14 @@ import java.time.Month;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 
+@ExtendWith(MockitoExtension.class)
 class MenteeServiceTest {
 
   @Mock private MenteeApplicationRepository applicationRepository;
@@ -65,12 +66,9 @@ class MenteeServiceTest {
 
   private MenteeService menteeService;
   private Mentee mentee;
-  private AutoCloseable mocks;
 
   @BeforeEach
   void setUp() {
-    mocks = MockitoAnnotations.openMocks(this);
-
     menteeService =
         new MenteeService(
             cycleRepository,
@@ -96,7 +94,8 @@ class MenteeServiceTest {
         .when(mentorshipService.getNotificationService())
         .thenReturn(notificationService);
 
-    when(mentorRepository.findById(any()))
+    lenient()
+        .when(mentorRepository.findById(any()))
         .thenReturn(Optional.of(Mentor.mentorBuilder().build()));
 
     var openCycle =
@@ -106,12 +105,9 @@ class MenteeServiceTest {
             .mentorshipType(MentorshipType.AD_HOC)
             .build();
 
-    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(openCycle));
-  }
-
-  @AfterEach
-  void tearDown() throws Exception {
-    mocks.close();
+    lenient()
+        .when(cycleRepository.findOpenCycle())
+        .thenReturn(Optional.of(openCycle));
   }
 
   @Test
@@ -138,8 +134,6 @@ class MenteeServiceTest {
     when(memberRepository.findByEmail(anyString())).thenReturn(Optional.of(existingMember));
     when(menteeRepository.create(any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
-    when(menteeRepository.update(any(), any(Mentee.class)))
-        .thenAnswer(invocation -> invocation.getArgument(1));
     when(menteeRepository.findById(any()))
         .thenReturn(Optional.empty())
         .thenReturn(Optional.of(mentee));
@@ -395,8 +389,6 @@ class MenteeServiceTest {
     when(memberRepository.findByEmail(anyString())).thenReturn(Optional.of(existingMember));
     when(menteeRepository.create(any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
-    when(menteeRepository.update(any(), any(Mentee.class)))
-        .thenAnswer(invocation -> invocation.getArgument(1));
     when(menteeRepository.findById(any()))
         .thenReturn(Optional.empty())
         .thenReturn(Optional.of(mentee));
@@ -457,7 +449,6 @@ class MenteeServiceTest {
     Member existingMember = Member.builder().id(1L).build();
     when(memberRepository.findByEmail(anyString())).thenReturn(Optional.of(existingMember));
     when(menteeRepository.create(any())).thenAnswer(invocation -> invocation.getArgument(0));
-    when(menteeRepository.update(any(), any())).thenAnswer(invocation -> invocation.getArgument(1));
     when(menteeRepository.findById(any()))
         .thenReturn(Optional.empty())
         .thenReturn(Optional.of(mentee));
@@ -513,8 +504,6 @@ class MenteeServiceTest {
     when(memberRepository.findByEmail(mentee.getEmail())).thenReturn(Optional.of(existingMember));
     when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(cycle));
     when(applicationRepository.findByMenteeAndCycle(any(), any())).thenReturn(List.of());
-    when(menteeRepository.create(any(Mentee.class)))
-        .thenAnswer(invocation -> invocation.getArgument(0));
     when(menteeRepository.update(any(), any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(1));
     when(menteeRepository.findById(999L)).thenReturn(Optional.of(menteeWithExistingId));
@@ -562,8 +551,6 @@ class MenteeServiceTest {
         .thenReturn(Optional.of(menteeWithExistingId));
     when(menteeRepository.create(any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
-    when(menteeRepository.update(eq(999L), any(Mentee.class)))
-        .thenAnswer(invocation -> invocation.getArgument(1));
 
     menteeService.saveRegistration(registration);
 
@@ -595,8 +582,6 @@ class MenteeServiceTest {
     when(memberRepository.findByEmail(anyString())).thenReturn(Optional.of(existingMember));
     when(menteeRepository.create(any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
-    when(menteeRepository.update(any(), any(Mentee.class)))
-        .thenAnswer(invocation -> invocation.getArgument(1));
     when(menteeRepository.findById(any()))
         .thenReturn(Optional.empty())
         .thenReturn(Optional.of(mentee));
@@ -841,9 +826,6 @@ class MenteeServiceTest {
     when(menteeRepository.findById(5L)).thenReturn(Optional.of(existingMentee));
     when(applicationRepository.findByMenteeAndCycle(any(), any())).thenReturn(List.of());
     when(applicationRepository.countMenteeApplications(any(), any())).thenReturn(0L);
-    when(applicationRepository.findByMenteeCycleAndStatusOrderByPriority(
-            5L, 1L, ApplicationStatus.PENDING_MANUAL_MATCH))
-        .thenReturn(List.of());
     when(menteeRepository.update(eq(5L), any(Mentee.class)))
         .thenAnswer(invocation -> invocation.getArgument(1));
 
