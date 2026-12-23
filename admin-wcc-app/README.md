@@ -5,7 +5,7 @@ mentorship matching by calling the backend API in this same repository.
 
 ## Prerequisites
 
-- **Node.js 18 or newer** (`node -v`)
+- **Node.js 20.19 or newer** (`node -v`)
 - **The backend running on `http://localhost:8080`.** The portal is a pure client — it has no
   database of its own and will not work without it. See
   [`docs/qa_local_setup.md`](../docs/qa_local_setup.md) to start the backend with pre-seeded
@@ -47,10 +47,10 @@ The portal is then available at `http://localhost:3000`.
 
 Edit `.env` after copying it:
 
-| Variable               | Local value             | Notes                                        |
-| ---------------------- | ----------------------- | -------------------------------------------- |
-| `NEXT_PUBLIC_API_BASE` | `http://localhost:8080` | Backend URL.                                 |
-| `NEXT_PUBLIC_API_KEY`  | `local`                 | **Required** — see below.                    |
+| Variable                        | Local value             | Notes                                                                 |
+| ------------------------------- | ----------------------- | --------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_BASE`          | `http://localhost:8080` | Backend URL.                                                          |
+| `NEXT_PUBLIC_API_KEY`           | `local`                 | **Required** — see below.                                             |
 | `NEXT_PUBLIC_APP_URL`           | `http://localhost:3000` | This app's own URL.                                                   |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | _(optional)_            | Google Analytics 4 ID (loaded in production only after user consent). |
 | `NEXT_PUBLIC_GA_FORCE_ENABLE`   | _(optional)_            | Set to `true` locally to test the consent banner and GA4 in dev.      |
