@@ -5,24 +5,22 @@
 # Seeds, in order:
 #   1. the MENTORS CMS page (without it GET /api/cms/v1/mentorship/mentors
 #      returns 404)
-#   2. the TIMELINE_LONG_TERM CMS page (without it
+#   2. the MENTORSHIP_FAQ CMS page (without it
+#      GET /api/cms/v1/mentorship/faq returns 404)
+#   3. the TIMELINE_LONG_TERM CMS page (without it
 #      GET /api/cms/v1/mentorship/long-term-timeline returns 404)
-#   3. the About Us CMS pages (scripts/seed-about-pages.sh)
-#   4. the mentorship cycle scenario (scripts/seed-cycles.sh)
-#   5. mentors from seed-data/mentor-*.json (registered, then accepted as admin)
-#      serves the static fallback and never lists mentors — issue #654)
-#   2. the About Us CMS pages (scripts/seed-about-pages.sh)
-#   3. the mentorship cycle scenario (scripts/seed-cycles.sh)
-#   4. mentors from seed-data/mentor-*.json (registered, then accepted as admin)
-#   5. a Google Drive profile picture for the dedicated QA mentor when running
+#   4. the About Us CMS pages (scripts/seed-about-pages.sh)
+#   5. the mentorship cycle scenario (scripts/seed-cycles.sh)
+#   6. mentors from seed-data/mentor-*.json (registered, then accepted as admin)
+#   7. a Google Drive profile picture for the dedicated QA mentor when running
 #      with Google Drive storage
-#   6. members from seed-data/member-*.json
-#   7. the QA login accounts listed in seed-data/qa-accounts.json: roles are
+#   8. members from seed-data/member-*.json
+#   9. the QA login accounts listed in seed-data/qa-accounts.json: roles are
 #      assigned via the API and the password is set to QA_PASSWORD (the only
 #      thing the API cannot do, so it is one SQL UPDATE with an argon2 hash)
-#   8. mentees from seed-data/mentee-*.json, if any, with applications to the
+#   10. mentees from seed-data/mentee-*.json, if any, with applications to the
 #      mentors (none are shipped at the moment)
-#   9. feedback entries from seed-data/feedback-*.json (creating and approving
+#   11. feedback entries from seed-data/feedback-*.json (creating and approving
 #      items marked approve: true)
 #
 # Only admin@wcc.dev pre-exists — the backend bootstraps it from
@@ -167,6 +165,16 @@ seed_long_term_timeline_page() {
     200|201) ok "TIMELINE_LONG_TERM page created." ;;
     409)     skip "TIMELINE_LONG_TERM page already exists." ;;
     *)       expect "201" "create TIMELINE_LONG_TERM page" ;;
+  esac
+}
+
+seed_mentorship_faq_page() {
+  log "Creating MENTORSHIP_FAQ page..."
+  api POST "/platform/v1/page?pageType=MENTORSHIP_FAQ" "${INIT_DATA_DIR}/mentorshipFaqPage.json"
+  case "$RESP_STATUS" in
+    200|201) ok "MENTORSHIP_FAQ page created." ;;
+    409)     skip "MENTORSHIP_FAQ page already exists." ;;
+    *)       expect "201" "create MENTORSHIP_FAQ page" ;;
   esac
 }
 
@@ -562,8 +570,8 @@ wait_for_api
 seed_about_pages
 login
 seed_mentors_page
+seed_mentorship_faq_page
 seed_long_term_timeline_page
-seed_about_pages
 seed_cycles
 seed_mentors
 seed_google_drive_profile_picture
