@@ -28,19 +28,20 @@ class PostgresMentorRepositoryIntegrationTest extends DefaultDatabaseSetup
 
   @BeforeEach
   void setUp() {
-    mentor = SetupMentorFactories.createMentorTest(14L, "Mentor 14", "mentor14@email.com");
-    deleteMentor(mentor, repository, memberRepository);
+    mentor = SetupMentorFactories.createMentorTest(null, "Mentor 14", "mentor14@email.com");
+    memberRepository.deleteByEmail(mentor.getEmail());
   }
 
+  /** Deleting the member by email cascades to its mentor row, whatever id it was given. */
   @AfterEach
   void tearDown() {
-    deleteMentor(mentor, repository, memberRepository);
+    memberRepository.deleteByEmail(mentor.getEmail());
   }
 
   @Test
   void testBasicCrud() {
     executeMentorCrud(mentor, repository, memberRepository);
-    assertTrue(memberRepository.findById(mentor.getId()).isEmpty());
+    assertTrue(memberRepository.findByEmail(mentor.getEmail()).isEmpty());
   }
 
   @Test

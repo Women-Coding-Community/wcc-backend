@@ -44,10 +44,11 @@ public interface PostgresMentorTestSetup {
     var search = repository.findByEmail(mentor.getEmail());
     assertTrue(search.isPresent(), "Should find mentorCreated mentorCreated by email");
 
-    repository.deleteById(mentor.getId());
-    assertTrue(repository.findById(mentor.getId()).isEmpty());
+    final Long mentorId = mentorCreated.getId();
+    repository.deleteById(mentorId);
+    assertTrue(repository.findById(mentorId).isEmpty());
 
-    memberRepository.deleteById(mentor.getId());
-    assertTrue(memberRepository.findById(mentor.getId()).isEmpty());
+    memberRepository.deleteById(mentorId);
+    assertTrue(memberRepository.findById(mentorId).isEmpty());
   }
 }

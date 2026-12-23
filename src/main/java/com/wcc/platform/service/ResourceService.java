@@ -1,5 +1,6 @@
 package com.wcc.platform.service;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.cms.attributes.Image;
 import com.wcc.platform.domain.cms.attributes.ImageType;
 import com.wcc.platform.domain.exceptions.MemberNotFoundException;
@@ -44,6 +45,7 @@ public class ResourceService {
 
   /** Deletes a mentor's profile picture. */
   @Transactional
+  @EvictMentorshipCaches
   public void deleteMemberProfilePicture(final Long memberId) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
     try {
@@ -55,6 +57,7 @@ public class ResourceService {
 
   /** Deletes a resource. */
   @Transactional
+  @EvictMentorshipCaches
   public void deleteResource(final UUID id) {
     deleteResourceBy(id);
   }
@@ -72,6 +75,7 @@ public class ResourceService {
    * @throws MemberNotFoundException if the member does not exist
    */
   @Transactional
+  @EvictMentorshipCaches
   public MemberProfilePicture uploadMemberProfilePicture(
       final Long memberId, final MultipartFile file) {
     memberRepository.findById(memberId).orElseThrow(() -> new MemberNotFoundException(memberId));
@@ -194,6 +198,7 @@ public class ResourceService {
 
   /** Saves a member's profile picture from an external URL. */
   @Transactional
+  @EvictMentorshipCaches
   public MemberProfilePicture saveExternalProfilePicture(
       final Long memberId, final String externalUrl) {
     lockMember(memberId);

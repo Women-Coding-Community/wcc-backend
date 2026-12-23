@@ -283,7 +283,9 @@ class MentorshipWorkflowIntegrationTest extends DefaultDatabaseSetup
     assertThat(menteeRepository.findUnmatchedMenteesForCycle(cycleId))
         .extracting(Mentee::getId)
         .doesNotContain(savedMentee.getId());
-    final var mentorsBefore = mentorRepository.findMentorsWithAvailabilityForCycle(cycleId);
+    assertThat(mentorRepository.findMentorsWithAvailabilityForCycle(cycleId))
+        .extracting(Mentor::getId)
+        .doesNotContain(mentor1.getId());
 
     matchingService.cancelMatch(match.getMatchId(), "Mentor unavailable", "admin");
 
@@ -291,7 +293,7 @@ class MentorshipWorkflowIntegrationTest extends DefaultDatabaseSetup
         .extracting(Mentee::getId)
         .contains(savedMentee.getId());
     assertThat(mentorRepository.findMentorsWithAvailabilityForCycle(cycleId))
-        .as("mentor availability is re-queried instead of served from cache")
-        .isNotSameAs(mentorsBefore);
+        .extracting(Mentor::getId)
+        .contains(mentor1.getId());
   }
 }
