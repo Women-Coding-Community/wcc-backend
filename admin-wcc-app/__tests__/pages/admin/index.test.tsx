@@ -96,6 +96,7 @@ describe('AdminDashboard home page feedback creation', () => {
   it('Given a mentor review on home page, when all fields are filled, then mentor, cycle and rating are sent', async () => {
     const user = userEvent.setup();
     setupAuth(['MENTEE']);
+    mockGetPublishedCycles.mockResolvedValue([{ ...cycle, description: 'Autumn cohort' }]);
     render(<AdminDashboard />);
 
     await selectOption(user, /what is your feedback about/i, /mentor review/i);
