@@ -29,6 +29,7 @@ const longTermCycle = {
   cycleStartDate: '2026-11-07',
   cycleEndDate: '2027-05-05',
   status: 'OPEN',
+  description: 'Spring long-term cohort',
 };
 
 const adHocCycle = {
@@ -75,6 +76,28 @@ describe('CyclesPage', () => {
         expect(screen.getByText('OPEN')).toBeInTheDocument();
       });
       expect(mockGetCycles).toHaveBeenCalledWith(new Date().getFullYear(), 'mock-token');
+    });
+
+    it('when loaded, then each cycle shows its description or a dash', async () => {
+      setupAuth(['ADMIN']);
+      mockGetCycles.mockResolvedValue([
+        longTermCycle,
+        adHocCycle,
+        { ...adHocCycle, cycleId: 3, cycleMonth: 'JUNE', description: '   ' },
+      ]);
+
+      render(<CyclesPage />);
+
+      expect(await screen.findByRole('columnheader', { name: 'Description' })).toBeInTheDocument();
+      expect(screen.getByRole('row', { name: /^March 2026/ })).toHaveTextContent(
+        'Spring long-term cohort'
+      );
+      expect(
+        within(screen.getByRole('row', { name: /^May 2026/ })).getByText('—')
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('row', { name: /^June 2026/ })).getByText('—')
+      ).toBeInTheDocument();
     });
 
     it('when filtered by type, then only cycles of that type are shown', async () => {
@@ -254,6 +277,7 @@ describe('CyclesPage', () => {
         cycleId: 3,
         cycleYear: nextYear,
         cycleMonth: 'JUNE',
+        description: 'Summer ad-hoc cohort',
       };
       mockCreateCycle.mockResolvedValue(futureCycle);
 
@@ -283,7 +307,9 @@ describe('CyclesPage', () => {
       expect(
         await screen.findByText(`June ${nextYear} · Ad-Hoc was created as DRAFT.`)
       ).toBeInTheDocument();
-      expect(screen.getByText(`June ${nextYear}`).closest('tr')).toHaveClass('Mui-selected');
+      const newRow = screen.getByText(`June ${nextYear}`).closest('tr');
+      expect(newRow).toHaveClass('Mui-selected');
+      expect(newRow).toHaveTextContent('Summer ad-hoc cohort');
       expect(mockGetCycles).toHaveBeenCalledTimes(1);
     });
 

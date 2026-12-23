@@ -9,6 +9,7 @@ import {
   CircularProgress,
   FormControlLabel,
   FormHelperText,
+  ListItemText,
   MenuItem,
   Rating,
   Stack,
@@ -35,6 +36,10 @@ type FeedbackFormProps = {
 type FormErrors = Partial<Record<'type' | 'mentor' | 'cycle' | 'rating' | 'text', string>>;
 
 export const MIN_FEEDBACK_LENGTH = 200;
+
+function cycleLabel(cycle?: MentorshipCycle): string {
+  return cycle ? `${cycleName(cycle)} · ${cycle.mentorshipType}` : '';
+}
 
 /** Form for the signed-in member to send feedback; the fields follow the selected feedback type. */
 export default function FeedbackForm({
@@ -185,6 +190,10 @@ export default function FeedbackForm({
             label="Mentorship cycle"
             value={cycleId}
             onChange={(e) => setCycleId(e.target.value)}
+            SelectProps={{
+              renderValue: (value) =>
+                cycleLabel(cycles.find((cycle) => String(cycle.cycleId) === value)),
+            }}
             disabled={cycles.length === 0}
             error={Boolean(errors.cycle)}
             helperText={
@@ -192,8 +201,12 @@ export default function FeedbackForm({
             }
           >
             {cycles.map((cycle) => (
-              <MenuItem key={cycle.cycleId} value={String(cycle.cycleId)}>
-                {`${cycleName(cycle)} · ${cycle.mentorshipType}`}
+              <MenuItem
+                key={cycle.cycleId}
+                value={String(cycle.cycleId)}
+                sx={{ whiteSpace: 'normal', maxWidth: 640 }}
+              >
+                <ListItemText primary={cycleLabel(cycle)} secondary={cycle.description?.trim()} />
               </MenuItem>
             ))}
           </TextField>

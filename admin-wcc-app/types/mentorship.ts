@@ -80,6 +80,7 @@ export interface MentorshipCycle {
   cycleStartDate: string;
   cycleEndDate: string;
   status: CycleStatus;
+  description?: string;
 }
 
 export type NewCycleRequest = {
