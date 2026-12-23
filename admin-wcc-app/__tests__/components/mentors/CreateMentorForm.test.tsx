@@ -86,12 +86,19 @@ describe('CreateMentorForm', () => {
     expect(mockApiFetch).not.toHaveBeenCalled();
   });
 
-  it('renders only the supported profile status options on create', () => {
+  it('renders only the supported profile status options on create', async () => {
+    const user = userEvent.setup();
     render(<CreateMentorForm />);
 
-    expect(screen.getByLabelText('Profile Status')).toBeInTheDocument();
-    expect(screen.queryByText('Disabled')).not.toBeInTheDocument();
-    expect(screen.queryByText('Banned')).not.toBeInTheDocument();
+    const profileStatusSelect = screen.getByLabelText('Profile Status');
+    expect(profileStatusSelect).toBeInTheDocument();
+
+    await user.click(profileStatusSelect);
+
+    const options = await screen.findAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual(['Active', 'Pending']);
+    expect(screen.queryByRole('option', { name: /disabled/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /banned/i })).not.toBeInTheDocument();
   });
 
   it('shows email validation error for invalid email format', async () => {
