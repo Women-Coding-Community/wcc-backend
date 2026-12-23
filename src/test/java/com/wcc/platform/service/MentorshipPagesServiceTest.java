@@ -26,6 +26,7 @@ import com.wcc.platform.domain.cms.pages.mentorship.MentorshipFaqPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipResourcesPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipStudyGroupsPage;
+import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.repository.PageRepository;
 import java.util.Map;
@@ -92,13 +93,10 @@ class MentorshipPagesServiceTest {
   }
 
   @Test
-  void whenGetFaqGivenRecordNotInDatabaseThenReturnFallback() {
-    var page = createMentorshipFaqPageTest();
-    when(pageRepository.getFallback(any(), any(), any())).thenReturn(page);
+  void whenGetFaqGivenRecordNotInDatabaseThenThrowContentNotFoundException() {
     when(pageRepository.findById(PageType.MENTORSHIP_FAQ.getId())).thenReturn(Optional.empty());
 
-    assertEquals(page, service.getFaq());
-    verify(pageRepository, times(1)).getFallback(any(), any(), any());
+    assertThrows(ContentNotFoundException.class, service::getFaq);
   }
 
   @Test
@@ -167,14 +165,10 @@ class MentorshipPagesServiceTest {
   }
 
   @Test
-  void whenGetMentorsPageGivenRecordNotInDatabaseThenHasFallbackPage() {
-    var page = createMentorPageTest();
-    when(pageRepository.getFallback(any(), any(), any())).thenReturn(page);
+  void whenGetMentorsPageGivenRecordNotInDatabaseThenThrowContentNotFoundException() {
     when(pageRepository.findById(PageType.MENTORS.getId())).thenReturn(Optional.empty());
 
-    var response = service.getMentorsPage();
-    assertEquals(page, response);
-    verify(pageRepository, times(1)).getFallback(any(), any(), any());
+    assertThrows(ContentNotFoundException.class, service::getMentorsPage);
   }
 
   @Test
@@ -218,14 +212,13 @@ class MentorshipPagesServiceTest {
   }
 
   @Test
-  void whenGetLongTermTimeLineGivenRecordNotInDatabaseThenHasFallbackPage() {
-    var page = createLongTermTimeLinePageTest();
-    when(pageRepository.getFallback(any(), any(), any())).thenReturn(page);
+  @DisplayName(
+      "Given record not in database, when getting long-term timeline, "
+          + "then throw ContentNotFoundException")
+  void shouldThrowContentNotFoundExceptionWhenLongTermTimelineNotInDatabase() {
     when(pageRepository.findById(PageType.TIMELINE_LONG_TERM.getId())).thenReturn(Optional.empty());
 
-    var response = service.getLongTermTimeLine();
-    assertEquals(page, response);
-    verify(pageRepository, times(1)).getFallback(any(), any(), any());
+    assertThrows(ContentNotFoundException.class, service::getLongTermTimeLine);
   }
 
   @Test

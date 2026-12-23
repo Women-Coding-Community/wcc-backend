@@ -7,6 +7,7 @@ import com.wcc.platform.domain.cms.attributes.ListSection;
 import com.wcc.platform.domain.cms.pages.FooterSection;
 import com.wcc.platform.domain.cms.pages.LandingPage;
 import com.wcc.platform.domain.cms.pages.events.EventsPage;
+import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.domain.platform.Partner;
 import com.wcc.platform.repository.PageRepository;
@@ -70,7 +71,12 @@ public class CmsService {
       return footer;
     }
 
-    final ListSection<Partner> pagePartners = aboutUsService.getPartners().partners();
+    final ListSection<Partner> pagePartners;
+    try {
+      pagePartners = aboutUsService.getPartners().partners();
+    } catch (ContentNotFoundException e) {
+      return footer;
+    }
     if (pagePartners == null) {
       return footer;
     }

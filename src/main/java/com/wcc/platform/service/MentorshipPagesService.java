@@ -19,6 +19,7 @@ import com.wcc.platform.domain.cms.pages.mentorship.MentorshipFaqPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipResourcesPage;
 import com.wcc.platform.domain.cms.pages.mentorship.MentorshipStudyGroupsPage;
+import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.repository.PageRepository;
 import org.springframework.stereotype.Service;
@@ -71,7 +72,7 @@ public class MentorshipPagesService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-    return repository.getFallback(MENTORSHIP_FAQ, MentorshipFaqPage.class, objectMapper);
+    throw new ContentNotFoundException(MENTORSHIP_FAQ);
   }
 
   /**
@@ -88,8 +89,7 @@ public class MentorshipPagesService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-    return repository.getFallback(
-        TIMELINE_LONG_TERM, LongTermTimeLinePage.class, objectMapper);
+    throw new ContentNotFoundException(TIMELINE_LONG_TERM);
   }
 
   /**
@@ -143,7 +143,7 @@ public class MentorshipPagesService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-    return repository.getFallback(MENTORS, MentorsPage.class, objectMapper);
+    throw new ContentNotFoundException(MENTORS);
   }
 
   /**
@@ -161,7 +161,7 @@ public class MentorshipPagesService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-    return repository.getFallback(MENTORS, MentorsPage.class, objectMapper);
+    throw new ContentNotFoundException(MENTORS);
   }
 
   public MentorshipAdHocTimelinePage getAdHocTimeline() {

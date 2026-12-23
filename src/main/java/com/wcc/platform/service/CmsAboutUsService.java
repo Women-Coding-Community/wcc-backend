@@ -11,6 +11,7 @@ import com.wcc.platform.domain.cms.pages.aboutus.CelebrateHerPage;
 import com.wcc.platform.domain.cms.pages.aboutus.CodeOfConductPage;
 import com.wcc.platform.domain.cms.pages.aboutus.PartnersPage;
 import com.wcc.platform.domain.cms.pages.aboutus.VolunteerPage;
+import com.wcc.platform.domain.exceptions.ContentNotFoundException;
 import com.wcc.platform.domain.exceptions.PlatformInternalException;
 import com.wcc.platform.repository.PageRepository;
 import com.wcc.platform.utils.PaginationUtil;
@@ -44,7 +45,7 @@ public class CmsAboutUsService {
       }
     }
 
-    return pageRepository.getFallback(PageType.TEAM, TeamPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.TEAM);
   }
 
   /**
@@ -83,7 +84,7 @@ public class CmsAboutUsService {
           pagCollaborators);
     }
 
-    return pageRepository.getFallback(PageType.COLLABORATOR, CollaboratorPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.COLLABORATOR);
   }
 
   /**
@@ -101,9 +102,7 @@ public class CmsAboutUsService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-
-    return pageRepository.getFallback(
-        PageType.CODE_OF_CONDUCT, CodeOfConductPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.CODE_OF_CONDUCT);
   }
 
   /**
@@ -121,8 +120,7 @@ public class CmsAboutUsService {
         throw new PlatformInternalException(e.getMessage(), e);
       }
     }
-
-    return pageRepository.getFallback(PageType.ABOUT_US, AboutUsPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.ABOUT_US);
   }
 
   /**
@@ -141,7 +139,7 @@ public class CmsAboutUsService {
       }
     }
 
-    return pageRepository.getFallback(PageType.CELEBRATE_HER, CelebrateHerPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.CELEBRATE_HER);
   }
 
   /**
@@ -160,7 +158,7 @@ public class CmsAboutUsService {
       }
     }
 
-    return pageRepository.getFallback(PageType.PARTNERS, PartnersPage.class, objectMapper);
+    throw new ContentNotFoundException(PageType.PARTNERS);
   }
 
   /**

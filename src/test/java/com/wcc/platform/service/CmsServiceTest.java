@@ -160,6 +160,20 @@ class CmsServiceTest {
     assertThat(result).isEqualTo(footer);
   }
 
+  @Test
+  @DisplayName(
+      "Given the partners page is not found, when getting the footer, "
+          + "then the footer is returned unchanged")
+  void shouldReturnFooterUnchangedWhenPartnersPageIsNotFound() {
+    final FooterSection footer = mockFallbackFooter(null);
+    when(aboutUsService.getPartners())
+        .thenThrow(new ContentNotFoundException(PageType.PARTNERS));
+
+    final FooterSection result = service.getFooter();
+
+    assertThat(result).isEqualTo(footer);
+  }
+
   private FooterSection mockFallbackFooter(final ListSection<Partner> partners) {
     final FooterSection footer =
         new FooterSection(
