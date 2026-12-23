@@ -2,11 +2,16 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import NewCycleDialog from '@/components/mentorship/NewCycleDialog';
+import * as analytics from '@/lib/analytics';
 import * as mentorshipService from '@/services/mentorshipService';
 
+jest.mock('@/lib/analytics', () => ({
+  trackEvent: jest.fn(),
+}));
 jest.mock('@/services/mentorshipService');
 
 const mockCreateCycle = mentorshipService.createCycle as jest.Mock;
+const mockTrackEvent = analytics.trackEvent as jest.Mock;
 
 const createdCycle = {
   cycleId: 7,
@@ -169,6 +174,11 @@ describe('NewCycleDialog', () => {
     expect(
       await screen.findByText('Cycle already exists for 2099 Ad-Hoc MARCH')
     ).toBeInTheDocument();
+    expect(mockTrackEvent).toHaveBeenCalledWith('cycle_action', {
+      action: 'create',
+      mentorship_type: 'AD_HOC',
+      status: 'error',
+    });
     expect(onCreated).not.toHaveBeenCalled();
   });
 });

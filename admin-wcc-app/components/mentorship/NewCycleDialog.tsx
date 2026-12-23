@@ -12,6 +12,7 @@ import {
   MenuItem,
   TextField,
 } from '@mui/material';
+import { trackEvent } from '@/lib/analytics';
 import { getErrorMessage } from '@/lib/api';
 import { MENTORSHIP_TYPES } from '@/lib/mentorshipTypes';
 import { createCycle } from '@/services/mentorshipService';
@@ -157,6 +158,11 @@ export default function NewCycleDialog({ open, token, onClose, onCreated }: NewC
       setForm(emptyForm());
       onCreated(cycle);
     } catch (error: unknown) {
+      trackEvent('cycle_action', {
+        action: 'create',
+        mentorship_type: form.mentorshipType,
+        status: 'error',
+      });
       setError(getErrorMessage(error, 'Failed to create cycle'));
     } finally {
       setSubmitting(false);

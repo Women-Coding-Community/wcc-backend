@@ -13,6 +13,7 @@ import {
 import { MentorMatches } from '@/types/mentorship';
 import MentorInfoCard from './MentorInfoCard';
 import MenteeCard from './MenteeCard';
+import { trackEvent } from '@/lib/analytics';
 import { createManualMatch } from '@/services/mentorshipService';
 
 interface MatchCardProps {
@@ -36,6 +37,7 @@ export default function MatchCard({ match, cycleId, token, onMenteeMatched }: Ma
       setSuccessId(menteeId);
       onMenteeMatched(match.mentor.id, menteeId);
     } catch (e) {
+      trackEvent('admin_manual_match', { status: 'error' });
       setError({ id: menteeId, message: e instanceof Error ? e.message : 'Failed to match' });
     } finally {
       setLoadingMenteeId(null);
