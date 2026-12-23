@@ -11,6 +11,6 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@usebruno/cli": "^3.0.3"
+    "@usebruno/cli": "^4.4.0"
   }
 }
