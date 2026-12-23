@@ -32,15 +32,6 @@ const fillRequiredFields = async (user: ReturnType<typeof userEvent.setup>) => {
   const countryOption = await screen.findByRole('option', { name: /united states \(us\)/i });
   await user.click(countryOption);
 
-  const profileStatusLabel = screen.getByText('Profile Status');
-  const profileStatusFormControl = profileStatusLabel.closest('.MuiFormControl-root');
-  const profileStatusSelect = profileStatusFormControl?.querySelector(
-    '[role="combobox"]'
-  ) as HTMLElement;
-  fireEvent.mouseDown(profileStatusSelect);
-  const activeOption = await screen.findByRole('option', { name: /active/i });
-  await user.click(activeOption);
-
   // Select first technical area
   await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   const areaLabels = screen.getAllByText('Area');
@@ -93,6 +84,21 @@ describe('CreateMentorForm', () => {
 
     await screen.findByText(errorMessage);
     expect(mockApiFetch).not.toHaveBeenCalled();
+  });
+
+  it('renders only the supported profile status options on create', async () => {
+    const user = userEvent.setup();
+    render(<CreateMentorForm />);
+
+    const profileStatusSelect = screen.getByLabelText('Profile Status');
+    expect(profileStatusSelect).toBeInTheDocument();
+
+    await user.click(profileStatusSelect);
+
+    const options = await screen.findAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual(['Active', 'Pending']);
+    expect(screen.queryByRole('option', { name: /disabled/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /banned/i })).not.toBeInTheDocument();
   });
 
   it('shows email validation error for invalid email format', async () => {
@@ -178,7 +184,7 @@ describe('CreateMentorForm', () => {
           countryName: 'United States',
         },
         memberTypes: ['MENTOR'],
-        profileStatus: 'ACTIVE',
+        profileStatus: 'PENDING',
         bio: 'Experienced developer',
         skills: {
           yearsExperience: 5,

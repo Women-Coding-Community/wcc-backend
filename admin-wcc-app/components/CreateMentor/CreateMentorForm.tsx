@@ -25,7 +25,7 @@ const defaultValues: MentorFormData = {
   city: '',
   country: null,
   memberTypes: ['MENTOR'],
-  profileStatus: '',
+  profileStatus: 'PENDING',
   bio: '',
   spokenLanguages: [],
   yearsExperience: '',
