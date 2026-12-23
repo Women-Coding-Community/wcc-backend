@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMenteeApplicationRepository;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMenteeRepository;
+import com.wcc.platform.repository.postgres.mentorship.PostgresMenteeSectionRepository;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMentorRepository;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMentorshipCycleRepository;
 import com.wcc.platform.repository.postgres.mentorship.PostgresMentorshipMatchRepository;
+import com.wcc.platform.repository.postgres.mentorship.PostgresSkillRepository;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
@@ -26,14 +28,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 class MentorshipCacheEvictionCoverageTest {
 
   private static final List<String> WRITE_VERBS =
-      List.of("create", "update", "delete", "save", "insert", "remove", "set", "upsert");
+      List.of("create", "update", "delete", "save", "insert", "remove", "set", "upsert", "add");
   private static final List<String> READ_PREFIXES =
       List.of("find", "get", "count", "is", "exists", "lock");
 
   /** Writes that cannot change any cached mentorship query result. */
   private static final Set<String> EXEMPT =
       Set.of(
-          "PostgresMemberRepository#create",
           "PostgresMentorshipCycleRepository#create",
           "PostgresMentorshipCycleRepository#update",
           "PostgresMentorshipCycleRepository#updateStatus");
@@ -43,6 +44,11 @@ class MentorshipCacheEvictionCoverageTest {
       classes = {
         PostgresMemberRepository.class,
         PostgresMemberProfilePictureRepository.class,
+        PostgresMemberMemberTypeRepository.class,
+        PostgresSocialNetworkRepository.class,
+        PostgresResourceRepository.class,
+        PostgresMenteeSectionRepository.class,
+        PostgresSkillRepository.class,
         PostgresMentorRepository.class,
         PostgresMenteeRepository.class,
         PostgresMenteeApplicationRepository.class,

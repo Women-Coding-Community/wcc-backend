@@ -1,5 +1,6 @@
 package com.wcc.platform.repository.postgres;
 
+import com.wcc.platform.configuration.EvictMentorshipCaches;
 import com.wcc.platform.domain.platform.SocialNetwork;
 import com.wcc.platform.domain.platform.SocialNetworkType;
 import java.util.List;
@@ -39,11 +40,13 @@ public class PostgresSocialNetworkRepository {
   }
 
   /** Add a social network link for a member. */
+  @EvictMentorshipCaches
   public void addSocialNetwork(final Long memberId, final SocialNetwork network) {
     jdbc.update(INSERT_SOCIAL_NETWORK, memberId, network.link(), network.type().getTypeId());
   }
 
   /** Deletes all social network links associated with a specific member. */
+  @EvictMentorshipCaches
   public void deleteByMemberId(final Long memberId) {
     jdbc.update(DELETE_SOCIAL_NETWORK, memberId);
   }

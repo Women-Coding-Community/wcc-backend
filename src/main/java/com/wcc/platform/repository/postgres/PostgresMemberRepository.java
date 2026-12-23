@@ -37,6 +37,7 @@ public class PostgresMemberRepository implements MemberRepository {
   private final MemberMapper memberMapper;
 
   @Override
+  @EvictMentorshipCaches
   public Member create(final Member entity) {
     final Long memberId = memberMapper.addMember(entity);
 
