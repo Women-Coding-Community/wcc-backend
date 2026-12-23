@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import mockRouter from 'next-router-mock';
 import AdminDashboard from '@/pages/admin/index';
@@ -96,6 +96,7 @@ describe('AdminDashboard home page feedback creation', () => {
   it('Given a mentor review on home page, when all fields are filled, then mentor, cycle and rating are sent', async () => {
     const user = userEvent.setup();
     setupAuth(['MENTEE']);
+    mockGetPublishedCycles.mockResolvedValue([{ ...cycle, description: 'Autumn cohort' }]);
     render(<AdminDashboard />);
 
     await selectOption(user, /what is your feedback about/i, /mentor review/i);
@@ -123,6 +124,41 @@ describe('AdminDashboard home page feedback creation', () => {
       )
     );
   });
+
+  it('Given a cycle with a description, when choosing a cycle, then the description is shown under its name', async () => {
+    const user = userEvent.setup();
+    setupAuth(['MENTEE']);
+    mockGetPublishedCycles.mockResolvedValue([{ ...cycle, description: 'Autumn cohort' }]);
+    render(<AdminDashboard />);
+
+    await selectOption(user, /what is your feedback about/i, /mentor review/i);
+    await user.click(screen.getByRole('combobox', { name: /mentorship cycle/i }));
+
+    const option = await screen.findByRole('option');
+    expect(within(option).getByText('October 2025 · Ad-Hoc')).toBeInTheDocument();
+    expect(within(option).getByText('Autumn cohort')).toBeInTheDocument();
+
+    await user.click(option);
+
+    expect(screen.getByRole('combobox', { name: /mentorship cycle/i })).toHaveTextContent(
+      /^October 2025 · Ad-Hoc$/
+    );
+  });
+
+  it.each([undefined, '   '])(
+    'Given a cycle with description "%s", when choosing a cycle, then only its name is shown',
+    async (description) => {
+      const user = userEvent.setup();
+      setupAuth(['MENTEE']);
+      mockGetPublishedCycles.mockResolvedValue([{ ...cycle, description }]);
+      render(<AdminDashboard />);
+
+      await selectOption(user, /what is your feedback about/i, /mentor review/i);
+      await user.click(screen.getByRole('combobox', { name: /mentorship cycle/i }));
+
+      expect(await screen.findByRole('option')).toHaveTextContent(/^October 2025 · Ad-Hoc$/);
+    }
+  );
 
   it('Given feedback shorter than 200 characters, when submitting, then validation error is shown and nothing is sent', async () => {
     const user = userEvent.setup();

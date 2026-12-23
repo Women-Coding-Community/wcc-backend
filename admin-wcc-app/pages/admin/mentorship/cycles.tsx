@@ -251,6 +251,9 @@ export default function CyclesPage() {
                     <strong>Type</strong>
                   </TableCell>
                   <TableCell>
+                    <strong>Description</strong>
+                  </TableCell>
+                  <TableCell>
                     <strong>Registration</strong>
                   </TableCell>
                   <TableCell>
@@ -269,6 +272,7 @@ export default function CyclesPage() {
                   <TableRow key={cycle.cycleId} hover selected={cycle.cycleId === newCycleId}>
                     <TableCell>{cycleName(cycle)}</TableCell>
                     <TableCell>{cycle.mentorshipType}</TableCell>
+                    <TableCell sx={{ maxWidth: 300 }}>{cycle.description?.trim() || '—'}</TableCell>
                     <TableCell>
                       {dateRange(cycle.registrationStartDate, cycle.registrationEndDate)}
                     </TableCell>
