@@ -17,19 +17,19 @@ auth:apikey {
 }
 
 script:pre-request {
-  const { faker } = require('@faker-js/faker');
-  
+  const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
   const payload = {
-    fullName: faker.person.fullName(),
-    position: faker.person.jobTitle(),
-    email: faker.internet.email().toLowerCase(),
-    slackDisplayName: faker.word.adverb(),
+    fullName: `QA Mentor ${uniqueId}`,
+    position: `Senior QA Engineer ${uniqueId}`,
+    email: `qa-mentor-${uniqueId}@example.com`,
+    slackDisplayName: `qamentor_${uniqueId}`,
     country: {
-      countryCode: faker.location.countryCode(),
-      countryName: faker.location.country()
+      countryCode: "GB",
+      countryName: "United Kingdom"
     },
-    city: faker.location.city(),
-    companyName: faker.company.name(),
+    city: "London",
+    companyName: "WCC QA Community",
     memberTypes: ["MENTOR"],
     images: [],
     network: [],
@@ -59,7 +59,7 @@ script:pre-request {
       mentorshipFocus: ["Switch career to IT"]
     },
     spokenLanguages: ["English", "Portuguese"],
-    bio: faker.person.bio(),
+    bio: "Experienced mentor supporting career transitions into software engineering and QA.",
     menteeSection: {
       longTerm: {
         numMentee: 1,
@@ -73,18 +73,18 @@ script:pre-request {
         { month: 10, hours: 2 },
         { month: 11, hours: 2 }
       ],
-      idealMentee: faker.lorem.sentence(),
+      idealMentee: "Motivated learner eager to grow in software engineering.",
       additional: "Best practices"
     }
   };
   
-  bru.setEnvVar("mentor_payload", payload)
+  bru.setVar("mentor_payload", payload)
   req.setBody(payload)
 }
 
 script:post-response {
   const id = res.body.id;
-  bru.setEnvVar("userId", id);
+  bru.setVar("userId", id);
   // Note: full payload `mentor_payload` is already stored in pre-request; no extra fields required here
 }
 
@@ -95,7 +95,7 @@ tests {
   
   test("Response body should contain fiedls from payload", function() {
     const body = res.getBody()
-    const payload = bru.getEnvVar("mentor_payload")
+    const payload = bru.getVar("mentor_payload")
     expect(body.fullName).to.equal(payload.fullName)
     expect(body.email).to.equal(payload.email)
     expect(body.position).to.equal(payload.position)

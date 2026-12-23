@@ -11,6 +11,12 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@usebruno/cli": "^3.0.3"
+    "@usebruno/cli": "^4.4.0"
+  },
+  "overrides": {
+    "@faker-js/faker": "^10.5.0",
+    "domutils": "^4.1.0",
+    "parse5": "^8.1.1",
+    "ws": "^8.23.0"
   }
 }
