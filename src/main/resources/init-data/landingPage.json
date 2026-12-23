@@ -65,21 +65,21 @@
       {
         "name": "CV Clinic",
         "link": {
-          "uri": "/programmes/cv-clinic"
+          "uri": "/programmes/interview-prep"
         },
         "icon": "work"
       },
       {
         "name": "Mock interview",
         "link": {
-          "uri": "/programmes/interviews"
+          "uri": "/programmes/interview-prep"
         },
         "icon": "group"
       },
       {
         "name": "Leetcode",
         "link": {
-          "uri": "/programmes/leetcode"
+          "uri": "/programmes/interview-prep"
         },
         "icon": "code_blocks"
       }
