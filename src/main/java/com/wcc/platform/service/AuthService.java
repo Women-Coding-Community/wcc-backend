@@ -282,10 +282,11 @@ public class AuthService {
    *     session
    */
   public UserAccount.User getCurrentUser() {
+    SessionExpiry.throwIfExpiredRequest();
+
     final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
     if (authentication == null || !authentication.isAuthenticated()) {
-      SessionExpiry.throwIfExpiredRequest();
       throw new ForbiddenException("User is not authenticated");
     }
 

@@ -13,11 +13,15 @@ import com.wcc.platform.repository.UserAccountRepository;
 import com.wcc.platform.repository.UserTokenRepository;
 import com.wcc.platform.service.AuthService;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -76,6 +80,33 @@ class TokenAuthFilterHttpTest {
         .andExpect(
             content()
                 .string(containsString("\"message\":\"Session expired. Please log in again.\"")));
+  }
+
+  @Test
+  @DisplayName(
+      "Given an expired Bearer token and anonymous authentication, when requested, then "
+          + "401 with session-expired body is returned")
+  void shouldReturnSessionExpiredBodyWithAnonymousAuthentication() throws Exception {
+    final var anonymousAuthentication =
+        new AnonymousAuthenticationToken(
+            "key", "anonymousUser", List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS")));
+    SecurityContextHolder.getContext().setAuthentication(anonymousAuthentication);
+
+    try {
+      mockMvc
+          .perform(
+              get("/api/platform/v1/protected")
+                  .header("Authorization", "Bearer " + EXPIRED_TOKEN)
+                  .accept(MediaType.APPLICATION_JSON))
+          .andExpect(status().isUnauthorized())
+          .andExpect(content().string(containsString("\"status\":401")))
+          .andExpect(
+              content()
+                  .string(
+                      containsString("\"message\":\"Session expired. Please log in again.\"")));
+    } finally {
+      SecurityContextHolder.clearContext();
+    }
   }
 
   @Test

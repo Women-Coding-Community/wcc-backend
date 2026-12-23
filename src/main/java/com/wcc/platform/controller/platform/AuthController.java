@@ -99,9 +99,10 @@ public class AuthController {
       summary = "Get current authenticated user and member info",
       security = {@SecurityRequirement(name = "apiKey"), @SecurityRequirement(name = "bearerAuth")})
   public ResponseEntity<LoginResponse> currentUser() {
+    SessionExpiry.throwIfExpiredRequest();
+
     final var auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || !auth.isAuthenticated()) {
-      SessionExpiry.throwIfExpiredRequest();
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
     if (!(auth.getPrincipal() instanceof UserAccount.User user)) {
