@@ -25,16 +25,14 @@ body:json {
 }
 
 script:pre-request {
-  const { faker } = require('@faker-js/faker');
-  
-  const original = bru.getEnvVar("mentor_payload"); 
-  const userId = bru.getEnvVar("userId"); 
+  const original = bru.getVar("mentor_payload"); 
+  const userId = bru.getVar("userId"); 
   
   const putPayload = original;
-  const newJob = faker.person.jobTitle();
+  const newJob = `Lead QA Engineer ${Date.now()}`;
   putPayload.position = newJob;
   
-  bru.setEnvVar("newJob", newJob)
+  bru.setVar("newJob", newJob)
   req.setBody(putPayload)
   
 }
@@ -46,7 +44,7 @@ tests {
   
   test("Response body should contain updated position", function() {
     const body = res.getBody()
-    const newJob = bru.getEnvVar("newJob");
+    const newJob = bru.getVar("newJob");
     expect(body.position).to.equal(newJob)
   }) 
   

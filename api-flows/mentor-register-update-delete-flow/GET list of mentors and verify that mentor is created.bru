@@ -23,9 +23,9 @@ tests {
   
   test("Response body should contain fiedls from payload", function() {
     const mentors = res.body;
-    const rawUserId = bru.getEnvVar("userId");
+    const rawUserId = bru.getVar("userId");
     const userId = rawUserId ? parseInt(rawUserId, 10) : null;
-    const mentorPayload = bru.getEnvVar("mentor_payload") || {};
+    const mentorPayload = bru.getVar("mentor_payload") || {};
     let mentor = null;
     if (userId) {
       mentor = mentors.find(m => Number(m.id) === userId);

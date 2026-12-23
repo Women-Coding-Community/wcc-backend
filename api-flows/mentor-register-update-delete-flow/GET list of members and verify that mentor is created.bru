@@ -22,7 +22,7 @@ tests {
   });
   
   const mentors = res.body;
-  const userId = Number(bru.getEnvVar("userId"));
+  const userId = Number(bru.getVar("userId"));
   
   expect(mentors, "Mentors response should be an array").to.be.an('array');
   
