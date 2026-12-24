@@ -34,6 +34,20 @@ public class LocalFileStorageRepository implements FileStorageRepository {
   @Value("${file.storage.directory}")
   private String baseDirectory;
 
+  private static String sanitizeFileName(final String fileName) {
+    String safeName = StringUtils.defaultIfBlank(fileName, "file");
+    safeName = Paths.get(safeName).getFileName().toString();
+
+    if (StringUtils.isBlank(safeName)
+        || StringUtils.contains(safeName, "..")
+        || StringUtils.containsAny(safeName, '/', '\\')
+        || !safeName.matches("[A-Za-z0-9._ ()-]+")) {
+      throw new PlatformInternalException("Invalid file name", null);
+    }
+
+    return safeName;
+  }
+
   private static Path uniquePath(final Path desired) {
     if (!Files.exists(desired)) {
       return desired;
@@ -83,12 +97,7 @@ public class LocalFileStorageRepository implements FileStorageRepository {
       final Path folderPath = resolveFolder(folder);
       Files.createDirectories(folderPath);
 
-      String safeName = StringUtils.defaultIfBlank(fileName, "file");
-      safeName = Paths.get(safeName).getFileName().toString();
-      if (StringUtils.isBlank(safeName)) {
-        safeName = "file";
-      }
-
+      final String safeName = sanitizeFileName(fileName);
       final Path target = uniquePath(folderPath.resolve(safeName)).normalize();
 
       if (!target.startsWith(folderPath)) {
