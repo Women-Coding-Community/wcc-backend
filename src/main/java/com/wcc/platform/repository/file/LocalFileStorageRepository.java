@@ -41,7 +41,7 @@ public class LocalFileStorageRepository implements FileStorageRepository {
     if (StringUtils.isBlank(safeName)
         || StringUtils.contains(safeName, "..")
         || StringUtils.containsAny(safeName, '/', '\\')
-        || !safeName.matches("[A-Za-z0-9._ -]+")) {
+        || !safeName.matches("[A-Za-z0-9._ ()-]+")) {
       throw new PlatformInternalException("Invalid file name", null);
     }
 
