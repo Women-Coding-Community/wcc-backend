@@ -16,8 +16,6 @@ public class CacheConfig {
 
   /** Name of the cache of mentors with capacity in a mentorship cycle. */
   public static final String MENTORS_AVAILABLE = "mentorsAvailable";
-  /** Name of the cache of mentors by profile status. */
-  public static final String MENTORS_STATUS = "mentorsStatus";
   /** Name of the cache of mentees without an active match in a cycle. */
   public static final String UNMATCHED_MENTEES = "unmatchedMentees";
   /** Name of the cache of mentee applications by cycle and status. */
@@ -48,7 +46,7 @@ public class CacheConfig {
   public CacheManager cacheManager() {
     final CaffeineCacheManager cacheManager =
         new CaffeineCacheManager(
-            MENTORS_AVAILABLE, MENTORS_STATUS, UNMATCHED_MENTEES, MENTEE_APPLICATIONS);
+            MENTORS_AVAILABLE, UNMATCHED_MENTEES, MENTEE_APPLICATIONS);
     cacheManager.setCaffeine(
         Caffeine.newBuilder().expireAfterWrite(20, TimeUnit.MINUTES).maximumSize(500));
 

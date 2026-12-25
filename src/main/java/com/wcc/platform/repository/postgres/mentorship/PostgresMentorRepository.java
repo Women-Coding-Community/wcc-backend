@@ -65,8 +65,6 @@ public class PostgresMentorRepository implements MentorRepository {
       "SELECT mentors.* FROM mentors LEFT JOIN members ON mentors.mentor_id = members.id "
           + "WHERE members.email = ?";
   private static final String SQL_GET_ALL = "SELECT * FROM mentors ORDER BY mentor_id";
-  private static final String SQL_GET_BY_STATUS =
-      "SELECT * FROM mentors WHERE profile_status = ? ORDER BY mentor_id";
   private static final String SQL_FIND_ID_BY_EMAIL =
       "SELECT mentors.mentor_id FROM mentors LEFT JOIN members ON mentors.mentor_id = members.id"
           + " WHERE members.email = ?";
@@ -117,13 +115,6 @@ public class PostgresMentorRepository implements MentorRepository {
           return null;
         },
         email.toLowerCase(Locale.ENGLISH));
-  }
-
-  @Override
-  @Cacheable(value = CacheConfig.MENTORS_STATUS, key = "#status.getStatusId()")
-  public List<Mentor> findAvailableMentors(final ProfileStatus status) {
-    return jdbc.query(
-        SQL_GET_BY_STATUS, (rs, rowNum) -> mentorMapper.mapRowToMentor(rs), status.getStatusId());
   }
 
   @Override

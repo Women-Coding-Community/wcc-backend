@@ -2,7 +2,6 @@ package com.wcc.platform.configuration;
 
 import static com.wcc.platform.configuration.CacheConfig.MENTEE_APPLICATIONS;
 import static com.wcc.platform.configuration.CacheConfig.MENTORS_AVAILABLE;
-import static com.wcc.platform.configuration.CacheConfig.MENTORS_STATUS;
 import static com.wcc.platform.configuration.CacheConfig.UNMATCHED_MENTEES;
 
 import java.lang.annotation.Documented;
@@ -14,8 +13,8 @@ import org.springframework.cache.annotation.CacheEvict;
 
 /**
  * Evicts every mentorship read cache ({@value CacheConfig#MENTORS_AVAILABLE}, {@value
- * CacheConfig#MENTORS_STATUS}, {@value CacheConfig#UNMATCHED_MENTEES} and {@value
- * CacheConfig#MENTEE_APPLICATIONS}) after the annotated method returns.
+ * CacheConfig#UNMATCHED_MENTEES} and {@value CacheConfig#MENTEE_APPLICATIONS}) after the annotated
+ * method returns.
  *
  * <p>Apply it to every method that writes data the cached results are built from, so the admin and
  * matching views never serve stale results until the cache TTL expires. Keeping the cache list in
@@ -26,6 +25,6 @@ import org.springframework.cache.annotation.CacheEvict;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @CacheEvict(
-    cacheNames = {MENTORS_AVAILABLE, MENTORS_STATUS, UNMATCHED_MENTEES, MENTEE_APPLICATIONS},
+    cacheNames = {MENTORS_AVAILABLE, UNMATCHED_MENTEES, MENTEE_APPLICATIONS},
     allEntries = true)
 public @interface EvictMentorshipCaches {}
