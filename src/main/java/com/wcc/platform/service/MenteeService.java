@@ -74,7 +74,7 @@ public class MenteeService {
       final var registrationCount =
           registrationsRepo.countMenteeApplications(menteeId, cycle.getCycleId());
 
-      validateRegistrationLimit(registrationCount);
+      validateRegistrationLimit(registrationCount, filteredRegistrations.applications().size());
       validateDuplicatedPriorities(
           menteeId, cycle.getCycleId(), filteredRegistrations.toApplications(cycle, menteeId));
 
@@ -288,16 +288,20 @@ public class MenteeService {
   }
 
   /**
-   * Validates that the mentee hasn't exceeded the registration limit for the cycle.
+   * Validates that the existing applications plus the new ones in the request do not exceed the
+   * registration limit for the cycle.
    *
-   * @throws MenteeRegistrationLimitException if limit exceeded
+   * @param existingCount number of applications the mentee already has in the cycle
+   * @param newApplicationsCount number of new applications in the current request
+   * @throws MenteeRegistrationLimitException if the mentee is already at the limit, or the combined
+   *     total exceeds it
    */
-  private void validateRegistrationLimit(final Long registrationsCount) {
-    if (registrationsCount != null && registrationsCount >= MAX_MENTORS) {
+  private void validateRegistrationLimit(final Long existingCount, final int newApplicationsCount) {
+    final long existing = existingCount == null ? 0L : existingCount;
+    if (existing >= MAX_MENTORS || existing + newApplicationsCount > MAX_MENTORS) {
       throw new MenteeRegistrationLimitException(
           String.format(
-              "Mentee has already reached the limit of 5 registrations for %d",
-              registrationsCount));
+              "Mentee has already reached the limit of 5 registrations for %d", existing));
     }
   }
 
