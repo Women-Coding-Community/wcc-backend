@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.factories.SetupMenteeFactories.createMenteeTest;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -221,9 +222,8 @@ class MenteeServiceTest {
     when(applicationRepository.findByMenteeAndCycle(any(), any())).thenReturn(List.of());
     when(applicationRepository.countMenteeApplications(1L, 1L)).thenReturn(4L);
 
-    assertThrows(
-        MenteeRegistrationLimitException.class,
-        () -> menteeService.saveRegistration(registration));
+    assertThatThrownBy(() -> menteeService.saveRegistration(registration))
+        .isInstanceOf(MenteeRegistrationLimitException.class);
     verify(applicationRepository, never()).create(any());
   }
 
