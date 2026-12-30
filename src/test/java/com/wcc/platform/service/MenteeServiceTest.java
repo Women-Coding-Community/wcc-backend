@@ -2,6 +2,7 @@ package com.wcc.platform.service;
 
 import static com.wcc.platform.factories.SetupMenteeFactories.createMenteeTest;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+@SuppressWarnings("PMD.TooManyMethods")
 class MenteeServiceTest {
 
   @Mock private MenteeApplicationRepository applicationRepository;
@@ -176,6 +178,99 @@ class MenteeServiceTest {
             () -> menteeService.saveRegistration(registration));
 
     assertThat(exception.getMessage()).contains("has already reached the limit of 5 registrations");
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentee has 4 applications in the cycle, when registering 2 more, "
+          + "then should throw MenteeRegistrationLimitException")
+  void shouldRejectRegistrationWhenExistingPlusNewExceedsLimit() {
+    var currentYear = Year.now();
+    Mentee menteeWithId =
+        Mentee.menteeBuilder()
+            .id(1L)
+            .fullName("Mentee")
+            .email("a@b.com")
+            .position("pos")
+            .slackDisplayName("slack")
+            .country(mentee.getCountry())
+            .city("city")
+            .profileStatus(ProfileStatus.ACTIVE)
+            .bio("bio")
+            .skills(mentee.getSkills())
+            .spokenLanguages(List.of("English"))
+            .build();
+    MenteeRegistration registration =
+        new MenteeRegistration(
+            menteeWithId,
+            MentorshipType.AD_HOC,
+            currentYear,
+            List.of(
+                new MenteeApplicationDto(2L, 1, "Message", "Why"),
+                new MenteeApplicationDto(3L, 2, "Message", "Why")));
+
+    MentorshipCycleEntity cycle =
+        MentorshipCycleEntity.builder()
+            .cycleId(1L)
+            .cycleYear(currentYear)
+            .mentorshipType(MentorshipType.AD_HOC)
+            .status(CycleStatus.OPEN)
+            .build();
+
+    when(menteeRepository.findById(1L)).thenReturn(Optional.of(menteeWithId));
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(cycle));
+    when(applicationRepository.findByMenteeAndCycle(any(), any())).thenReturn(List.of());
+    when(applicationRepository.countMenteeApplications(1L, 1L)).thenReturn(4L);
+
+    assertThatThrownBy(() -> menteeService.saveRegistration(registration))
+        .isInstanceOf(MenteeRegistrationLimitException.class);
+    verify(applicationRepository, never()).create(any());
+  }
+
+  @Test
+  @DisplayName(
+      "Given mentee has 4 applications in the cycle, when registering 1 more, "
+          + "then should accept the registration at exactly the limit of 5")
+  void shouldAcceptRegistrationWhenExistingPlusNewReachesLimit() {
+    var currentYear = Year.now();
+    Mentee menteeWithId =
+        Mentee.menteeBuilder()
+            .id(1L)
+            .fullName("Mentee")
+            .email("a@b.com")
+            .position("pos")
+            .slackDisplayName("slack")
+            .country(mentee.getCountry())
+            .city("city")
+            .profileStatus(ProfileStatus.ACTIVE)
+            .bio("bio")
+            .skills(mentee.getSkills())
+            .spokenLanguages(List.of("English"))
+            .build();
+    MenteeRegistration registration =
+        new MenteeRegistration(
+            menteeWithId,
+            MentorshipType.AD_HOC,
+            currentYear,
+            List.of(new MenteeApplicationDto(2L, 1, "Message", "Why")));
+
+    MentorshipCycleEntity cycle =
+        MentorshipCycleEntity.builder()
+            .cycleId(1L)
+            .cycleYear(currentYear)
+            .mentorshipType(MentorshipType.AD_HOC)
+            .status(CycleStatus.OPEN)
+            .build();
+
+    when(menteeRepository.findById(1L)).thenReturn(Optional.of(menteeWithId));
+    when(cycleRepository.findOpenCycle()).thenReturn(Optional.of(cycle));
+    when(applicationRepository.findByMenteeAndCycle(any(), any())).thenReturn(List.of());
+    when(applicationRepository.countMenteeApplications(1L, 1L)).thenReturn(4L);
+
+    Mentee result = menteeService.saveRegistration(registration);
+
+    assertThat(result).isEqualTo(menteeWithId);
+    verify(applicationRepository).create(any());
   }
 
   @Test
