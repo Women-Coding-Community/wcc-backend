@@ -11,7 +11,10 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Verifies that the Flyway migrations seed every {@link ResourceType} the code can write. */
+/**
+ * Verifies that a Flyway migration seeds the {@link ResourceType#MENTORSHIP} row in {@code
+ * resource_type} with id 9, so uploads of that type satisfy the foreign key.
+ */
 class ResourceTypeMigrationTest {
 
   private static final Path MIGRATIONS_DIR = Path.of("src/main/resources/db/migration");
