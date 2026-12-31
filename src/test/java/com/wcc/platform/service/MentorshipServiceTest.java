@@ -54,7 +54,7 @@ class MentorshipServiceTest {
   @Mock private MentorRepository mentorRepository;
   @Mock private MemberRepository memberRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private ProfilePicture profilePicture;
+  @Mock private ProfilePictureEnricher profilePicture;
   @Mock private MentorshipNotificationService notificationService;
   @Mock private MentorshipCycleRepository cycleRepository;
 

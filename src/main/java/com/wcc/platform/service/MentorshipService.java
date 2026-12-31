@@ -46,7 +46,7 @@ public class MentorshipService {
 
   private final MentorshipCycleRepository cycleRepository;
   private final UserProvisionService userProvisionService;
-  private final ProfilePicture profilePicture;
+  private final ProfilePictureEnricher pictureEnricher;
   @Getter private final MentorshipNotificationService notificationService;
 
   private static boolean isAdHocTypeFilter(final MentorAppliedFilters filters) {
@@ -121,7 +121,7 @@ public class MentorshipService {
       userProvisionService.provisionUserRole(
           mentorCreated.getId(), mentorCreated.getEmail(), RoleType.MENTOR);
     }
-    return enrichMentorWithProfilePicture(mentorCreated);
+    return enrichMentorWithProfilePictureEnricher(mentorCreated);
   }
 
   /**
@@ -152,7 +152,7 @@ public class MentorshipService {
    */
   public List<MentorDto> getAllMentors() {
     return mentorRepository.getAll().stream()
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto()))
+        .map(mentor -> enrichWithProfilePictureEnricher(mentor.toDto()))
         .toList();
   }
 
@@ -184,19 +184,19 @@ public class MentorshipService {
             .filter(m -> m.getProfileStatus() == ProfileStatus.ACTIVE);
 
     if (currentCycle.getStatus() == CycleStatus.CLOSED) {
-      return allActiveMentors.map(mentor -> enrichWithProfilePicture(mentor.toDto())).toList();
+      return allActiveMentors.map(mentor -> enrichWithProfilePictureEnricher(mentor.toDto())).toList();
     }
 
     return allActiveMentors
-        .map(mentor -> enrichWithProfilePicture(mentor.toDto(currentCycle.toMentorshipCycle())))
+        .map(mentor -> enrichWithProfilePictureEnricher(mentor.toDto(currentCycle.toMentorshipCycle())))
         .toList();
   }
 
-  private MentorDto enrichWithProfilePicture(final MentorDto dto) {
-    final Optional<Image> profilePicture =
-        this.profilePicture.fetchProfilePicture(dto.getId());
+  private MentorDto enrichWithProfilePictureEnricher(final MentorDto dto) {
+    final Optional<Image> image  =
+        this.pictureEnricher.fetchProfilePicture(dto.getId());
 
-    if (profilePicture.isEmpty()) {
+    if (image.isEmpty()) {
       return dto;
     }
 
@@ -209,7 +209,7 @@ public class MentorshipService {
         .country(dto.getCountry())
         .city(dto.getCity())
         .companyName(dto.getCompanyName())
-        .images(List.of(profilePicture.get()))
+        .images(List.of(image.get()))
         .network(dto.getNetwork())
         .profileStatus(dto.getProfileStatus())
         .pronouns(dto.getPronouns())
@@ -228,11 +228,11 @@ public class MentorshipService {
         .build();
   }
 
-  private Mentor enrichMentorWithProfilePicture(final Mentor mentor) {
-    final Optional<Image> profilePicture =
-        this.profilePicture.fetchProfilePicture(mentor.getId());
+  private Mentor enrichMentorWithProfilePictureEnricher(final Mentor mentor) {
+    final Optional<Image> image =
+        this.pictureEnricher.fetchProfilePicture(mentor.getId());
 
-    if (profilePicture.isEmpty()) {
+    if (image.isEmpty()) {
       return mentor;
     }
 
@@ -246,7 +246,7 @@ public class MentorshipService {
         .city(mentor.getCity())
         .memberTypes(mentor.getMemberTypes())
         .companyName(mentor.getCompanyName())
-        .images(List.of(profilePicture.get()))
+        .images(List.of(image.get()))
         .network(mentor.getNetwork())
         .pronouns(mentor.getPronouns())
         .pronounCategory(mentor.getPronounCategory())
@@ -277,7 +277,7 @@ public class MentorshipService {
         mentorRepository
             .findById(mentorId)
             .orElseThrow(() -> new MemberNotFoundException(mentorId));
-    return enrichWithProfilePicture(mentor.toDto());
+    return enrichWithProfilePictureEnricher(mentor.toDto());
   }
 
   /**
@@ -298,7 +298,7 @@ public class MentorshipService {
     final Mentor updatedMentor = mentorDto.merge(mentor);
     validateMentorCommitment(updatedMentor);
     final Mentor result = mentorRepository.update(mentorId, updatedMentor);
-    return enrichMentorWithProfilePicture(result);
+    return enrichMentorWithProfilePictureEnricher(result);
   }
 
   /**
@@ -350,7 +350,7 @@ public class MentorshipService {
   }
 
   /**
-   * Disable a mentor by setting their profile status to DISABLED.
+   * Ban a mentor by setting their profile status to BANNED.
    *
    * @param mentorId mentor's unique identifier
    * @return mentor with banned status

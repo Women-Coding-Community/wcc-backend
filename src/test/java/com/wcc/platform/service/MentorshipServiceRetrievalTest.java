@@ -39,7 +39,7 @@ class MentorshipServiceRetrievalTest {
   @Mock private MemberRepository memberRepository;
   @Mock private MentorshipCycleRepository cycleRepository;
   @Mock private UserProvisionService userProvisionService;
-  @Mock private ProfilePicture profilePicture;
+  @Mock private ProfilePictureEnricher profilePicture;
   @Mock private MentorshipNotificationService notificationService;
   private MentorshipService service;
 

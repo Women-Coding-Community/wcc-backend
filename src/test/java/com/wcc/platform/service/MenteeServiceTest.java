@@ -62,7 +62,7 @@ class MenteeServiceTest {
   @Mock private UserProvisionService userProvisionService;
   @Mock private MentorshipService mentorshipService;
   @Mock private MentorshipNotificationService notificationService;
-  @Mock private ProfilePicture profilePicture;
+  @Mock private ProfilePictureEnricher profilePicture;
 
   private MenteeService menteeService;
   private Mentee mentee;

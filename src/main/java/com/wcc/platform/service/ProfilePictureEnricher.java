@@ -12,12 +12,13 @@ import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /** Service responsible for enriching members with their profile pictures. */
 @Slf4j
 @Service
 @AllArgsConstructor
-public class ProfilePicture {
+public class ProfilePictureEnricher {
 
     private final MemberProfilePictureRepository profilePicRepo;
 
@@ -78,7 +79,9 @@ public class ProfilePicture {
     private Image convertResourceToImage(final Resource resource) {
         return new Image(
             resource.getDriveFileLink(),
-            resource.getName().isEmpty() ? "Profile picture" : resource.getName(),
+            StringUtils.hasText(resource.getName())
+                ? resource.getName()
+                : "Profile picture",
             ImageType.DESKTOP);
     }
 }

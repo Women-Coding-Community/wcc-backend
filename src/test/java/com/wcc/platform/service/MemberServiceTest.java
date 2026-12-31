@@ -41,7 +41,7 @@ class MemberServiceTest {
 
   @Mock private MemberRepository memberRepository;
   @Mock private UserAccountRepository userRepository;
-  @Mock private ProfilePicture profilePicture;
+  @Mock private ProfilePictureEnricher profilePicture;
   @Mock private UserProvisionService userProvisionService;
 
   private MemberService service;

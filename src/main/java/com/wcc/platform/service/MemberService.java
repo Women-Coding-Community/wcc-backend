@@ -22,13 +22,13 @@ public class MemberService {
 
   private final MemberRepository memberRepository;
   private final UserAccountRepository userRepository;
-  private final ProfilePicture profilePicture;
+  private final ProfilePictureEnricher pictureEnricher;
   private final UserProvisionService userProvisionService;
 
   /**
    * Save Member into storage.
    *
-   * <p>Profile picture saving is now handled automatically by MemberProfilePictureAspect
+   * <p>Profile picture saving is now handled automatically by MemberprofilePictureEnricherAspect
    */
   public Member createMember(final Member member) {
     if (CollectionUtils.isEmpty(member.getMemberTypes())) {
@@ -46,7 +46,7 @@ public class MemberService {
           createdMember.getId(), createdMember.getEmail(), RoleType.VIEWER);
     }
 
-    return profilePicture.enrich(createdMember);
+    return pictureEnricher.enrich(createdMember);
   }
 
   /**
@@ -59,7 +59,7 @@ public class MemberService {
     if (allMembers == null) {
       return List.of();
     }
-    return allMembers.stream().map(profilePicture::enrich).toList();
+    return allMembers.stream().map(pictureEnricher::enrich).toList();
   }
 
   /**
@@ -93,7 +93,7 @@ public class MemberService {
 
     final Member updatedMember = memberDto.merge(member);
     final Member result = memberRepository.update(memberId, updatedMember);
-    return profilePicture.enrich(result);
+    return pictureEnricher.enrich(result);
   }
 
   /**
@@ -126,7 +126,7 @@ public class MemberService {
       return Optional.empty();
     }
 
-    return memberRepository.findById(memberId).map(profilePicture::enrich);
+    return memberRepository.findById(memberId).map(pictureEnricher::enrich);
   }
 
   public Optional<Member> getMemberById(final Long memberId) {
